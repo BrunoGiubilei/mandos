@@ -1,371 +1,266 @@
 # SPDX-License-Identifier: MIT
-"""Snapshot seguro de um repositório Git.
+"""Snapshot reproduzível e somente leitura de um repositório Git ou diretório local.
 
-Garante:
-- ISO clone (sem hooks, sem barras laterais, sem submodules já carregados);
-- Hash da árvore SHA-256 exata;
-- Armazenamento em pasta local, indexado por run_id;
-- CLI: mandos snapshot --repo <url> | <caminho-absoluto>;
+Garantias:
+- nunca executa hooks, scripts ou submódulos do repositório analisado;
+- clona remotos em bare temporário e extrai o commit via ``git archive`` com
+  validação de caminhos e links simbólicos;
+- calcula ``tree_hash`` SHA-256 determinístico do conteúdo extraído (exclui ``.git``);
+- persiste a run em schema canônico com histórico append-only.
 """
 
 from __future__ import annotations
 
 import hashlib
-import json
+import io
 import os
 import re
+import secrets
+import shutil
 import subprocess
-import sys
+import tarfile
 import tempfile
-from pathlib import Path
+from datetime import datetime, timezone
+from pathlib import Path, PurePosixPath
+from typing import Any
 
-from .utilitarios import (
-    agora_iso,
-    json_canonico,
-    rodar,
-    sha256_bytes,
-    escrever_json_atomico,
-)
-from .armazenamento import (
-    validar_run_id,
-    run_dir,
-    salvar_run,
-    chaves_dir,
-    chave_padrao,
-)
-
-# Regex para refs: tag, hash curta/longa, branch
-REF_RE = re.compile(r"^(?:[0-9a-fA-F]{40}|[0-9a-fA-F]{8,40}|refs/(heads|tags|remotes)/.+)$")
+from . import armazenamento, normas
+from .inventario import construir_inventario
+from .utilitarios import agora_iso, sha256_arquivo
+from .versao import ESQUEMA_CERTIFICADO, VERSAO
 
 
 def _is_git_dir(p: Path) -> bool:
     return (p / ".git").is_dir() or (p / ".git").is_symlink()
 
 
-def _detect_ref_type(ref: str) -> str | None:
-    """Retorna 'hash', 'tag', 'branch' ou None."""
-    ref_stripped = ref.strip()
-    if re.fullmatch(r"[0-9a-fA-F]{40}", ref_stripped) or re.fullmatch(r"[0-9a-fA-F]{8,40}", ref_stripped):
-        return "hash"
-    if ref_stripped.startswith("refs/tags/"):
-        return "tag"
-    if ref_stripped.startswith("refs/heads/"):
-        return "branch"
-    if ref_stripped.startswith("refs/remotes/"):
-        return "remote"
-    # tentativa heurística: se tiver / e não parecer hash
-    if "/" in ref_stripped and not re.fullmatch(r"[0-9a-fA-F]+", ref_stripped):
-        return "ref"
-    return None
+def _executar_git(args: list[str], *, cwd: Path | None = None, timeout: int = 120) -> subprocess.CompletedProcess[bytes]:
+    env = dict(os.environ)
+    env.setdefault("GIT_TERMINAL_PROMPT", "0")
+    env.setdefault("GIT_CONFIG_NOSYSTEM", "1")
+    try:
+        return subprocess.run(
+            ["git", *args],
+            cwd=str(cwd) if cwd else None,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            timeout=timeout,
+            check=False,
+            env=env,
+        )
+    except FileNotFoundError as exc:
+        raise RuntimeError("git não encontrado no PATH; necessário para snapshots de repositórios.") from exc
+    except subprocess.TimeoutExpired as exc:
+        raise RuntimeError(f"git excedeu o tempo limite ({timeout}s): {' '.join(args[:3])}") from exc
 
 
-def _build_inventory(repo_dir: Path) -> dict:
-    """Inventário básico: linguagens, arquivos-chave e dependências detectadas."""
-    inventario = {
-        "linguagens": {},
-        "arquivos": [],
-        "modulos": {},
-        "dependencias": [],
-        "total_arquivos": 0,
-    }
+def _erro_git(proc: subprocess.CompletedProcess[bytes], contexto: str) -> str:
+    saida = proc.stderr.decode("utf-8", errors="replace").strip()
+    return f"{contexto} falhou (código {proc.returncode}): {saida or 'sem saída de erro'}"
 
-    # Linguagens via extensões comuns
-    ext_to_lang = {
-        ".py": "python",
-        ".js": "javascript",
-        ".ts": "typescript",
-        ".jsx": "javascript",
-        ".tsx": "typescript",
-        ".go": "go",
-        ".rs": "rust",
-        ".rb": "ruby",
-        ".java": "java",
-        ".cpp": "cpp",
-        ".cxx": "cpp",
-        ".h": "c",
-        ".hpp": "c",
-        ".cc": "cpp",
-        ".hh": "cpp",
-        ".cs": "csharp",
-        ".php": "php",
-        ".sh": "bash",
-        ".bash": "bash",
-        ".zsh": "zsh",
-        ".lua": "lua",
-        ".scala": "scala",
-        ".kt": "kotlin",
-        ".swift": "swift",
-        ".m": "objective-c",
-        ".mm": "objective-c",
-        ".pl": "perl",
-        ".r": "r",
-        ".R": "r",
-    }
 
-    arqs = []
-    for root, dirs, files in os.walk(repo_dir):
-        # Ignora .git e pastas ocultas típicas
-        dirs[:] = [d for d in dirs if d != ".git" and not d.startswith(".")]
-        for f in files:
-            caminho = Path(root) / f
-            try:
-                rel = caminho.relative_to(repo_dir)
-                arqs.append(str(rel))
-                # Tentativa de linguagem
-                ext = caminho.suffix.lower()
-                if ext in ext_to_lang:
-                    lang = ext_to_lang[ext]
-                    inventario["linguagens"][lang] = inventario["linguagens"].get(lang, 0) + 1
-            except OSError:
+def _validar_ref(ref: str | None) -> str | None:
+    if ref is None:
+        return None
+    if not isinstance(ref, str) or not ref.strip():
+        raise ValueError("--ref vazio ou inválido.")
+    ref = ref.strip()
+    if ref.startswith("-") or "\x00" in ref or "\n" in ref:
+        raise ValueError(f"--ref inválido: {ref!r}")
+    return ref
+
+
+def _resolver_commit_git_dir(git_dir: Path, ref: str | None) -> str:
+    alvo = f"{ref or 'HEAD'}^{{commit}}"
+    proc = _executar_git(["--git-dir", str(git_dir), "rev-parse", "--verify", alvo])
+    if proc.returncode != 0:
+        raise ValueError(_erro_git(proc, f"resolver ref {ref or 'HEAD'}"))
+    return proc.stdout.decode("ascii", errors="replace").strip()
+
+
+def _arquivar_git(git_dir: Path, commit: str) -> bytes:
+    proc = _executar_git(["--git-dir", str(git_dir), "archive", "--format=tar", commit], timeout=180)
+    if proc.returncode != 0:
+        raise RuntimeError(_erro_git(proc, "git archive"))
+    return proc.stdout
+
+
+def _caminho_relativo_seguro(nome: str) -> PurePosixPath | None:
+    nome = nome.replace("\\", "/")
+    if not nome or nome.startswith("/"):
+        return None
+    p = PurePosixPath(nome)
+    partes = [parte for parte in p.parts if parte not in ("", ".")]
+    if not partes or any(parte == ".." for parte in partes):
+        return None
+    return PurePosixPath(*partes)
+
+
+def _preparar_pais_seguro(alvo: Path, destino: Path) -> None:
+    """Cria os diretórios pais recusando componentes que sejam symlink."""
+    atual = destino
+    for parte in alvo.relative_to(destino).parts[:-1]:
+        atual = atual / parte
+        if atual.is_symlink():
+            raise ValueError(f"Caminho inseguro no snapshot (pai é symlink): {atual}")
+        if atual.exists():
+            if not atual.is_dir():
+                raise ValueError(f"Caminho inseguro no snapshot (pai não é diretório): {atual}")
+        else:
+            atual.mkdir()
+
+
+def _extrair_tar_seguro(dados: bytes, destino: Path) -> None:
+    """Extrai tar do git archive sem permitir path traversal ou symlinks para fora."""
+    destino.mkdir(parents=True, exist_ok=True)
+    raiz_res = destino.resolve()
+    with tarfile.open(fileobj=io.BytesIO(dados), mode="r:") as tf:
+        for membro in tf.getmembers():
+            rel = _caminho_relativo_seguro(membro.name)
+            if rel is None:
+                raise ValueError(f"Entrada de tar insegura: {membro.name!r}")
+            alvo = destino / Path(*rel.parts)
+            if membro.isdir():
+                _preparar_pais_seguro(alvo, destino)
+                if alvo.is_symlink():
+                    raise ValueError(f"Diretório do tar substituiria symlink: {membro.name!r}")
+                alvo.mkdir(parents=True, exist_ok=True)
+                try:
+                    os.chmod(alvo, (membro.mode & 0o777) | 0o700)
+                except OSError:
+                    pass
+            elif membro.isfile():
+                _preparar_pais_seguro(alvo, destino)
+                if alvo.is_symlink() or alvo.is_dir():
+                    raise ValueError(f"Arquivo do tar substituiria entrada existente: {membro.name!r}")
+                origem = tf.extractfile(membro)
+                if origem is None:
+                    continue
+                conteudo = origem.read()
+                alvo.write_bytes(conteudo)
+                try:
+                    os.chmod(alvo, (membro.mode & 0o777) | 0o600)
+                except OSError:
+                    pass
+            elif membro.issym():
+                link = membro.linkname.replace("\\", "/")
+                if not link or link.startswith("/"):
+                    raise ValueError(f"Symlink absoluto proibido: {membro.name!r} -> {membro.linkname!r}")
+                _preparar_pais_seguro(alvo, destino)
+                resolvido = os.path.normpath(str(alvo.parent / link))
+                if not (resolvido == str(raiz_res) or resolvido.startswith(str(raiz_res) + os.sep)):
+                    raise ValueError(f"Symlink escapando do snapshot: {membro.name!r} -> {membro.linkname!r}")
+                if alvo.exists() or alvo.is_symlink():
+                    if alvo.is_dir() and not alvo.is_symlink():
+                        raise ValueError(f"Symlink do tar substituiria diretório: {membro.name!r}")
+                    alvo.unlink()
+                os.symlink(link, alvo)
+            elif membro.islnk():
+                raise ValueError(f"Hardlink não suportado em snapshot: {membro.name!r}")
+
+
+def _copiar_diretorio_seguro(origem: Path, destino: Path) -> None:
+    """Copia diretório local comum sem seguir symlinks e sem copiar .git."""
+    destino.mkdir(parents=True, exist_ok=True)
+    raiz_res = destino.resolve()
+    for dirpath, dirnames, filenames in os.walk(origem, followlinks=False):
+        atual = Path(dirpath)
+        rel_dir = atual.relative_to(origem)
+        alvo_dir = destino / rel_dir
+        alvo_dir.mkdir(parents=True, exist_ok=True)
+        restantes: list[str] = []
+        for nome in sorted(dirnames):
+            if nome == ".git":
                 continue
+            src = atual / nome
+            dst = alvo_dir / nome
+            if src.is_symlink():
+                link = os.readlink(src).replace("\\", "/")
+                if not link.startswith("/"):
+                    resolvido = os.path.normpath(str(dst.parent / link))
+                    if resolvido == str(raiz_res) or resolvido.startswith(str(raiz_res) + os.sep):
+                        if dst.exists() or dst.is_symlink():
+                            dst.unlink()
+                        os.symlink(link, dst)
+                continue
+            restantes.append(nome)
+        dirnames[:] = restantes
+        for nome in sorted(filenames):
+            if nome == ".git":
+                continue
+            src = atual / nome
+            dst = alvo_dir / nome
+            if src.is_symlink():
+                link = os.readlink(src).replace("\\", "/")
+                if not link.startswith("/"):
+                    resolvido = os.path.normpath(str(dst.parent / link))
+                    if resolvido == str(raiz_res) or resolvido.startswith(str(raiz_res) + os.sep):
+                        os.symlink(link, dst)
+                continue
+            if src.is_file():
+                shutil.copy2(src, dst)
 
-    inventario["total_arquivos"] = len(arqs)
-    inventario["arquivos"] = sorted(arqs)[:500]  # limite para não encher
 
-    # Detectar arquivos de configuração de dependências
-    dep_files = {
-        "requirements.txt": "pip",
-        "setup.py": "pip",
-        "pyproject.toml": "pip",
-        "environment.yml": "conda",
-        "package.json": "npm",
-        "go.mod": "go",
-        "Cargo.toml": "rust",
-        "pom.xml": "maven",
-        "build.gradle": "gradle",
-        "CMakeLists.txt": "cmake",
-    }
-    for f in arqs:
-        nome = Path(f).name
-        if nome in dep_files:
-            inventario["dependencias"].append({"arquivo": f, "tipo": dep_files[nome]})
+def _tree_hash(raiz: str | Path) -> str:
+    """SHA-256 determinístico de diretórios, arquivos e symlinks (exclui .git).
 
-    return inventario
+    Formato: linhas ``tipo\\0caminho\\0conteudo\\n`` ordenadas por caminho, onde
+    ``tipo`` é ``d`` (diretório), ``f`` (arquivo regular, com bit executável e
+    SHA-256 do conteúdo) ou ``l`` (symlink, com o destino do link). Symlinks não
+    são seguidos.
+    """
+    base = Path(raiz)
+    entradas: list[tuple[str, str, str]] = []
+    for dirpath, dirnames, filenames in os.walk(base, followlinks=False):
+        dirnames[:] = sorted(d for d in dirnames if d != ".git")
+        atual = Path(dirpath)
+        for nome in dirnames:
+            p = atual / nome
+            rel = p.relative_to(base).as_posix()
+            if p.is_symlink():
+                entradas.append(("l", rel, os.readlink(p)))
+            else:
+                entradas.append(("d", rel, ""))
+        for nome in filenames:
+            if nome == ".git":
+                continue
+            p = atual / nome
+            rel = p.relative_to(base).as_posix()
+            if p.is_symlink():
+                entradas.append(("l", rel, os.readlink(p)))
+            elif p.is_file():
+                executavel = "x" if os.access(p, os.X_OK) else "-"
+                entradas.append(("f", rel, f"{executavel}:{sha256_arquivo(p)}"))
+    entradas.sort(key=lambda e: e[1])
+    h = hashlib.sha256()
+    for tipo, rel, conteudo in entradas:
+        h.update(tipo.encode("ascii"))
+        h.update(b"\0")
+        h.update(rel.encode("utf-8"))
+        h.update(b"\0")
+        h.update(conteudo.encode("utf-8"))
+        h.update(b"\n")
+    return h.hexdigest()
 
 
-def _tree_hash(repo_dir: Path) -> str:
-    """Compute SHA-256 of the git tree at the current HEAD."""
-    try:
-        result = subprocess.run(
-            ["git", "hash-object", "-t", "tree", "."],
-            cwd=repo_dir,
-            capture_output=True,
-            text=True,
-            timeout=60,
+def _novo_run_id() -> str:
+    env = os.environ.get("MANDOS_RUN_ID")
+    if env:
+        return armazenamento.validar_run_id(env)
+    agora = datetime.now(timezone.utc).strftime("%Y%m%d-%H%M%S")
+    return f"run-{agora}-{secrets.token_hex(2)}"
+
+
+def _clonar_bare(repo_url: str, destino_bare: Path) -> None:
+    proc = _executar_git(
+        ["clone", "--bare", "--no-local", "--quiet", repo_url, str(destino_bare)],
+        timeout=180,
+    )
+    if proc.returncode != 0:
+        raise RuntimeError(
+            _erro_git(proc, "clonar repositório")
+            + " Verifique URL/permissões e credenciais Git/SSH já configuradas localmente."
         )
-        if result.returncode == 0:
-            # hash-object -t tree . output: <sha> <mode> tree
-            # Actually we need to compute tree hash properly
-            # Let's use a more reliable method
-            pass
-    except Exception:
-        pass
-
-    # Method: read git's internal tree representation
-    try:
-        result = subprocess.run(
-            ["git", "rev-parse", "HEAD"],
-            cwd=repo_dir,
-            capture_output=True,
-            text=True,
-            timeout=30,
-        )
-        if result.returncode != 0:
-            return ""
-        commit_hash = result.stdout.strip()
-
-        # Get the tree hash from the commit
-        result2 = subprocess.run(
-            ["git", "rev-parse", "^{tree}"],
-            cwd=repo_dir,
-            capture_output=True,
-            text=True,
-            timeout=30,
-        )
-        if result2.returncode == 0:
-            return result2.stdout.strip()
-    except Exception:
-        pass
-
-    # Fallback: compute from git ls-tree
-    try:
-        result3 = subprocess.run(
-            ["git", "ls-tree", "-r", "HEAD", "--name-only"],
-            cwd=repo_dir,
-            capture_output=True,
-            text=True,
-            timeout=30,
-        )
-        if result3.returncode != 0:
-            return ""
-        # Use git hash-object on the tree
-        result4 = subprocess.run(
-            ["git", "hash-object", ":", "."],
-            cwd=repo_dir,
-            capture_output=True,
-            text=True,
-            timeout=30,
-        )
-        # Actually, let's just use a simple approach
-        # Compute SHA of the sorted file list + content approach
-        # But simpler: just use git's tree sha directly
-        result5 = subprocess.run(
-            ["git", "cat-file", "p", commit_hash],
-            cwd=repo_dir,
-            capture_output=True,
-            text=True,
-            timeout=30,
-        )
-    except Exception:
-        pass
-
-    # Simplest reliable method
-    try:
-        result = subprocess.run(
-            ["git", "symbolic-ref", "ref/heads/master"],
-            cwd=repo_dir,
-            capture_output=True,
-            text=True,
-            timeout=30,
-        )
-    except Exception:
-        pass
-
-    # Final fallback: use git rev-parse HEAD^{tree}
-    try:
-        result = subprocess.run(
-            ["git", "rev-parse", "HEAD^{tree}"],
-            cwd=repo_dir,
-            capture_output=True,
-            text=True,
-            timeout=30,
-        )
-        if result.returncode == 0:
-            return result.stdout.strip()
-    except Exception:
-        pass
-
-    # If all else fails, compute a hash from the file listing
-    try:
-        files = subprocess.run(
-            ["git", "ls-tree", "-r", "--name-only", "HEAD"],
-            cwd=repo_dir,
-            capture_output=True,
-            text=True,
-            timeout=30,
-        )
-        if files.returncode == 0:
-            content = files.stdout
-            return hashlib.sha256(content.encode("utf-8")).hexdigest()
-    except Exception:
-        pass
-
-    return ""
-
-
-def _safe_clone(repo_url: str, target_dir: Path, ref: str | None = None) -> Path:
-    """Clone 'bare' ou 'file' seguro sem executar hooks/submodules."""
-    # Primeiro tenta clone bare para isolamento máximo
-    bare_dir = target_dir / "_bare"
-    if bare_dir.is_dir():
-        import shutil
-        shutil.rmtree(bare_dir)
-
-    clone_kwargs = {
-        "cwd": str(target_dir.parent),
-        "timeout": 120,
-    }
-
-    if ref:
-        clone_kwargs["args"] = ["--ref", ref]
-
-    # Clone bare first (no working tree, no hooks)
-    try:
-        subprocess.run(
-            ["git", "clone", "--bare", "--no-local", repo_url, str(bare_dir)]
-            + (["--config", "advice.detachedHead=false"] if not ref else []),
-            **clone_kwargs,
-            capture_output=True,
-            text=True,
-        )
-    except subprocess.SubprocessError as e:
-        # Fallback para clone normal
-        if bare_dir.is_dir():
-            import shutil
-            shutil.rmtree(bare_dir)
-        # Clone file with --no-bootstrap
-        subprocess.run(
-            ["git", "clone", "--no-bootstrap-binaries", repo_url, str(target_dir)],
-            **clone_kwargs,
-            capture_output=True,
-            text=True,
-        )
-    except Exception:
-        # Último recurso: tentar clone normal
-        subprocess.run(
-            ["git", "clone", repo_url, str(target_dir)],
-            **clone_kwargs,
-            capture_output=True,
-            text=True,
-        )
-
-    # Se pediu ref específico, checkout agora
-    if ref:
-        try:
-            subprocess.run(
-                ["git", "checkout", ref],
-                cwd=target_dir if not bare_dir.is_dir() else bare_dir,
-                capture_output=True,
-                text=True,
-                timeout=60,
-            )
-        except Exception:
-            pass
-
-    # Se fizemos bare, precisamos extrair o working tree
-    working_tree = target_dir
-    if bare_dir.is_dir() and not target_dir.is_dir():
-        # Extrair o último commit do bare para working tree
-        try:
-            # Listar refs do bare
-            refs_result = subprocess.run(
-                ["git", "show-ref"],
-                cwd=bare_dir,
-                capture_output=True,
-                text=True,
-                timeout=30,
-            )
-            # Pega o HEAD mais recente
-            lines = refs_result.stdout.strip().split("\n")
-            latest_commit = None
-            for line in lines:
-                parts = line.split()
-                if len(parts) >= 2:
-                    # O commit hash vem primeiro
-                    latest_commit = parts[-1]
-                    break
-
-            if latest_commit:
-                # Force checkout do último commit
-                subprocess.run(
-                    ["git", "checkout", latest_commit],
-                    cwd=working_tree,
-                    capture_output=True,
-                    text=True,
-                    timeout=60,
-                )
-        except Exception:
-            # Copiar do bare para o working tree
-            try:
-                subprocess.run(
-                    ["git", "archive", latest_commit or "HEAD"],
-                    cwd=bare_dir,
-                    capture_output=True,
-                )
-            except Exception:
-                pass
-
-    return working_tree
 
 
 def snapshot(
@@ -373,157 +268,126 @@ def snapshot(
     *,
     ref: str | None = None,
     output_dir: Path | None = None,
-    solo_inventario: bool = False,
-) -> dict:
-    """
-    Executa o snapshot de um repositório.
+    inventario_only: bool = False,
+    run_id: str | None = None,
+) -> dict[str, Any]:
+    """Cria snapshot reproduzível e persistente de um repositório/diretório."""
+    if not repo or not str(repo).strip():
+        raise ValueError("Informe --repo <url-ou-caminho-absoluto>.")
+    ref = _validar_ref(ref)
+    run_id = armazenamento.validar_run_id(run_id) if run_id else _novo_run_id()
 
-    Retorna um dict com:
-    - run_id: identificador único desta execução
-    - repo_url: URL original
-    - repo_ref: ref utilizada (ou 'HEAD' se não especificada)
-    - tree_hash: hash SHA-256 da árvore do commit
-    - inventario: inventário básico de linguagens/arquivos
-    - snapshot_dir: caminho onde os dados foram salvos
-    - criado_em: timestamp ISO
-    """
-
-    run_id = validar_run_id(os.environ.get("MANDOS_RUN_ID", f"run-{agora_iso()}"))
-
-    # Se já temos um run_dir existente, não sobrescrever
-    rd = run_dir(run_id)
-
-    # Detectar se 'repo' é caminho local ou URL
-    repo_path = Path(repo)
-    is_local = repo_path.is_absolute() and repo_path.exists()
-
-    if is_local:
-        repo_url = f"file://{repo_path.resolve()}"
-        working = repo_path.resolve()
-    else:
-        working = rd / "repo"
-        # Clone/atualizar
-        if not working.is_dir():
-            working = _safe_clone(repo_url, working, ref)
-        else:
-            # Já existe, garantir que estamos no ref certo
-            if ref:
-                subprocess.run(
-                    ["git", "checkout", ref],
-                    cwd=working,
-                    capture_output=True,
-                    text=True,
-                    timeout=60,
-                )
-
-    # Se foi bare, extrair para working tree
-    if (working / ".git").is_dir() or (working / ".git").is_symlink():
-        # Já é um repo com working tree, ok
-        pass
-    elif (working / "_bare").is_dir():
-        # Extrair do bare
-        bare = working / "_bare"
-        try:
-            latest = subprocess.run(
-                ["git", "rev-parse", "HEAD"],
-                cwd=bare,
-                capture_output=True,
-                text=True,
-                timeout=30,
-            ).stdout.strip()
-            subprocess.run(
-                ["git", "checkout", latest],
-                cwd=working,
-                capture_output=True,
-                text=True,
-                timeout=60,
-            )
-        except Exception:
-            pass
-
-    # Garantir que .git/modules não atrapalhe
-    git_dir = working / ".git"
-    if git_dir.is_dir():
-        # Remover hooks que possam conter malware
-        hooks_dir = git_dir / "hooks"
-        if hooks_dir.is_dir():
-            # Manter apenas .gitignore, remover o resto para segurança
-            for item in hooks_dir.iterdir():
-                if item.name != ".gitignore":
-                    try:
-                        item.unlink()
-                    except OSError:
-                        pass
-
-    # Calcular hash da árvore
-    tree_h = _tree_hash(working)
-
-    # Inventário
-    inventario = _build_inventory(working) if not solo_inventario else {"linguagens": {}, "arquivos": [], "modulos": {}, "dependencias": [], "total_arquivos": 0}
-
-    # Coletar arquivos de interesse (excluindo .git)
-    arquivos_lista = []
-    if working.is_dir():
-        for root, dirs, files in os.walk(working):
-            dirs[:] = [d for d in dirs if not d.startswith(".") and d != ".git"]
-            for f in files:
-                try:
-                    rel = Path(root) / f
-                    rel_path = rel.relative_to(working)
-                    arquivos_lista.append(str(rel_path))
-                except OSError:
-                    continue
-
-    # Preparar dados do run
-    run_data = {
-        "id": run_id,
-        "repo": repo_url,
-        "ref": ref or "HEAD",
-        "tree_hash": tree_h,
-        "inventario": inventario,
-        "arquivos_coletados": arquivos_lista,
-        "snapshot_dir": str(rd),
-        "criado_em": agora_iso(),
-        "metodo": "snapshot mandos 0.1.0",
-    }
-
-    # Salvar
-    rd.mkdir(parents=True, exist_ok=True)
-    salvar_run(run_data, rd)
-
-    return run_data
-
-
-def cmd_snapshot(args: list[str] | None = None) -> dict:
-    """CLI entrypoint para `mandos snapshot`."""
-    import argparse
-
-    parser = argparse.ArgumentParser(description="Mandos snapshot de um repositório Git")
-    parser.add_argument("repo", help="URL do repositório ou caminho local")
-    parser.add_argument("--ref", help="Ref específica (tag, branch ou hash)")
-    parser.add_argument("--output", "-o", help="Diretório de saída (padrão: run-<id> no XDG_DATA_HOME)")
-    parser.add_argument("--inventario-only", action="store_true", help="Apenas inventário, sem clone")
-    parsed = parser.parse_args(args) if args else parser.parse_args()
-
-    resultado = snapshot(
-        repo=parsed.repo,
-        ref=parsed.ref,
-        output_dir=Path(parsed.output) if parsed.output else None,
-        solo_inventario=parsed.inventario_only,
+    pasta_run = (
+        Path(output_dir).expanduser().resolve() if output_dir else armazenamento.run_dir(run_id).resolve()
     )
+    if (pasta_run / "run.json").exists():
+        raise FileExistsError(
+            f"Já existe run em {pasta_run}. Escolha outro --output ou --run-id."
+        )
+    if pasta_run.exists() and any(pasta_run.iterdir()):
+        raise FileExistsError(f"Diretório de saída não está vazio: {pasta_run}")
+    pasta_run_existia = pasta_run.exists()
+    pasta_run.mkdir(parents=True, exist_ok=True)
 
-    print(f"Snapshot criado com sucesso!")
-    print(f"Run ID: {resultado['id']}")
-    print(f"Repositório: {resultado['repo']}")
-    print(f"Ref: {resultado['ref']}")
-    print(f"Hash da árvore: {resultado['tree_hash'][:16]}...{resultado['tree_hash'][-16:] if resultado['tree_hash'] else 'N/A'}")
-    print(f"Linguagens detectadas: {', '.join(sorted(resultado['inventario'].get('linguagens', {}).keys())) or 'nenhuma'}")
-    print(f"Arquivos coletados: {len(resultado['arquivos_coletados'])}")
-    print(f"Diretório: {resultado['snapshot_dir']}")
+    repo_path = Path(str(repo)).expanduser()
+    eh_local = repo_path.is_absolute() and repo_path.exists()
+    repo_url = str(repo)
 
-    return resultado
+    repo_dest = pasta_run / "repo"
+    repo_local_path = ""
+    commit = ""
+    metodo = ""
+    temp_bare: Path | None = None
+    inventario: dict[str, Any] | None = None
+
+    try:
+        if eh_local:
+            repo_path = repo_path.resolve()
+            if not repo_path.is_dir():
+                raise ValueError(f"--repo deve ser um diretório: {repo_path}")
+            repo_url = repo_path.as_uri()
+            repo_local_path = str(repo_path)
+            if inventario_only:
+                # somente inventário: não copia o repositório para a run
+                repo_dest = repo_path
+                if _is_git_dir(repo_path):
+                    commit = _resolver_commit_git_dir(repo_path / ".git", ref)
+                    metodo = "inventario-only (git)"
+                elif ref:
+                    raise ValueError("--ref exige um repositório Git local.")
+                else:
+                    metodo = "inventario-only (diretorio)"
+            elif _is_git_dir(repo_path):
+                commit = _resolver_commit_git_dir(repo_path / ".git", ref)
+                _extrair_tar_seguro(_arquivar_git(repo_path / ".git", commit), repo_dest)
+                metodo = "git-archive local"
+            else:
+                if ref:
+                    raise ValueError("--ref exige um repositório Git local.")
+                _copiar_diretorio_seguro(repo_path, repo_dest)
+                metodo = "copia-segura local"
+        else:
+            temp_bare = Path(tempfile.mkdtemp(prefix=".bare-", dir=str(pasta_run)))
+            try:
+                _clonar_bare(str(repo), temp_bare / "repo.git")
+                bare = temp_bare / "repo.git"
+                commit = _resolver_commit_git_dir(bare, ref)
+                _extrair_tar_seguro(_arquivar_git(bare, commit), repo_dest)
+                metodo = "git-archive remoto"
+            finally:
+                if temp_bare and temp_bare.exists():
+                    shutil.rmtree(temp_bare, ignore_errors=True)
+
+        inventario = construir_inventario(repo_dest)
+        tree_hash = _tree_hash(repo_dest)
+        criado_em = agora_iso()
+
+        run_data: dict[str, Any] = {
+            "run_id": run_id,
+            "criado_em": criado_em,
+            "ferramenta_versao": VERSAO,
+            "norma_versao": normas.versao_atual(),
+            "esquema_certificado": ESQUEMA_CERTIFICADO,
+            "snapshot": {
+                "repo_url": repo_url,
+                "repo_local_path": repo_local_path,
+                "ref": ref or "HEAD",
+                "commit": commit,
+                "tree_hash": tree_hash,
+                "snapshot_dir": str(repo_dest),
+                "inventario_only": bool(inventario_only),
+                "arquivos_total": inventario.get("total_arquivos", 0),
+                "metodo": metodo,
+            },
+            "analise": {
+                "inventario": inventario,
+            },
+            "revisao": {},
+            "historico": [
+                armazenamento.novo_evento(
+                    "snapshot",
+                    {"repo": repo_url, "ref": ref or "HEAD", "commit": commit, "tree_hash": tree_hash},
+                )
+            ],
+        }
+        armazenamento.salvar_run(run_data, pasta_run)
+        return run_data
+    except Exception:
+        # evita deixar run pela metade em falha de clone/extração
+        if pasta_run.exists() and not (pasta_run / "run.json").exists():
+            if pasta_run_existia:
+                for item in list(pasta_run.iterdir()):
+                    if item.is_dir() and not item.is_symlink():
+                        shutil.rmtree(item, ignore_errors=True)
+                    else:
+                        try:
+                            item.unlink()
+                        except OSError:
+                            pass
+            else:
+                shutil.rmtree(pasta_run, ignore_errors=True)
+        raise
 
 
-if __name__ == "__main__":
-    # Quando executado como módulo: mandos snapshot --repo <url>
-    cmd_snapshot()
+def _sanitizar_repo_legado(*_args, **_kwargs):  # pragma: no cover - compatibilidade removida
+    raise NotImplementedError("API antiga removida; use snapshot() ou cmd_snapshot_cli().")

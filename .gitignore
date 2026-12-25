@@ -8,5 +8,9 @@ dist/
 .pytest_cache/
 .mypy_cache/
 .ruff_cache/
+.coverage
+htmlcov/
+*.pem
 mandos-certificado/
 certificado-mandos/
+certificado-*.json

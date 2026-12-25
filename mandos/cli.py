@@ -2,533 +2,399 @@
 """CLI principal do Mandos.
 
 Comandos disponíveis:
-  mandos snapshot --repo <url>          # Snapshot do repositório
-  mandos analisar --repo <url>          # Análise estática completa
-  mandos revisar                        # Interface de revisão humana
-  mandos emitir                         # Emitir certificado
-  mandos verificar <run-id>             # Verificar certificado
-  mandos chave                          # Gerenciar chaves Ed25519
-  mandos norma                          # Ver/atualizar norma
+  mandos snapshot --repo <url|caminho>     # Snapshot reproduzível
+  mandos analisar --repo <run-id>          # Análise estática (Aulë, Vairë, Oromë)
+  mandos revisar [run-id]                  # Revisão humana e gates G1–G6
+  mandos emitir [--run-id <id>]            # Certificado JSON assinado (+ PDF opcional)
+  mandos verificar [run-id] --caminho <f>  # Verificação criptográfica do certificado
+  mandos chave gerar|listar                # Chaves Ed25519 locais
+  mandos norma --ver|--listar|--atualizar  # Norma versionada e reemissão
 """
 
 from __future__ import annotations
 
-import sys
-import os
+import argparse
 import json
-import readline  # noqa: F401 (habilita histórico)
+import sys
 from pathlib import Path
 
-from mandos.snapshot import snapshot
-from mandos.modelo import CertificadoMandos, salvar_json_atomico, hash_json
-from mandos.armazenamento import (
-    validar_run_id,
-    run_dir,
-    salvar_run,
-    listar_runs,
-    resolver_run,
-    chaves_dir,
-    chave_padrao,
-)
-from mandos.papeis.aulie import Aule
-from mandos.papeis.vaire import Vairë
-from mandos.papeis.orome import Oromë
-from mandos.core import Mandos
-from mandos.utilitarios import (
-    agora_iso,
-    json_canonico,
-    rodar,
-    normalizar_relativo,
-    truncar,
-)
+from . import armazenamento, chaves, core, normas, revisao, snapshot as snapshot_mod
+from .analise import analisar_run
+from .core import Mandos
+from .modelo import CertificadoMandos
+from .versao import NOME, VERSAO
 
 
-def cmd_snapshot_cli(args: list[str] | None = None) -> int:
-    """Executa `mandos snapshot --repo <url>`."""
-    import argparse
-
+def criar_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
-        description="Mandos: snapshot e análise de repositório Git"
+        prog="mandos",
+        description="Mandos: snapshot, análise estática, revisão humana e certificação de processo.",
     )
-    sub = parser.add_subparsers(dest="comando", required=False)
+    parser.add_argument("--version", action="version", version=f"{NOME} {VERSAO}")
+    sub = parser.add_subparsers(dest="comando", required=True)
 
     p_snapshot = sub.add_parser("snapshot", help="Criar snapshot de um repositório")
-    p_snapshot.add_argument("--repo", required=True, help="URL do repositório ou caminho local")
+    p_snapshot.add_argument("--repo", required=True, help="URL do repositório ou caminho local absoluto")
     p_snapshot.add_argument("--ref", help="Ref específica (tag, branch ou hash)")
+    p_snapshot.add_argument("--output", "-o", help="Diretório da run (padrão: XDG_DATA_HOME/mandos/runs/<id>)")
+    p_snapshot.add_argument("--run-id", help="ID de execução explícito")
     p_snapshot.add_argument(
-        "--output", "-o", help="Diretório de saída (padrão: run-<id> no XDG_DATA_HOME)"
-    )
-    p_snapshot.add_argument(
-        "--inventario-only", action="store_true", help="Apenas inventário, sem clone"
+        "--inventario-only",
+        action="store_true",
+        help="Apenas inventário (para caminho local não copia o repositório para a run)",
     )
 
-    p_analisar = sub.add_parser("analisar", help="Análise estática completa")
-    p_analisar.add_argument("--repo", required=True, help="Caminho do snapshot (pasta run-<id>)")
+    p_analisar = sub.add_parser("analisar", help="Análise estática completa de um snapshot")
+    p_analisar.add_argument("--repo", required=True, help="ID da run (ou caminho para a run)")
     p_analisar.add_argument(
-        "--interativo", "-i", action="store_true", help="Modo interativo de revisão"
+        "--interativo", "-i", action="store_true", help="Iniciar revisão interativa após a análise"
     )
 
-    p_emitir = sub.add_parser("emitir", help="Emitir certificado Mandos")
+    p_revisar = sub.add_parser("revisar", help="Revisão humana interativa / status dos gates")
+    p_revisar.add_argument("run_id", nargs="?", help="ID da run (padrão: mais recente)")
+    p_revisar.add_argument("--revisor", help="Nome do revisor humano")
+    p_revisar.add_argument("--decisoes", metavar="ARQUIVO", help="Aplicar decisões/confirmações de JSON")
+    p_revisar.add_argument("--status", action="store_true", help="Mostrar gates e pendências")
+
+    p_emitir = sub.add_parser("emitir", help="Emitir certificado Mandos assinado (Ed25519)")
+    p_emitir.add_argument("--run-id", help="ID da run (padrão: mais recente)")
     p_emitir.add_argument("--emissor", default="equipe", help="Quem emite (pessoa ou 'equipe')")
-    p_emitir.add_argument("--output", "-o", help="Arquivo de saída JSON")
+    p_emitir.add_argument("--output", "-o", help="Arquivo JSON de saída")
     p_emitir.add_argument(
-        "--chave", help="Caminho da chave privada Ed25519 para assinatura"
+        "--pdf",
+        nargs="?",
+        const="",
+        default=None,
+        metavar="CAMINHO",
+        help="Gerar PDF legível (sem caminho: ao lado do JSON)",
     )
+    p_emitir.add_argument("--chave", help="Caminho da chave privada Ed25519")
+    p_emitir.add_argument("--norma", help="Versão da norma (padrão: a da run/atual)")
 
     p_verificar = sub.add_parser("verificar", help="Verificar certificado emitido")
-    p_verificar.add_argument("run_id", help="ID da execução a verificar")
-    p_verificar.add_argument("--caminho", help="Caminho do certificado JSON (padrão: <snapshot_dir>/certificado-mandos.json)")
+    p_verificar.add_argument("run_id", nargs="?", help="ID da run (opcional se --caminho informado)")
+    p_verificar.add_argument("--caminho", help="Caminho do certificado JSON")
+    p_verificar.add_argument("--chave", help="Caminho da chave pública PEM (opcional)")
 
-    p_chave = sub.add_parser("chave", help="Gerenciar chaves Ed25519")
-    sub_chave = p_chave.add_subparsers(dest="acao", required=False)
+    p_chave = sub.add_parser("chave", help="Gerenciar chaves Ed25519 locais")
+    sub_chave = p_chave.add_subparsers(dest="acao", required=True)
     p_chave_gen = sub_chave.add_parser("gerar", help="Gerar par de chaves Ed25519")
-    p_chave_gen.add_argument(
-        "--output", "-o", help="Diretório para salvar chaves (~/.mandos/keys)"
-    )
+    p_chave_gen.add_argument("--output", "-o", help="Diretório para salvar chaves")
+    p_chave_gen.add_argument("--forcar", action="store_true", help="Sobrescrever chaves existentes")
     p_chave_list = sub_chave.add_parser("listar", help="Listar chaves salvas")
-    # Note: typo 'sub_chade' below should be 'sub_chave' - fixing
+    p_chave_list.add_argument("--output", "-o", help="Diretório de chaves")
 
     p_norma = sub.add_parser("norma", help="Ver/atualizar norma Mandos")
     p_norma.add_argument(
-        "--ver", action="store_true", help="Mostrar norma versão atual"
+        "--ver", nargs="?", const="", metavar="VERSAO", help="Mostrar norma atual (ou versão específica)"
     )
-    p_norma.add_argument(
-        "--atualizar", action="store_true", help="Marcar que norma foi atualizada localmente"
+    p_norma.add_argument("--listar", action="store_true", help="Listar versões embarcadas")
+    p_norma.add_argument("--atualizar", action="store_true", help="Consultar norma remota (modo offline seguro)")
+    p_norma.add_argument("--verificar", action="store_true", help="Alias de --atualizar")
+    p_norma.add_argument("--reemitir", metavar="RUN_ID", help="Reemitir certificado de uma run")
+    p_norma.add_argument("--norma", dest="norma_reemissao", metavar="VERSAO", help="Versão alvo da reemissão")
+
+    return parser
+
+
+def cmd_snapshot(parsed: argparse.Namespace) -> int:
+    resultado = snapshot_mod.snapshot(
+        repo=parsed.repo,
+        ref=parsed.ref,
+        output_dir=Path(parsed.output) if parsed.output else None,
+        inventario_only=parsed.inventario_only,
+        run_id=parsed.run_id,
     )
+    snap = resultado["snapshot"]
+    print("Snapshot criado com sucesso!")
+    print(f"Run ID: {resultado['run_id']}")
+    print(f"Repositório: {snap['repo_url']}")
+    print(f"Ref: {snap['ref']}")
+    print(f"Commit: {snap['commit'] or 'N/A'}")
+    print(f"Tree Hash (SHA-256): {snap['tree_hash']}")
+    inv = (resultado.get("analise") or {}).get("inventario") or {}
+    print(f"Arquivos: {inv.get('total_arquivos', 0)}")
+    print(f"Linguagens: {', '.join(sorted((inv.get('linguagens') or {}).keys())) or 'nenhuma'}")
+    print(f"Diretório do snapshot: {snap['snapshot_dir']}")
+    return 0
 
-    # Parsing
-    if args is None:
-        args = sys.argv[1:]
-    if not args:
-        parser.print_help()
-        return 1
 
-    try:
-        parsed = parser.parse_args(args)
-    except SystemExit as e:
-        return e.code if e.code is not None else 1
+def cmd_analisar(parsed: argparse.Namespace) -> int:
+    run = analisar_run(parsed.repo)
+    analise = run["analise"]
+    print(f"=== Análise concluída para run {run.get('run_id')} ===")
+    print(f"Achados: {len(analise.get('achados') or [])}")
+    for a in analise.get("achados") or []:
+        print(
+            f"  [{a.get('id')}] ({a.get('severidade')}) {a.get('tipo')} — "
+            f"{a.get('arquivo')}:{a.get('linha_inicial') or '?'} | {a.get('descricao')}"
+        )
+    print(f"Lacunas: {len(analise.get('lacunas') or [])}")
+    print(f"Rastreabilidade: {len(analise.get('rastreabilidade') or [])} itens")
+    inv = analise.get("inventario") or {}
+    print(
+        f"Inventário: {inv.get('total_arquivos', 0)} arquivos; "
+        f"linguagens={', '.join(sorted((inv.get('linguagens') or {}).keys())) or 'nenhuma'}; "
+        f"dependências={len(inv.get('dependencias') or [])}"
+    )
+    print(f"Estado salvo em: {armazenamento.caminho_run(parsed.repo)}")
+    if parsed.interativo:
+        return _revisar_interativo_wrapper(parsed.repo, None)
+    return 0
 
-    # Executar comandos
-    if parsed.comando == "snapshot":
-        resultado = snapshot(repo=parsed.repo, ref=parsed.ref, output_dir=Path(parsed.output) if parsed.output else None, solo_inventario=parsed.inventario_only)
-        print(f"\nSnapshot pronto! Run ID: {resultado['id']}")
+
+def cmd_revisar(parsed: argparse.Namespace) -> int:
+    if parsed.status:
+        identificador = parsed.run_id
+        if not identificador:
+            run = armazenamento.selecionar_run()
+            identificador = run["run_id"]
+        revisao.imprimir_status(identificador)
         return 0
+    identificador = parsed.run_id
+    if not identificador:
+        run = armazenamento.selecionar_run()
+        identificador = run["run_id"]
+    if parsed.decisoes:
+        revisao.revisar_por_arquivo(identificador, parsed.decisoes, revisor=parsed.revisor)
+        revisao.imprimir_status(identificador)
+        return 0
+    revisao.revisar_interativo(
+        identificador,
+        revisor=parsed.revisor,
+    )
+    return 0
 
-    elif parsed.comando == "analisar":
-        return cmd_analisar(parsed.repo, interativo=parsed.interativo)
 
-    elif parsed.comando == "emitir":
-        return cmd_emitir(emissor=parsed.emissor, output=parsed.output, chave=parsed.chave)
+def _revisar_interativo_wrapper(identificador: str, revisor: str | None) -> int:
+    revisao.revisar_interativo(identificador, revisor=revisor)
+    return 0
 
-    elif parsed.comando == "verificar":
-        return cmd_verificar(parsed.run_id, cert_path=parsed.caminho)
 
-    elif parsed.acao == "chave":
-        if parsed.acao == "gerar":
-            return cmd_chave_gerar(output_dir=parsed.output)
-        elif parsed.acao == "listar":
-            return cmd_chave_listar()
+def _emitir_run(
+    identificador: str | None,
+    *,
+    emissor: str = "equipe",
+    output: str | None = None,
+    pdf: str | None = None,
+    chave: str | None = None,
+    norma: str | None = None,
+) -> int:
+    run = armazenamento.selecionar_run(identificador)
+    run_ident = identificador or str(run.get("run_id") or "")
+    if not run_ident:
+        raise ValueError("run_id não determinado.")
+    versao = norma or str(run.get("norma_versao") or normas.versao_atual())
+    mandos = Mandos(norma_versao=versao, run_id=run_ident)
+    pdf_path: str | None = None
+    if pdf is not None:
+        if pdf == "":
+            if output:
+                pdf_path = str(Path(output).with_suffix(".pdf"))
+            else:
+                pdf_path = str(armazenamento.caminho_run(run_ident).parent / "certificado-mandos.pdf")
+        else:
+            pdf_path = pdf
+    cert, destino, pdf_final = mandos.emitir(
+        emissor=emissor,
+        caminho_saida=output,
+        chave_privada=chave,
+        pdf_path=pdf_path,
+    )
+    print("=== Certificado emitido ===")
+    print(f"Run ID: {cert.run_id}")
+    print(f"Emissor: {cert.emissor}")
+    print(f"Revisor: {cert.revisor}")
+    print(f"Repositório: {cert.repo_url}")
+    print(f"Ref: {cert.repo_ref} | Commit: {cert.commit or 'N/A'}")
+    print(f"Tree Hash: {cert.tree_hash}")
+    print(f"Norma: {cert.norma_versao} | Ferramenta: {cert.ferramenta_versao}")
+    print(f"Assinatura: {cert.assinatura_tipo}")
+    print(f"Fingerprint: {cert.chave_publica_fingerprint}")
+    print(f"Certificado JSON salvo em: {destino}")
+    if pdf_final:
+        print(f"Certificado PDF salvo em: {pdf_final}")
+    print("Este certificado atesta a realização do processo de revisão descrito (autodeclaração verificável).")
+    print("Não garante ausência de defeitos; a análise é estática e não executa o código analisado.")
+    return 0
 
-    elif parsed.comando == "norma":
-        if parsed.ver:
-            return cmd_norma_ver()
-        if parsed.atualizar:
-            return cmd_norma_atualizar()
 
-    parser.print_help()
+def cmd_emitir(parsed: argparse.Namespace) -> int:
+    return _emitir_run(
+        parsed.run_id,
+        emissor=parsed.emissor,
+        output=parsed.output,
+        pdf=parsed.pdf,
+        chave=parsed.chave,
+        norma=parsed.norma,
+    )
+
+
+def cmd_verificar(parsed: argparse.Namespace) -> int:
+    if not parsed.run_id and not parsed.caminho:
+        print("Erro: informe <run_id> e/ou --caminho <certificado.json>.")
+        return 1
+    caminho = parsed.caminho
+    esperado: str | None = None
+    if parsed.run_id:
+        try:
+            run = armazenamento.carregar_run(parsed.run_id)
+            esperado = str(run.get("run_id") or parsed.run_id)
+            if not caminho:
+                emissao = run.get("emissao") or {}
+                registrado = str(emissao.get("caminho_json") or "")
+                if registrado and Path(registrado).expanduser().is_file():
+                    caminho = registrado
+                else:
+                    base = armazenamento.caminho_run(parsed.run_id).parent / "certificado-mandos.json"
+                    if not base.is_file():
+                        snap_dir = (run.get("snapshot") or {}).get("snapshot_dir", "")
+                        alternativo = Path(snap_dir) / "certificado-mandos.json" if snap_dir else None
+                        if alternativo and alternativo.is_file():
+                            base = alternativo
+                    caminho = str(base)
+        except FileNotFoundError:
+            if not caminho:
+                print(f"Erro: Execução '{parsed.run_id}' não encontrada.")
+                return 1
+            esperado = parsed.run_id
+    resultado = core.verificar_certificado_json(
+        caminho or "",
+        chave_publica_path=parsed.chave,
+        run_id_esperado=esperado,
+    )
+    if not resultado["ok"]:
+        print(f"✗ Certificado inválido ({resultado['status']}): {resultado['motivo']}")
+        return 1
+    cert: CertificadoMandos = resultado["certificado"]
+    print("✓ Certificado válido")
+    print(f"  Esquema: {cert.esquema}")
+    print(f"  Emissor: {cert.emissor}")
+    print(f"  Revisor: {cert.revisor}")
+    print(f"  Repositório: {cert.repo_url}")
+    print(f"  Ref: {cert.repo_ref} | Commit: {cert.commit or 'N/A'}")
+    print(f"  Tree Hash: {cert.tree_hash}")
+    print(f"  Run ID: {cert.run_id}")
+    print(f"  Norma: {cert.norma_versao} | Ferramenta: {cert.ferramenta_versao}")
+    print(f"  Criado em: {cert.criado_em}")
+    print(f"  Status: {cert.status} | Validade: {cert.validade}")
+    print(f"  Assinatura: {cert.assinatura_tipo}")
+    print(f"  Fingerprint: {cert.chave_publica_fingerprint}")
+    return 0
+
+
+def cmd_chave(parsed: argparse.Namespace) -> int:
+    if parsed.acao == "gerar":
+        info = chaves.gerar_par(output_dir=parsed.output, forcar=parsed.forcar)
+        print(f"Par de chaves Ed25519 gerado em: {info['diretorio']}")
+        print(f"Fingerprint: {info['fingerprint']}")
+        print(f"Chave privada: {info['caminho_privada']} (modo 0600)")
+        print(f"Chave pública: {info['caminho_publica']}")
+        return 0
+    if parsed.acao == "listar":
+        lista = chaves.listar_chaves(output_dir=parsed.output)
+        if not lista:
+            diretorio = parsed.output or armazenamento.chaves_dir()
+            print(f"Nenhuma chave encontrada em {diretorio}. Execute 'mandos chave gerar' primeiro.")
+            return 0
+        for info in lista:
+            print(f"Chave privada: {info['caminho_privada']}")
+            print(f"  pública: {info['caminho_publica'] or 'ausente'}")
+            print(f"  fingerprint: {info['fingerprint'] or 'indeterminado'}")
+        return 0
     return 1
 
 
-def cmd_analisar(repo_id: str, *, interativo: bool = False) -> int:
-    """Rodar análise estática sobre um snapshot existente."""
-    from .armazenamento import carregar_run
-
-    try:
-        run_data = carregar_run(repo_id)
-    except FileNotFoundError:
-        print(f"Erro: Execução '{repo_id}' não encontrada.")
-        print("Use 'mandos snapshot --repo <url>' primeiro.")
-        return 1
-
-    repo_path = run_data.get("snapshot_dir", "")
-    if not repo_path or not os.path.isdir(repo_path):
-        print(f"Erro: Caminho do snapshot inválido: {repo_path}")
-        return 1
-
-    # Inicializar papéis
-    aulë = Aule(run_id=run_data["id"], repo_ref=run_data.get("ref", "HEAD"))
-    vaire = Vairë(run_id=run_data["id"])
-    oromë = Oromë(run_id=run_data["id"])
-
-    # 1. Inventário (já está no run_data, mas garantir)
-    from mandos.snapshot import _build_inventory
-    inventario = _build_inventory(repo_path)
-    aulë.inventario = inventario
-
-    # 2. Aplicar análise de padrões perigosos (fontes.py, backups.py, etc.)
-    # Simples busca por padrões em arquivos .py
-    for root, dirs, files in os.walk(repo_path):
-        dirs[:] = [d for d in dirs if not d.startswith(".") and d != ".git"]
-        for f in files:
-            if not f.endswith(".py"):
-                continue
-            caminho = os.path.join(root, f)
-            try:
-                texto = open(caminho, encoding="utf-8", errors="replace").read()
-                linhas = texto.split("\n")
-                for i, linha in enumerate(linhas, 1):
-                    # pkexec perigoso
-                    if "pkexec" in linha.lower() and "/bin/sh -c" in linha.lower():
-                        from mandos.modelo import Evidencia
-                        ev = Evidencia(
-                            tipo="risco-privilegiado",
-                            descricao=f"pkexec/sh -c encontrado em {f}:{i}",
-                            arquivo=f,
-                            linha_inicial=i,
-                            linha_final=i,
-                            severidade="alta",
-                            evidencia_raw=truncar(linha, 200),
-                            observacoes="Avaliar se entrada é controlada",
-                        )
-                        aulë.registrar_achado(ev)
-                        vaire.registrar_lacuna(
-                            "padrao_privilegiado",
-                            f"pkexec/sh -c em {f}:{i}",
-                            severidade="alta",
-                        )
-
-                    # INSTALAR_DEB pattern
-                    if "apt-get install" in linha and ("$@" in linha or "'@'" in linha):
-                        from mandos.modelo import Evidencia
-                        ev = Evidencia(
-                            tipo="cadeia-suprimentos",
-                            descricao=f"Instalação .deb via apt-get em {f}:{i}",
-                            arquivo=f,
-                            linha_inicial=i,
-                            linha_final=i,
-                            severidade="alta",
-                            evidencia_raw=truncar(linha, 200),
-                            observacoes="Verificar se pacotes vêm de fonte confiável",
-                        )
-                        aulë.registrar_achado(ev)
-
-                    # tarfile.extractall com filter="tar"
-                    if "tarfile" in linha and 'filter="tar"' in linha:
-                        from mandos.modelo import Evidencia
-                        ev = Evidencia(
-                            tipo="integridade-tar",
-                            descricao=f"extração tar filter='tar' em {f}:{i}",
-                            arquivo=f,
-                            linha_inicial=i,
-                            linha_final=i,
-                            severidade="media",
-                            evidencia_raw=truncar(linha, 200),
-                            observacoes="filter='tar' não valida links simbólicos destinos",
-                        )
-                        aulë.registrar_achado(ev)
-
-                    # Symlinks perigosos em caminhos
-                    if "os.path.islink" in linha.lower():
-                        from mandos.modelo import Evidencia
-                        ev = Evidencia(
-                            tipo="symlink-check",
-                            descricao=f"Checagem de symlink em {f}:{i}",
-                            arquivo=f,
-                            linha_inicial=i,
-                            linha_final=i,
-                            severidade="baixa",
-                            evidencia_raw=truncar(linha, 200),
-                            observacoes="Validar destinos de links",
-                        )
-                        aulë.registrar_achado(ev)
-
-                    # .novo sem O_NOFOLLOW
-                    if '".novo"' in linha and "os.open" in linha and "O_NOFOLLOW" not in linha:
-                        from mandos.modelo import Evidencia
-                        ev = Evidencia(
-                            tipo="escrita-previsivel",
-                            descricao=f"Escrita em .novo sem O_NOFOLLOW em {f}:{i}",
-                            arquivo=f,
-                            linha_inicial=i,
-                            linha_final=i,
-                            severidade="baixa",
-                            evidencia_raw=truncar(linha, 200),
-                            observacoes="Considerar O_NOFOLLOW ou mkstemp",
-                        )
-                        aulë.registrar_achado(ev)
-
-            except Exception:
-                continue
-
-    # 3. Matriz de rastreabilidade básica (requisitos -> código)
-    # No MVP, apenas registrar que análise foi feita
-    vaire.adicionar_linha_rastreabilidade(
-        requisito="seguranca-basica",
-        codigo_ref=f"snapshot-{run_data['id']}",
-    )
-
-    # 4. Análise Oromë: pkexec, TOCTOU, symlinks
-    oromë.analisar_pkexec(repo_path)
-    oromë.analisar_toc_tou(repo_path)
-    oromë.analisar_symlink_paths(repo_path)
-
-    # 5. Exportar estados
-    print(f"=== Análise concluída para run {run_data['id']} ===")
-    print(f"\nConstrutor (Aulë):")
-    print(f"  - Achados: {len(aulë.achados)}")
-    for a in aulë.achados:
-        print(f"    * {a.tipo}: {a.descricao[:80]}...")
-
-    print(f"\nRevisor (Vairë):")
-    print(f"  - Matriz de rastreabilidade: {len(vaire.matriz_rastreabilidade)} itens")
-    print(f"  - Lacunas: {len(vaire.lacunas)}")
-    for lac in vaire.lacunas[:3]:  # mostrar primeiras 3
-        print(f"    - {lac['tipo']}: {lac['descricao'][:80]}...")
-
-    print(f"\nAuditor (Oromë):")
-    print(f"  - Achados de auditoria: {len(oromë.achados_auditoria)}")
-    for a in oromë.achados_auditoria[:5]:
-        print(f"    * {a.tipo}: {a.descricao[:80]}...")
-
-    # 6. Salvar estado da revisão
-    from mandos.armazenamento import salvar_run
-
-    revisao_estado = {
-        "run_id": run_data["id"],
-        "aulë": aulë.to_dict(),
-        "vaire": vaire.to_dict(),
-        "oromë": oromë.to_dict(),
-        "snapshot_dir": repo_path,
-    }
-    salvar_run(revisao_estado, Path(run_data.get("snapshot_dir", "")))
-
-    print(f"\nEstado da revisão salvo em: {run_data.get('snapshot_dir', '')}")
-    return 0
-
-
-def cmd_emitir(*, emissor: str = "equipe", output: str | None = None, chave: str | None = None) -> int:
-    """Emitir certificado Mandos."""
-    from mandos.armazenamento import carregar_run
-
-    # Solicitar run_id se não temos um ativo
-    print("Certificado Mandos - Emissão")
-    print("=" * 40)
-
-    # Listar runs disponíveis
-    runs = listar_runs()
-    if not runs:
-        print("Nenhuma execução encontrada.")
-        print("Execute 'mandos snapshot --repo <url>' primeiro.")
-        return 1
-
-    print("Execuções disponíveis:")
-    for i, run in enumerate(runs[:10], 1):
-        th = run.get("tree_hash", "")[:16] + "..." if run.get("tree_hash") else "N/A"
-        print(f"  {i}. Run ID: {run.get('run_id', '?')} | Repo: {run.get('repo', '')[:50]}... | Hash: {th}")
-
-    # Usar o último run por padrão (entrada interativa opcional)
-    escolhido = runs[-1]["run_id"] if runs else None
-    if runs:
-        try:
-            prompt = "Digite o número do run para selecionar ou Enter para usar o último: "
-            escolha = input(prompt).strip()
-            if escolha.isdigit() and 1 <= int(escolha) <= len(runs):
-                escolhido = runs[int(escolha) - 1]["run_id"]
-        except (EOFError, ValueError):
-            pass  # Usar o último por padrão
-
-    # Carregar a run escolhida
-    try:
-        run_data = carregar_run(escolhido)
-    except FileNotFoundError:
-        print(f"Execução '{escolhido}' não encontrada.")
-        return 1
-
-    # Criar instância Mandos e gerar certificado
-    mandos = Mandos(norma_versao="0.1.0", run_id=escolhido)
-    cert = mandos.gerar_certificado(emissor=emissor)
-
-    # Assinar
-    cert_assinado, fingerprint = mandos.assinar_certificado(cert, chave_privada_path=chave)
-
-    # Salvar
-    if output:
-        salvar_json_atomico(output, cert_assinado.to_dict())
-        print(f"\nCertificado salvo em: {output}")
-    else:
-        # Gerar nome baseado no run_id
-        nome_saida = f"certificado-{escolhido}.json"
-        escrever_json_atomico(nome_saida, cert_assinado.to_dict())
-        print(f"\nCertificado salvo em: {nome_saida}")
-
-    # Mostrar resumo
-    print(f"\n=== Resumo do Certificado ===")
-    print(f"Run ID: {cert_assinado.run_id}")
-    print(f"Emissor: {cert_assinado.emissor}")
-    print(f"Repositório: {cert_assinado.repo_url[:60]}..." if len(cert_assinado.repo_url) > 60 else f"Repositório: {cert_assinado.repo_url}")
-    print(f"Ref: {cert_assinado.repo_ref}")
-    print(f"Tree Hash: {cert_assinado.tree_hash[:16]}...{cert_assinado.tree_hash[-16:]}" if len(cert_assinado.tree_hash) > 32 else f"Tree Hash: {cert_assinado.tree_hash}")
-    print(f"Norma: {cert_assinado.norma_versao}")
-    print(f"Status: {cert_assinado.status}")
-    print(f"Chave fingerprint: {fingerprint}")
-    print(f"\nEste certificado atesta a realização do processo de revisão descrito.")
-    print("Não garante ausência de defeitos, mas documenta o que foi verificado.")
-
-    return 0
-
-
-def cmd_verificar(run_id: str, *, cert_path: str | None = None) -> int:
-    """Verificar certificado de uma run."""
-    from mandos.armazenamento import carregar_run
-
-    try:
-        run_data = carregar_run(run_id)
-    except FileNotFoundError:
-        print(f"Execução '{run_id}' não encontrada.")
-        return 1
-
-    # Buscar certificado
-    if cert_path is None:
-        cert_path = Path(run_data.get("snapshot_dir", "")) / "certificado-mandos.json"
-    if not Path(cert_path).is_file():
-        print(f"Nenhum certificado encontrado em {cert_path}")
-        print("Execute 'mandos emitir --output <caminho>' para gerar.")
-        return 1
-
-    # Verificar
-    with open(cert_path, "r", encoding="utf-8") as f:
-        cert_data = json.load(f)
-
-    # Verificação simplificada
-    campos_obrigatorios = ["esquema", "emissor", "repo_url", "repo_ref", "tree_hash", "run_id", "norma_versao"]
-    missing = [c for c in campos_obrigatorios if c not in cert_data]
-    if missing:
-        print(f"Certificado inválido: campos faltando {', '.join(missing)}")
-        return 1
-
-    print(f"✓ Certificado válido")
-    print(f"  Esquema: {cert_data.get('esquema')}")
-    print(f"  Emissor: {cert_data.get('emissor')}")
-    print(f"  Repositório: {cert_data.get('repo_url', '')[:50]}...")
-    print(f"  Ref: {cert_data.get('repo_ref')}")
-    print(f"  Tree Hash: {cert_data.get('tree_hash', '')[:16]}...")
-    print(f"  Norma: {cert_data.get('norma_versao')}")
-    print(f"  Status: {cert_data.get('status')}")
-    print(f"  criado_em: {cert_data.get('criado_em')}")
-
-    # Verificar assinatura se houver fingerprint
-    if "chave_publica_fingerprint" in cert_data:
-        print(f"  Fingerprint da chave: {cert_data['chave_publica_fingerprint']}")
-
-    return 0
-
-
-def cmd_chave_gerar(output_dir: str | None = None) -> int:
-    """Gerar par de chaves Ed25519."""
-    import tempfile
-    from pathlib import Path
-    from cryptography.hazmat.primitives.asymmetric import ed25519
-    from cryptography.hazmat.primitives import serialization
-
-    if not output_dir:
-        output_dir = os.path.expanduser("~/.mandos/keys")
-    Path(output_dir).mkdir(parents=True, exist_ok=True)
-
-    # Gerar chave privada
-    private_key = ed25519.Ed25519PrivateKey.generate()
-
-    # Salvar chave privada
-    priv_path = os.path.join(output_dir, "private_key.pem")
-    with open(priv_path, "wb") as f:
-        f.write(private_key.private_bytes(
-            serialization.Encoding.PEM,
-            serialization.PrivateFormatTraditionalOpenSSL,
-            serialization.NoEncryption(),
-        ))
-
-    # Gerar e salvar chave pública
-    public_key = private_key.public_key()
-    pub_path = os.path.join(output_dir, "public_key.pem")
-    with open(pub_path, "wb") as f:
-        f.write(public_key.public_bytes(
-            serialization.Encoding.PEM,
-            serialization.PublicFormat.SubjectPublicKeyInfo,
-        ))
-
-    # Fingerprint
-    pub_pem = public_key.public_bytes(
-        serialization.Encoding.PEM,
-        serialization.PublicFormat.SubjectPublicKeyInfo,
-    ).decode("utf-8")
-    fingerprint = hashlib.sha256(pub_pem.encode("utf-8")).hexdigest()[:16]
-
-    fp_path = os.path.join(output_dir, "fingerprint")
-    with open(fp_path, "w") as f:
-        f.write(fingerprint)
-
-    print(f"Par de chaves Ed25519 gerado em: {output_dir}")
-    print(f"Fingerprint: {fingerprint}")
-    print(f"Chave privada: {priv_path}")
-    print(f"Chave pública: {pub_path}")
-
-    return 0
-
-
-def cmd_chave_listar() -> int:
-    """Listar chaves salvas."""
-    import os
-    from pathlib import Path
-
-    dir_keys = os.path.expanduser("~/.mandos/keys")
-    p = Path(dir_keys)
-
-    if not p.is_dir():
-        print("Nenhuma chave encontrada. Execute 'mandos chave gerar' primeiro.")
-        return 0
-
-    print(f"Chaves em: {dir_keys}")
-    for f in sorted(p.iterdir()):
-        if f.suffix == ".pem" or f.name == "fingerprint":
-            desc = "chave pública" if "public" in f.name else "fingerprint" if f.name == "fingerprint" else "chave privada"
-            print(f"  - {f.name}: {desc}")
-
-    return 0
-
-
-def cmd_norma_ver() -> int:
-    """Mostrar norma versão atual."""
-    import json
-
-    norma_path = Path(__file__).parent / "normas" / "0.1.0" / "regras.json"
-    if not norma_path.is_file():
-        print("Norma não encontrada.")
-        return 1
-
-    with open(norma_path, "r", encoding="utf-8") as f:
-        regras = json.load(f)
-
-    print(f"Norma Mandos {regras.get('versao', '?')}")
-    print(f"Data: {regras.get('data_publicacao', '?')}")
-    print(f"Gates: {len(regras.get('gates', {}))} definidos")
+def _imprimir_norma(versao: str | None) -> int:
+    versao_resolvida = normas.resolver_versao(versao)
+    regras = normas.carregar_regras(versao_resolvida)
+    print(f"Norma Mandos {regras.get('versao', versao_resolvida)}")
+    print(f"Data de publicação: {regras.get('data_publicacao', '?')}")
+    print(f"Ferramenta Mandos: {VERSAO}")
+    print(f"Gates definidos: {len(regras.get('gates', {}))}")
     print()
     for gate, info in regras.get("gates", {}).items():
-        obrig = "SIM" if info.get("obrigatorio") else "NÃO"
-        print(f"  {gate}: {'Obrigatório' if info.get('obrigatorio') else 'Opcional'} - {info.get('descricao', '—')}")
-
+        tipo = "Obrigatório" if info.get("obrigatorio") else "Opcional"
+        print(f"  {gate}: {tipo} - {info.get('descricao', '—')}")
     return 0
 
 
-def cmd_norma_atualizar() -> int:
-    """Marcar que norma foi atualizada localmente."""
-    print("Atualização de norma marcada.")
-    print("Certificados antigos continuam válidos historicamente.")
-    print("Projetos novos devem usar a nova norma versão.")
-    return 0
+def cmd_norma(parsed: argparse.Namespace) -> int:
+    if parsed.listar:
+        versoes = normas.versoes_embarcadas()
+        atual = normas.versao_atual()
+        print(f"Versão atual: {atual}")
+        for v in versoes:
+            marca = " (atual)" if v == atual else ""
+            print(f"  - {v}{marca}")
+        return 0
+    if parsed.atualizar or parsed.verificar:
+        info = normas.verificar_atualizacao()
+        if info.get("offline"):
+            print(f"Modo offline: não foi possível consultar {info.get('url')} ({info.get('erro', 'erro')}).")
+            if info.get("cache"):
+                print(f"Última versão remota em cache: {info['cache'].get('remota', '?')}")
+            print(f"Norma local: {info.get('local')}")
+            return 0
+        print(f"Norma local: {info['local']}")
+        print(f"Norma remota: {info['remota']} ({info['url']})")
+        if info.get("disponivel"):
+            print(
+                f"Aviso: nova versão da norma disponível ({info['remota']}). "
+                "Use 'mandos norma --reemitir <run_id> --norma <versao>' quando aplicável."
+            )
+        else:
+            print("Norma local está atualizada em relação à remota.")
+        return 0
+    if parsed.reemitir:
+        run = armazenamento.selecionar_run(parsed.reemitir)
+        versao = normas.resolver_versao(parsed.norma_reemissao)
+        emissor = str((run.get("emissao") or {}).get("emissor") or "equipe")
+        saida = str(
+            armazenamento.caminho_run(parsed.reemitir).parent / f"certificado-mandos-{versao}.json"
+        )
+        return _emitir_run(
+            parsed.reemitir,
+            emissor=emissor,
+            output=saida,
+            norma=versao,
+        )
+    if parsed.ver is not None:
+        return _imprimir_norma(parsed.ver or None)
+    print("Uso: mandos norma [--ver [VERSAO]] [--listar] [--atualizar] [--reemitir RUN_ID [--norma VERSAO]]")
+    return 1
 
 
-def main() -> int:
-    """Entry point do CLI Mandos."""
-    return cmd_snapshot_cli()
+def main(argv: list[str] | None = None) -> int:
+    parser = criar_parser()
+    args = sys.argv[1:] if argv is None else argv
+    try:
+        parsed = parser.parse_args(args)
+    except SystemExit as exc:
+        return exc.code if isinstance(exc.code, int) else (0 if exc.code is None else 1)
+    try:
+        if parsed.comando == "snapshot":
+            return cmd_snapshot(parsed)
+        if parsed.comando == "analisar":
+            return cmd_analisar(parsed)
+        if parsed.comando == "revisar":
+            return cmd_revisar(parsed)
+        if parsed.comando == "emitir":
+            return cmd_emitir(parsed)
+        if parsed.comando == "verificar":
+            return cmd_verificar(parsed)
+        if parsed.comando == "chave":
+            return cmd_chave(parsed)
+        if parsed.comando == "norma":
+            return cmd_norma(parsed)
+        parser.print_help()
+        return 1
+    except (ValueError, FileNotFoundError, FileExistsError, RuntimeError, PermissionError, json.JSONDecodeError) as exc:
+        print(f"Erro: {exc}")
+        return 1
+    except KeyboardInterrupt:
+        print("\nInterrompido pelo usuário.")
+        return 130
 
 
 if __name__ == "__main__":
