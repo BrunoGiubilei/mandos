@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "mandos"
+version = "0.1.0"
+description = "Ferramenta local de evidências, revisão humana e certificação de processo para projetos de software."
+readme = "README.md"
+requires-python = ">=3.12"
+license = { text = "MIT" }
+authors = [{ name = "Equipe Mandos" }]
+dependencies = []
+
+[project.scripts]
+mandos = "mandos.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["mandos*"]
+
+[tool.setuptools.package-data]
+mandos = ["normas/**/*"]
