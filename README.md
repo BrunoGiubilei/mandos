@@ -152,6 +152,7 @@ bash ferramentas/rodar-testes.sh    # compileall + unittest suite
 - `docs/certificado.md` — schema, canonicalization, signing, verification, historical validity
 - `docs/norma.md` — packaged norm structure, update checks, adding new versions
 - `docs/limitacoes.md` — self-declaration scope and MVP limitations
+- `docs/exemplo-validacao.md` — end-to-end validation example on a local repository
 
 ## Project structure
 

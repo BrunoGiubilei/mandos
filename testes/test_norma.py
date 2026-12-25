@@ -1,12 +1,14 @@
 # SPDX-License-Identifier: MIT
 import json
 import os
+import shutil
 import subprocess
 import sys
 import unittest
 from pathlib import Path
+from unittest import mock
 
-from apoio import CasoMandos
+from apoio import CasoMandos, repo_com_achado
 from mandos import armazenamento, normas
 
 
@@ -78,9 +80,51 @@ class TestNorma(CasoMandos):
         indice_url = saida_dir / "normas" / "index.html"
         self.assertTrue(indice_url.is_file())
 
-    def test_norma_mantem_certificado_antigo_apos_reemissao(self):
-        from apoio import repo_com_achado
+    def test_nova_versao_embarcada_preserva_anterior_e_reemissao(self):
+        repo = self.criar_repo(repo_com_achado())
+        self.snapshot(repo, "run-v2")
+        self.analisar("run-v2")
+        self.preparar_revisao_completa("run-v2")
+        self.gerar_chave()
+        self.assertEqual(self.emitir("run-v2")[0], 0)
+        pasta_run = armazenamento.run_dir("run-v2")
+        cert_antigo = self.tmp / "cert-0.1.0.json"
+        cert_antigo.write_bytes((pasta_run / "certificado-mandos.json").read_bytes())
 
+        raiz_original = normas.NORMAS_DIR
+        tmp_normas = self.tmp / "normas"
+        shutil.copytree(raiz_original / "0.1.0", tmp_normas / "0.1.0")
+        shutil.copytree(raiz_original / "0.1.0", tmp_normas / "0.2.0")
+        regras_path = tmp_normas / "0.2.0" / "regras.json"
+        regras = json.loads(regras_path.read_text(encoding="utf-8"))
+        regras["versao"] = "0.2.0"
+        regras["data_publicacao"] = "2026-12-26"
+        regras["versoes_anteriores"] = ["0.1.0"]
+        regras["changelog"].append(
+            {"versao": "0.2.0", "data": "2026-12-26", "notas": "Fixture de teste de nova versão."}
+        )
+        regras_path.write_text(json.dumps(regras, ensure_ascii=False, indent=2), encoding="utf-8")
+        original_antes = (raiz_original / "0.1.0" / "regras.json").read_bytes()
+
+        with mock.patch.object(normas, "NORMAS_DIR", tmp_normas):
+            self.assertEqual(normas.versoes_embarcadas(), ["0.1.0", "0.2.0"])
+            self.assertEqual(normas.versao_atual(), "0.2.0")
+            codigo, saida = self.rodar_cli("norma", "--reemitir", "run-v2", "--norma", "0.2.0")
+            self.assertEqual(codigo, 0, saida)
+            atualizada = armazenamento.carregar_run("run-v2")
+            self.assertEqual(len(atualizada["emissoes_anteriores"]), 1)
+            caminho_novo = pasta_run / "certificado-mandos-0.2.0.json"
+            self.assertTrue(caminho_novo.is_file())
+            cert_novo = json.loads(caminho_novo.read_text(encoding="utf-8"))
+            self.assertEqual(cert_novo["norma_versao"], "0.2.0")
+            self.assertEqual(cert_novo["esquema"], "mandos-certificado-0.1.0")
+            codigo, saida = self.rodar_cli("verificar", "run-v2", "--caminho", str(cert_antigo))
+            self.assertEqual(codigo, 0, saida)
+            codigo, saida = self.rodar_cli("verificar", "run-v2", "--caminho", str(caminho_novo))
+            self.assertEqual(codigo, 0, saida)
+        self.assertEqual((raiz_original / "0.1.0" / "regras.json").read_bytes(), original_antes)
+
+    def test_norma_mantem_certificado_antigo_apos_reemissao(self):
         repo = self.criar_repo(repo_com_achado())
         self.snapshot(repo, "run-hist")
         self.analisar("run-hist")

@@ -60,3 +60,7 @@ Versões publicadas (como `0.1.0`) não devem ser editadas em lugar. Para altera
 5. mantenha a verificação de certificados antigos usando a `norma_versao` declarada neles.
 
 `tools`/testes cobrem carregamento por versão, rejeição de versão desconhecida e preservação de certificados antigos após reemissão.
+
+### Nota sobre a versão 0.1.0
+
+A pasta `mandos/normas/0.1.0/` é tratada como publicada e não é editada. O `checklist.md` histórico dessa versão ainda menciona o nome antigo `mandos verify` e o caminho legado `mandos/run-<id>/run.json`; no Mandos atual, o comando correto é `mandos verificar` e as runs ficam em `${XDG_DATA_HOME:-~/.local/share}/mandos/runs/<run_id>/`. A correção editorial deve entrar em uma próxima versão da norma, sem alterar certificados emitidos sob `0.1.0`.
