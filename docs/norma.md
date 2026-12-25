@@ -1,0 +1,62 @@
+# Norma Mandos
+
+A norma define o processo mínimo para emissão de um certificado Mandos. As versões embarcadas ficam em `mandos/normas/<versao>/` e são carregadas dinamicamente pela maior versão disponível.
+
+## Conteúdo de cada versão
+
+- `regras.json`: metadados (`versao`, `data_publicacao`, `esquema_certificado`, `ferramenta_minima`, `changelog`) e definição dos gates G1–G6 com `obrigatorio` e `descricao`;
+- `regras_estaticas.json`: regras versionadas de análise estática (ID, versão da regra, tipo, severidade, padrão, exclusão opcional, recomendação, observações);
+- `norma.md`: texto normativo;
+- `checklist.md`: checklist operacional.
+
+A versão inicial `0.1.0` define:
+
+| Gate | Descrição |
+| --- | --- |
+| G1 | Snapshot do repositório com hash da árvore SHA-256 |
+| G2 | Inventário completo de linguagens, arquivos, módulos e dependências |
+| G3 | Registro de requisitos, ADRs e prompts de construção |
+| G4 | Revisão humana da matriz de rastreabilidade |
+| G5 | Registro de achados, decisões e riscos aceitos |
+| G6 | Certificado JSON canônico gerado e assinado com chave Ed25519 local |
+
+## Comandos
+
+```bash
+mandos norma --ver                 # versão vigente, data, gates
+mandos norma --ver 0.1.0           # versão específica
+mandos norma --listar              # todas as versões embarcadas
+mandos norma --atualizar           # consulta remota (modo offline seguro)
+mandos norma --reemitir <run-id> --norma <versao>
+```
+
+`--atualizar`/`--verificar` consulta `MANDOS_NORMA_URL` ou, por padrão, `https://brunogiubilei.github.io/mandos/normas/index.json`; o índice deve conter `versao_atual` no formato `X.Y.Z` (e opcionalmente `versoes`). A consulta é somente leitura de dados JSON validados, nunca executa conteúdo baixado, usa timeout e limite de 1 MiB, e grava cache em `${XDG_DATA_HOME:-~/.local/share}/mandos/norma-remota.json`. Falhas de rede são tratadas como modo offline, sem quebrar o comando.
+
+## Site estático
+
+O site autocontido é gerado por:
+
+```bash
+python3 ferramentas/gerar-site.py
+```
+
+Arquivos gerados em `site/`:
+
+- `site/index.html`: entrada com a versão vigente e links;
+- `site/normas/index.html`: índice de normas, marcando a vigente e as históricas;
+- `site/normas/index.json`: índice de consulta para `--atualizar`;
+- `site/normas/<versao>/norma.html`, `checklist.html`, `regras.json` e `regras_estaticas.json`.
+
+As páginas têm CSS inline, sem JavaScript obrigatório. Publique o diretório `site/` em GitHub Pages (ou outro host estático) para que a URL padrão de atualização funcione; para testes locais use `MANDOS_NORMA_URL=file:///caminho/site/normas/index.json`.
+
+## Versionamento de normas
+
+Versões publicadas (como `0.1.0`) não devem ser editadas em lugar. Para alterar regras de processo ou regras estáticas:
+
+1. crie `mandos/normas/<nova-versao>/` copiando a estrutura e atualizando `regras.json` (incluindo `changelog`, `versoes_anteriores` e `esquema_certificado` compatível);
+2. registre as novas regras estáticas em `regras_estaticas.json` com IDs/versões próprios;
+3. atualize `norma.md` e `checklist.md`;
+4. rode `python3 ferramentas/gerar-site.py` para publicar a nova versão ao lado das anteriores;
+5. mantenha a verificação de certificados antigos usando a `norma_versao` declarada neles.
+
+`tools`/testes cobrem carregamento por versão, rejeição de versão desconhecida e preservação de certificados antigos após reemissão.

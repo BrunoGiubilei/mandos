@@ -1,0 +1,42 @@
+{
+  "nome": "Norma Mandos 0.1.0",
+  "versao": "0.1.0",
+  "data_publicacao": "2026-12-25",
+  "gates": {
+    "G1": {
+      "obrigatorio": true,
+      "descricao": "Snapshot do repositório com hash da árvore SHA-256"
+    },
+    "G2": {
+      "obrigatorio": true,
+      "descricao": "Inventário completo de linguagens, arquivos, módulos e dependências"
+    },
+    "G3": {
+      "obrigatorio": true,
+      "descricao": "Registro de requisitos, ADRs e prompts de construção"
+    },
+    "G4": {
+      "obrigatorio": true,
+      "descricao": "Revisão humana da matriz de rastreabilidade"
+    },
+    "G5": {
+      "obrigatorio": true,
+      "descricao": "Registro de achados, decisões e riscos aceitos"
+    },
+    "G6": {
+      "obrigatorio": true,
+      "descricao": "Certificado JSON canônico gerado e assinado com chave Ed25519 local"
+    }
+  },
+  "versoes_anteriores": [],
+  "esquema_certificado": "mandos-certificado-0.1.0",
+  "ferramenta_minima": "0.1.0",
+  "changelog": [
+    {
+      "versao": "0.1.0",
+      "data": "2026-12-25",
+      "notas": "Versão inicial da norma com gates G1–G6."
+    }
+  ],
+  "notas": "MVP inicial. Execução de testes em produção é opcional e não afeta elegibilidade no MVP. O foco é análise estática e decisões humanas."
+}

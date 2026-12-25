@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Norma — Norma Mandos 0.1.0</title>
+<style>body { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; max-width: 920px; margin: 2rem auto; padding: 0 1rem; line-height: 1.55; color: #1f2933; background: #fff; }
+header { border-bottom: 1px solid #d9e2ec; margin-bottom: 1.5rem; padding-bottom: .75rem; }
+h1, h2, h3 { line-height: 1.25; color: #102a43; }
+a { color: #0b5fff; }
+code, pre { background: #f0f4f8; border-radius: 4px; padding: .1rem .3rem; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+pre { padding: .8rem; overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; margin: 1rem 0; }
+th, td { border: 1px solid #d9e2ec; padding: .4rem .6rem; text-align: left; }
+th { background: #f0f4f8; }
+.aviso { background: #fffbea; border: 1px solid #f0b429; padding: .8rem; border-radius: 4px; }
+footer { margin-top: 2rem; border-top: 1px solid #d9e2ec; padding-top: .75rem; font-size: .9rem; color: #52606d; }</style>
+</head>
+<body>
+<header>
+<a href="../../index.html">Mandos</a> · <a href="../../normas/index.html">Normas</a>
+</header>
+<p><a href="../index.html">← Índice de normas</a> · <a href="checklist.html">Checklist</a> · <a href="regras.json">regras.json</a></p><h1>Norma Mandos 0.1.0</h1>
+<h2>Escopo</h2>
+<p>Esta norma define o processo de certificação de revisão humana para projetos de software, focando em:</p>
+<ul>
+<li>Inventário estático de código e dependências;</li>
+<li>Registro de decisões humanas e riscos aceitos;</li>
+<li>Evidências reproduzíveis vinculadas ao commit exato;</li>
+<li>Certificados JSON assináveis e documentos de verificação;</li>
+</ul>
+<h2>Metodologia</h2>
+<p>A revisão é estruturada em três papéis humanos: 1. <strong>Construtor</strong> — garante que o snapshot e o inventário foram realizados corretamente. 2. <strong>Revisor</strong> — verifica rastreabilidade e preenche a matriz de decisões. 3. <strong>Auditor</strong> — examina hipóteses de risco e aprova a emissão do certificado.</p>
+<p>O escopo inclui, pelo menos, análise estática (sem execução de testes em produção) e documentação do projeto.</p>
+<h2>Gates da Norma</h2>
+<p>Para emitir um certificado sob a Norma Mandos 0.1.0, todos os seguintes gates devem ser atendidos:</p>
+<table><thead><tr><th>Gate</th><th>Descrição</th></tr></thead><tbody>
+<tr><td>G1</td><td>Snapshot do repositório com hash da árvore SHA-256 registrado</td></tr>
+<tr><td>G2</td><td>Inventário completo de linguagens, arquivos, módulos e dependências</td></tr>
+<tr><td>G3</td><td>Registro de documentos de requisitos/ADRs e prompts de construção</td></tr>
+<tr><td>G4</td><td>Revisão humana da matriz de rastreabilidade</td></tr>
+<tr><td>G5</td><td>Registro de achados, decisões e riscos aceitos</td></tr>
+<tr><td>G6</td><td>Certificado JSON canônico gerado e assinado com chave Ed25519 local</td></tr>
+</tbody></table>
+<h2>Versões futuras</h2>
+<p>Ver <code>normas/**/</code> para o histórico de normas anteriores e futuras. Cada nova norma substitui a anterior para projetos novos, mas certificados anteriores permanecem válidos historicamente.</p>
+<footer>Mandos — evidências, revisão humana e certificação de processo (autodeclaração verificável).</footer>
+</body>
+</html>

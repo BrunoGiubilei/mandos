@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Checklist — Norma Mandos 0.1.0</title>
+<style>body { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; max-width: 920px; margin: 2rem auto; padding: 0 1rem; line-height: 1.55; color: #1f2933; background: #fff; }
+header { border-bottom: 1px solid #d9e2ec; margin-bottom: 1.5rem; padding-bottom: .75rem; }
+h1, h2, h3 { line-height: 1.25; color: #102a43; }
+a { color: #0b5fff; }
+code, pre { background: #f0f4f8; border-radius: 4px; padding: .1rem .3rem; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+pre { padding: .8rem; overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; margin: 1rem 0; }
+th, td { border: 1px solid #d9e2ec; padding: .4rem .6rem; text-align: left; }
+th { background: #f0f4f8; }
+.aviso { background: #fffbea; border: 1px solid #f0b429; padding: .8rem; border-radius: 4px; }
+footer { margin-top: 2rem; border-top: 1px solid #d9e2ec; padding-top: .75rem; font-size: .9rem; color: #52606d; }</style>
+</head>
+<body>
+<header>
+<a href="../../index.html">Mandos</a> · <a href="../../normas/index.html">Normas</a>
+</header>
+<p><a href="../index.html">← Índice de normas</a> · <a href="checklist.html">Checklist</a> · <a href="regras.json">regras.json</a></p><h1>Checklist da Norma Mandos 0.1.0</h1>
+<h2>Antes de começar</h2>
+<ul>
+<li>[ ] Repositório clonado em ambiente isolado (sem hooks rodando, sem submodules já carregados)</li>
+<li>[ ] Ferramenta Mandos versão &gt;= 0.1.0 instalada</li>
+</ul>
+<h2>Step 1: Snapshot e Inventário</h2>
+<ul>
+<li>[ ] Executar <code>mandos snapshot --repo &lt;url&gt;</code> — gera hash da árvore e inventário</li>
+<li>[ ] Confirmar hash SHA-256 da árvore no inventário</li>
+<li>[ ] Confirmar existência de <code>mandos/run-&lt;id&gt;/run.json</code></li>
+</ul>
+<h2>Step 2: Análise Estática</h2>
+<ul>
+<li>[ ] Inventário de linguagens detectadas</li>
+<li>[ ] Inventário de módulos/chaves identificados</li>
+<li>[ ] Verificação de segredos expostos (chaves, senhas, tokens)</li>
+<li>[ ] Padrões de arquitetura detectados (pkexec, systemctl, etc.)</li>
+<li>[ ] Evidências de dependências externas</li>
+</ul>
+<h2>Step 3: Revisão Humana</h2>
+<ul>
+<li>[ ] Revisor humano confirma/exclui cada achado</li>
+<li>[ ] Preenchimento da matriz de rastreabilidade</li>
+<li>[ ] Registro de riscos aceitos explicitamente</li>
+<li>[ ] Decisões de fundo justificadas</li>
+</ul>
+<h2>Step 4: Certificação</h2>
+<ul>
+<li>[ ] Certificado JSON gerado com todos os campos obrigatórios</li>
+<li>[ ] Assinatura com chave privada Ed25519</li>
+<li>[ ] PDF de leitura rápida gerado</li>
+<li>[ ] Verificação pública possível (<code>mandos verify</code>)</li>
+</ul>
+<h2>Pós-certificação</h2>
+<ul>
+<li>[ ] Salvar chave pública para verificação futura</li>
+<li>[ ] Anotar versão da norma usada (<code>0.1.0</code>)</li>
+<li>[ ] Documentar pendências ou dívida de verificação</li>
+</ul>
+<footer>Mandos — evidências, revisão humana e certificação de processo (autodeclaração verificável).</footer>
+</body>
+</html>

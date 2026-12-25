@@ -1,0 +1,99 @@
+{
+  "versao": "0.1.0",
+  "descricao": "Regras de análise estática da Norma Mandos 0.1.0 (somente leitura, sem execução de código).",
+  "regras": [
+    {
+      "id": "PKEXEC-SH-001",
+      "versao": "1",
+      "tipo": "risco-privilegiado",
+      "severidade": "alta",
+      "descricao": "Uso de pkexec com shell (-c) pode permitir elevação de privilégio se a entrada for controlada.",
+      "padrao": "(?i)pkexec\\b.*(?:/bin/sh|\\bsh)\\s+-c",
+      "recomendacao": "Evite passar entrada controlada ao shell; valide/escape argumentos e prefira execução direta sem shell.",
+      "observacoes": "Avaliar se a entrada que chega ao comando é controlada pelo usuário."
+    },
+    {
+      "id": "PRIV-SUDO-001",
+      "versao": "1",
+      "tipo": "risco-privilegiado",
+      "severidade": "media",
+      "descricao": "Chamada a sudo detectada em código.",
+      "padrao": "(?i)\\bsudo\\s+",
+      "recomendacao": "Valide os argumentos e evite interpolar dados não confiáveis em comandos privilegiados.",
+      "observacoes": "Pode ser intencional em scripts de instalação; requer decisão humana."
+    },
+    {
+      "id": "DEP-INSTALL-001",
+      "versao": "1",
+      "tipo": "cadeia-suprimentos",
+      "severidade": "alta",
+      "descricao": "Instalação de pacotes via apt-get com argumentos dinâmicos.",
+      "padrao": "(?i)apt-get\\s+install\\b.*(?:\\$@|\\$\\d|['\"]@['\"])",
+      "recomendacao": "Fixe versões e fontes confiáveis dos pacotes; não aceite nomes de pacotes arbitrários.",
+      "observacoes": "Verificar se os pacotes vêm de fonte confiável e se há validação."
+    },
+    {
+      "id": "TAR-EXTRACT-001",
+      "versao": "1",
+      "tipo": "integridade-tar",
+      "severidade": "alta",
+      "descricao": "Extração de arquivo tar com extractall sem filtro explícito de membros.",
+      "padrao": "(?i)tarfile\\.extractall\\s*\\(|\\.extractall\\s*\\(",
+      "excluir_padrao": "(?i)filter\\s*=\\s*['\"](?:data|tar)['\"]",
+      "recomendacao": "Use filter='data' (Python >= 3.12) ou valide membros, destinos e links simbólicos antes de extrair.",
+      "observacoes": "Extração insegura pode permitir escrita fora do diretório de destino."
+    },
+    {
+      "id": "SYMLINK-TOCTOU-001",
+      "versao": "1",
+      "tipo": "toctou",
+      "severidade": "media",
+      "descricao": "Checagem de symlink/arquivo seguida potencialmente de uso não atômico.",
+      "padrao": "(?i)os\\.path\\.islink\\s*\\(|os\\.path\\.exists\\s*\\(.*shutil\\.rmtree",
+      "recomendacao": "Combine a checagem e o uso em operações atômicas (ex.: dir_fd, O_NOFOLLOW, mkstemp).",
+      "observacoes": "Auditoria Oromë: validar se checagem e uso são atômicos."
+    },
+    {
+      "id": "WRITE-PRED-001",
+      "versao": "1",
+      "tipo": "escrita-previsivel",
+      "severidade": "baixa",
+      "descricao": "Abertura/escrita em caminho previsível ('.novo') sem O_NOFOLLOW.",
+      "padrao": "(?i)(?=.*['\"][^'\"]*\\.novo['\"])(?=.*os\\.open\\()",
+      "excluir_padrao": "(?i)O_NOFOLLOW",
+      "recomendacao": "Use mkstemp/tempfile ou O_NOFOLLOW/O_EXCL com permissões restritas.",
+      "observacoes": "Escrita previsível pode facilitar ataques via symlink."
+    },
+    {
+      "id": "SECRET-001",
+      "versao": "1",
+      "tipo": "segredo-exposto",
+      "severidade": "alta",
+      "descricao": "Possível segredo hardcoded (senha/chave/token).",
+      "padrao": "(?i)\\b(?:password|passwd|senha|api[_-]?key|token|secret)\\b\\s*[:=]\\s*['\"][^'\"\\s]{8,}['\"]",
+      "excluir_padrao": "(?i)exemplo|example|placeholder|troque|sua_|your_|<<|nenhum|vazio",
+      "recomendacao": "Mova segredos para variáveis de ambiente ou cofre; revogue o valor exposto se aplicável.",
+      "observacoes": "Pode ser falso positivo; requer confirmação humana."
+    },
+    {
+      "id": "NET-PIPE-001",
+      "versao": "1",
+      "tipo": "download-execucao",
+      "severidade": "alta",
+      "descricao": "Download seguido de execução direta via shell.",
+      "padrao": "(?i)(?:curl|wget)\\b[^|\\n]*\\|\\s*(?:ba)?sh\\b",
+      "recomendacao": "Baixe, verifique checksum/assinatura e revise o conteúdo antes de executar.",
+      "observacoes": "Cadeia de suprimentos: origem e integridade do download devem ser verificadas."
+    },
+    {
+      "id": "SUBPROC-SHELL-001",
+      "versao": "1",
+      "tipo": "execucao-shell",
+      "severidade": "alta",
+      "descricao": "subprocess chamado com shell=True.",
+      "padrao": "(?i)subprocess\\.(?:run|call|Popen|check_call|check_output)\\s*\\([^\\n]*shell\\s*=\\s*True",
+      "recomendacao": "Use lista de argumentos e shell=False; escape entradas se inevitável.",
+      "observacoes": "Injeção de comandos se houver entrada não confiável."
+    }
+  ]
+}
