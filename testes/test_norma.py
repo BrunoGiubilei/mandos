@@ -8,8 +8,31 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
+from html.parser import HTMLParser
+
 from apoio import CasoMandos, repo_com_achado
 from mandos import armazenamento, normas
+
+
+class _InspetorHtml(HTMLParser):
+    def __init__(self):
+        super().__init__()
+        self.ids = []
+        self.hrefs = []
+        self.recursos = []
+        self.labels = []
+
+    def handle_starttag(self, tag, attrs):
+        dados = dict(attrs)
+        if "id" in dados:
+            self.ids.append(dados["id"])
+        if "aria-labelledby" in dados:
+            self.labels.extend(dados["aria-labelledby"].split())
+        if tag in ("a", "link") and "href" in dados:
+            self.hrefs.append(dados["href"])
+        if "src" in dados:
+            self.hrefs.append(dados["src"])
+            self.recursos.append((tag, dados["src"]))
 
 
 class TestNorma(CasoMandos):
@@ -60,7 +83,7 @@ class TestNorma(CasoMandos):
         self.assertEqual(codigo, 0)
         self.assertIn("Modo offline", saida)
 
-    def test_site_gerado_autocontido(self):
+    def _gerar_site(self) -> Path:
         script = Path(__file__).resolve().parent.parent / "ferramentas" / "gerar-site.py"
         saida_dir = self.tmp / "site-gerado"
         proc = subprocess.run(
@@ -69,16 +92,130 @@ class TestNorma(CasoMandos):
             text=True,
         )
         self.assertEqual(proc.returncode, 0, proc.stderr)
+        return saida_dir
+
+    def test_site_gerado_autocontido(self):
+        saida_dir = self._gerar_site()
         index = saida_dir / "index.html"
         self.assertTrue(index.is_file())
-        self.assertIn("<style>", index.read_text(encoding="utf-8"))
+        html_index = index.read_text(encoding="utf-8")
+        self.assertIn("<style>", html_index)
+        self.assertIn('class="alternar-tema"', html_index)
+        self.assertIn("prefers-reduced-motion", html_index)
+        self.assertEqual(html_index.count('class="diagrama"'), 3)
+        for marcador in ("fluxo.svg", "papeis.svg", "verificacao.svg"):
+            self.assertTrue((Path(__file__).resolve().parent.parent / "ferramentas" / "site" / marcador).is_file())
+
         norma_html = saida_dir / "normas" / "0.1.0" / "norma.html"
         self.assertTrue(norma_html.is_file())
         self.assertIn("Norma Mandos 0.1.0", norma_html.read_text(encoding="utf-8"))
         self.assertTrue((saida_dir / "normas" / "0.1.0" / "checklist.html").is_file())
-        self.assertTrue((saida_dir / "normas" / "0.1.0" / "regras.json").is_file())
-        indice_url = saida_dir / "normas" / "index.html"
-        self.assertTrue(indice_url.is_file())
+        self.assertEqual(
+            (saida_dir / "normas" / "0.1.0" / "regras.json").read_bytes(),
+            (normas.NORMAS_DIR / "0.1.0" / "regras.json").read_bytes(),
+        )
+        self.assertTrue((saida_dir / "normas" / "0.1.0" / "regras_estaticas.json").is_file())
+        self.assertTrue((saida_dir / "normas" / "index.html").is_file())
+        indice = json.loads((saida_dir / "normas" / "index.json").read_text(encoding="utf-8"))
+        self.assertEqual(indice["versao_atual"], normas.versao_atual())
+        self.assertEqual(indice["versoes"], normas.versoes_embarcadas())
+        self.assertTrue(indice["url_base"].endswith("/normas/"))
+
+    def test_site_publica_documentacao_e_diagramas(self):
+        saida_dir = self._gerar_site()
+        documentos = (
+            "arquitetura",
+            "certificado",
+            "exemplo-validacao",
+            "fluxo-revisao",
+            "guia-uso",
+            "interface-grafica",
+            "limitacoes",
+            "norma",
+        )
+        self.assertTrue((saida_dir / "documentacao" / "index.html").is_file())
+        for slug in documentos:
+            pagina = saida_dir / "documentacao" / f"{slug}.html"
+            self.assertTrue(pagina.is_file(), slug)
+            self.assertIn("<article class=\"conteudo\">", pagina.read_text(encoding="utf-8"))
+
+        hub = (saida_dir / "documentacao" / "index.html").read_text(encoding="utf-8")
+        self.assertEqual(hub.count('class="doc-cartao"'), len(documentos))
+
+        fluxo = (saida_dir / "documentacao" / "fluxo-revisao.html").read_text(encoding="utf-8")
+        self.assertIn("<table>", fluxo)
+        self.assertIn("<ol>", fluxo)
+        self.assertRegex(fluxo, r'<h2 id="[^"]+">')
+        self.assertIn('class="sumario-nivel-2"', fluxo)
+
+        exemplo = (saida_dir / "documentacao" / "exemplo-validacao.html").read_text(encoding="utf-8")
+        self.assertIn("<blockquote>", exemplo)
+
+        checklist = (saida_dir / "normas" / "0.1.0" / "checklist.html").read_text(encoding="utf-8")
+        self.assertIn('class="marcador-tarefa"', checklist)
+
+        index = (saida_dir / "index.html").read_text(encoding="utf-8")
+        self.assertIn('class="d-traco"', index)
+        self.assertIn('class="d-anel"', index)
+        self.assertIn('role="img"', index)
+
+    def test_site_multilingue_e_links_relativos(self):
+        saida_dir = self._gerar_site()
+        esperados = {
+            "index.html": ("pt-BR", "Início"),
+            "en/index.html": ("en", "Home"),
+            "es/index.html": ("es", "Inicio"),
+        }
+        for relativo, (idioma, rotulo_inicio) in esperados.items():
+            html_pagina = (saida_dir / relativo).read_text(encoding="utf-8")
+            self.assertIn(f'<html lang="{idioma}">', html_pagina)
+            self.assertIn('class="seletor-idioma"', html_pagina)
+            self.assertIn(f'hreflang="{idioma if idioma != "pt-BR" else "pt-BR"}"', html_pagina)
+            self.assertIn(f'aria-current="page">{rotulo_inicio}</a>', html_pagina)
+            self.assertNotIn("{{", html_pagina)
+
+        en_index = (saida_dir / "en" / "index.html").read_text(encoding="utf-8")
+        self.assertIn('href="documentacao/index.html"', en_index)
+        self.assertIn("Skip to content", en_index)
+        self.assertIn("evidence · review · seal", en_index)
+        es_index = (saida_dir / "es" / "index.html").read_text(encoding="utf-8")
+        self.assertIn('href="documentacao/index.html"', es_index)
+        self.assertIn("Saltar al contenido", es_index)
+
+        for codigo in ("en", "es"):
+            hub = saida_dir / codigo / "documentacao" / "index.html"
+            self.assertTrue(hub.is_file())
+            conteudo = hub.read_text(encoding="utf-8")
+            self.assertIn('class="aviso-idioma"', conteudo)
+            self.assertIn("../../documentacao/certificado.html", conteudo)
+
+        paginas = {}
+        for pagina in sorted(saida_dir.rglob("*.html")):
+            texto = pagina.read_text(encoding="utf-8")
+            self.assertNotIn("{{", texto, pagina)
+            inspetor = _InspetorHtml()
+            inspetor.feed(texto)
+            self.assertEqual(len(inspetor.ids), len(set(inspetor.ids)), f"IDs duplicados em {pagina}")
+            for ident in inspetor.labels:
+                self.assertIn(ident, inspetor.ids, f"aria-labelledby ausente em {pagina}: {ident}")
+            self.assertEqual(inspetor.recursos, [], f"Recurso externo em {pagina}")
+            self.assertNotIn("@import", texto)
+            self.assertNotIn("url(http", texto)
+            self.assertNotIn('<link rel="stylesheet"', texto)
+            paginas[pagina.resolve()] = (texto, set(inspetor.ids), inspetor.hrefs)
+
+        for pagina, (texto, ids, hrefs) in paginas.items():
+            for href in hrefs:
+                if href.startswith(("http://", "https://", "mailto:")):
+                    continue
+                self.assertFalse(href.startswith("/"), f"Link absoluto quebra o base path: {pagina} -> {href}")
+                caminho, _, fragmento = href.partition("#")
+                destino = (pagina.parent / caminho).resolve() if caminho else pagina
+                self.assertTrue(destino.exists(), f"Link quebrado em {pagina}: {href}")
+                if fragmento and destino.suffix == ".html":
+                    self.assertTrue(destino in paginas, f"Destino HTML não analisado: {pagina} -> {href}")
+                    if fragmento:
+                        self.assertIn(fragmento, paginas[destino][1], f"Âncora quebrada: {pagina} -> {href}")
 
     def test_nova_versao_embarcada_preserva_anterior_e_reemissao(self):
         repo = self.criar_repo(repo_com_achado())

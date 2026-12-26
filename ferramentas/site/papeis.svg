@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 384" class="diagrama" role="img" aria-labelledby="papeis-titulo papeis-desc">
+  <title id="papeis-titulo">{{papeis.titulo}}</title>
+  <desc id="papeis-desc">{{papeis.desc}}</desc>
+
+  <path class="d-traco" d="M342 68 H408"/>
+  <path class="d-seta" d="M408 63 L418 68 L408 73 Z"/>
+  <text class="d-rotulo" x="380" y="49" text-anchor="middle">{{papeis.evidencias}}</text>
+
+  <path class="d-traco-alerta" d="M418 348 H352"/>
+  <path class="d-seta-alerta" d="M352 343 L342 348 L352 353 Z"/>
+  <text class="d-rotulo-alerta" x="380" y="366" text-anchor="middle">{{papeis.decisoes}}</text>
+
+  <text class="d-rotulo-acento" x="20" y="28">{{papeis.ferramenta}}</text>
+  <text class="d-titulo" x="20" y="52">{{papeis.ferramenta_titulo}}</text>
+
+  <rect class="d-caixa" x="20" y="88" width="320" height="60" rx="4"/>
+  <text class="d-rotulo" x="36" y="105">{{papeis.g1_rotulo}}</text>
+  <text class="d-titulo" x="36" y="124">{{papeis.g1_titulo}}</text>
+  <text class="d-miudo" x="36" y="140">{{papeis.g1_miudo}}</text>
+
+  <rect class="d-caixa" x="20" y="158" width="320" height="60" rx="4"/>
+  <text class="d-rotulo" x="36" y="175">{{papeis.g2_rotulo}}</text>
+  <text class="d-titulo" x="36" y="194">{{papeis.g2_titulo}}</text>
+  <text class="d-miudo" x="36" y="210">{{papeis.g2_miudo}}</text>
+
+  <rect class="d-caixa" x="20" y="228" width="320" height="60" rx="4"/>
+  <text class="d-rotulo" x="36" y="245">{{papeis.g6_rotulo}}</text>
+  <text class="d-titulo" x="36" y="264">{{papeis.g6_titulo}}</text>
+  <text class="d-miudo" x="36" y="280">{{papeis.g6_miudo}}</text>
+
+  <text class="d-miudo" x="20" y="312">{{papeis.ferramenta_nota1}}</text>
+  <text class="d-miudo" x="20" y="327">{{papeis.ferramenta_nota2}}</text>
+
+  <text class="d-rotulo-alerta" x="420" y="28">{{papeis.pessoa}}</text>
+  <text class="d-titulo" x="420" y="52">{{papeis.pessoa_titulo}}</text>
+
+  <rect class="d-caixa-destaque" x="420" y="88" width="320" height="60" rx="4"/>
+  <text class="d-rotulo-alerta" x="436" y="105">{{papeis.g3_rotulo}}</text>
+  <text class="d-titulo" x="436" y="124">{{papeis.g3_titulo}}</text>
+  <text class="d-miudo" x="436" y="140">{{papeis.g3_miudo}}</text>
+
+  <rect class="d-caixa-destaque" x="420" y="158" width="320" height="60" rx="4"/>
+  <text class="d-rotulo-alerta" x="436" y="175">{{papeis.g4_rotulo}}</text>
+  <text class="d-titulo" x="436" y="194">{{papeis.g4_titulo}}</text>
+  <text class="d-miudo" x="436" y="210">{{papeis.g4_miudo}}</text>
+
+  <rect class="d-caixa-destaque" x="420" y="228" width="320" height="60" rx="4"/>
+  <text class="d-rotulo-alerta" x="436" y="245">{{papeis.g5_rotulo}}</text>
+  <text class="d-titulo" x="436" y="264">{{papeis.g5_titulo}}</text>
+  <text class="d-miudo" x="436" y="280">{{papeis.g5_miudo}}</text>
+
+  <text class="d-miudo" x="420" y="312">{{papeis.pessoa_nota1}}</text>
+  <text class="d-miudo" x="420" y="327">{{papeis.pessoa_nota2}}</text>
+</svg>

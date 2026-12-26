@@ -1,0 +1,412 @@
+{
+  "idioma": "en",
+  "nome_idioma": "English",
+  "titulo_site": "Mandos — verifiable evidence for human code review",
+  "descricao": "Mandos is a CLI, Python library and optional GTK 3 GUI for reproducible snapshots, read-only static analysis, explicit human review and verifiable JSON certificates signed with Ed25519.",
+  "marca": {
+    "descricao": "evidence · review · seal"
+  },
+  "nav": {
+    "rotulo_principal": "Main navigation",
+    "pular": "Skip to content",
+    "inicio": "Home",
+    "problema": "Problem",
+    "como_funciona": "How it works",
+    "aplicabilidade": "Applicability",
+    "documentacao": "Documentation",
+    "normas": "Norms",
+    "github": "GitHub"
+  },
+  "tema": {
+    "alternar_para_claro": "Switch to light theme",
+    "alternar_para_escuro": "Switch to dark theme"
+  },
+  "idiomas": {
+    "rotulo": "Select language",
+    "pt": "Português",
+    "en": "English",
+    "es": "Español"
+  },
+  "hero": {
+    "rotulo": "Open norm · version {versao}",
+    "titulo": "Human review that <em>leaves proof</em>.",
+    "subtitulo": "Mandos takes a deterministic snapshot of a repository, runs read-only static analysis, requires identified human decisions, and issues a JSON certificate signed with Ed25519. If any mandatory gate is pending, issuance is blocked.",
+    "acao_primaria": "Read norm {versao} (in Portuguese)",
+    "acao_secundaria": "Understand the process",
+    "meta": [
+      "Python 3.12+",
+      "Local and offline by default",
+      "Never executes repository code",
+      "CLI + optional GTK 3 GUI"
+    ]
+  },
+  "figuras": {
+    "fluxo_num": "Fig. 1",
+    "fluxo_titulo": "From snapshot to seal",
+    "fluxo_legenda": "Each step depends on the previous one. Mechanical evidence is produced by the tool; decisions and confirmations are recorded by an identified person.",
+    "papeis_num": "Fig. 2",
+    "papeis_titulo": "Who decides what",
+    "papeis_legenda": "The tool never fills in the reviewer, decision or justification automatically. The human gates are G3, G4 and G5.",
+    "verif_num": "Fig. 3",
+    "verif_titulo": "How the certificate is verified",
+    "verif_legenda": "Verification rebuilds the canonical JSON without the signature and checks schema, norm, tree hash, gates, validity, key and Ed25519 signature — locally and without network access."
+  },
+  "diagramas": {
+    "fluxo.titulo": "Mandos flow: from snapshot to seal",
+    "fluxo.desc": "Four stages: G1 snapshot and tree_hash, G2 static analysis, G3 to G5 identified human review, and G6 canonical JSON certificate signed with Ed25519. If G1 to G5 are pending, issuance is blocked.",
+    "fluxo.g1_rotulo": "G1 · SNAPSHOT",
+    "fluxo.g1_titulo": "Exact repository tree",
+    "fluxo.g1_miudo": "deterministic SHA-256 tree_hash",
+    "fluxo.g2_rotulo": "G2 · STATIC ANALYSIS",
+    "fluxo.g2_titulo": "Inventory and findings, without running code",
+    "fluxo.g2_miudo": "Versioned rules · read-only",
+    "fluxo.g3_rotulo": "G3–G5 · HUMAN REVIEW",
+    "fluxo.g3_titulo": "An identified person decides and justifies",
+    "fluxo.g3_miudo": "G3 records · G4 traceability · G5 findings and risks",
+    "fluxo.g6_rotulo": "G6 · SEAL",
+    "fluxo.g6_titulo": "Canonical JSON signed with Ed25519",
+    "fluxo.g6_miudo": "Verifiable offline · public key and fingerprint",
+    "fluxo.alerta": "G1–G5 pending: seal issuance is blocked.",
+    "papeis.titulo": "Who decides what in the Mandos process",
+    "papeis.desc": "The tool runs G1 snapshot and tree_hash, G2 inventory and static analysis, and G6 Ed25519 seal under an explicit command. An identified person runs G3 records, G4 traceability and G5 findings and risks, with a required name and justification.",
+    "papeis.evidencias": "evidence",
+    "papeis.decisoes": "recorded decisions",
+    "papeis.ferramenta": "TOOL",
+    "papeis.ferramenta_titulo": "Deterministic operations",
+    "papeis.g1_rotulo": "G1 · SNAPSHOT",
+    "papeis.g1_titulo": "Tree and tree_hash",
+    "papeis.g1_miudo": "deterministic SHA-256",
+    "papeis.g2_rotulo": "G2 · INVENTORY",
+    "papeis.g2_titulo": "Languages, files and dependencies",
+    "papeis.g2_miudo": "Versioned static rules",
+    "papeis.g6_rotulo": "G6 · SEAL",
+    "papeis.g6_titulo": "Ed25519 signature",
+    "papeis.g6_miudo": "Canonical JSON · explicit command",
+    "papeis.ferramenta_nota1": "Never executes repository code.",
+    "papeis.ferramenta_nota2": "No automatic approval.",
+    "papeis.pessoa": "PERSON",
+    "papeis.pessoa_titulo": "Decisions and accountability",
+    "papeis.g3_rotulo": "G3 · RECORDS",
+    "papeis.g3_titulo": "Requirements, ADRs and prompts",
+    "papeis.g3_miudo": "Record and justified confirmation",
+    "papeis.g4_rotulo": "G4 · TRACEABILITY",
+    "papeis.g4_titulo": "Matrix review",
+    "papeis.g4_miudo": "Explicit human confirmation",
+    "papeis.g5_rotulo": "G5 · FINDINGS",
+    "papeis.g5_titulo": "Decisions and accepted risks",
+    "papeis.g5_miudo": "Pending item blocks issuance",
+    "papeis.pessoa_nota1": "Name and justification required.",
+    "papeis.pessoa_nota2": "Nothing is filled in automatically.",
+    "verif.titulo": "Verification chain for a Mandos certificate",
+    "verif.desc": "The canonical JSON certificate goes through four checks — canonical JSON rebuilt, schema/fields/norm, tree_hash/gates/validity and key/fingerprint/Ed25519 signature — and results in valid with exit 0 or invalid with status, reason and exit 1.",
+    "verif.entrada": "1 · INPUT",
+    "verif.cert_rotulo": "CERTIFICATE",
+    "verif.cert_titulo": "Canonical JSON",
+    "verif.cert_campos": "data · gates · decisions",
+    "verif.cert_assinatura": "Ed25519 signature",
+    "verif.cert_nota1": "Embedded public key",
+    "verif.cert_nota2": "or provided with --chave",
+    "verif.conferencias": "2 · CHECKS",
+    "verif.item1_titulo": "Canonical JSON rebuilt",
+    "verif.item1_miudo": "without the signature",
+    "verif.item2_titulo": "Schema, fields and norm",
+    "verif.item2_miudo": "known version",
+    "verif.item3_titulo": "tree_hash, gates and expiry",
+    "verif.item3_miudo": "expected run, expired, revoked",
+    "verif.item4_titulo": "Key, fingerprint and Ed25519",
+    "verif.item4_miudo": "signature matches",
+    "verif.resultado": "3 · RESULT",
+    "verif.valido": "VALID",
+    "verif.saida0": "exit 0",
+    "verif.invalido": "INVALID",
+    "verif.motivo": "status + reason",
+    "verif.saida1": "exit 1"
+  },
+  "problema": {
+    "rotulo": "Why it exists",
+    "titulo": "Review without a record is not evidence.",
+    "intro": "In many projects review does happen — but it is scattered across pull requests, chats and people's memory. Months later, there is no way to show what was reviewed, by whom, or with which caveats.",
+    "pontos": [
+      {
+        "titulo": "Which tree was reviewed?",
+        "texto": "Without an exact link to the commit and file contents, it is impossible to distinguish what was analyzed from what changed afterwards."
+      },
+      {
+        "titulo": "Who decided what?",
+        "texto": "Decisions and accepted risks get lost in conversations and comments. Names, dates and justifications rarely live together in a verifiable artifact."
+      },
+      {
+        "titulo": "What was missing to conclude?",
+        "texto": "Without explicit gates, “reviewed” becomes a subjective label. Nobody knows which criteria were met before release."
+      }
+    ]
+  },
+  "gates": {
+    "rotulo": "Gates G1–G6",
+    "titulo": "Six gates, one rule: nothing passes without human review.",
+    "intro": "Each stage only advances when the previous criterion is met. The tool runs deterministic, verifiable operations; an identified person records decisions, confirmations and justifications. The core blocks issuance while G1–G5 are pending.",
+    "descricoes": {
+      "G1": "Repository snapshot with SHA-256 tree hash",
+      "G2": "Complete inventory of languages, files, modules and dependencies",
+      "G3": "Records of requirements, ADRs and construction prompts",
+      "G4": "Human review of the traceability matrix",
+      "G5": "Records of findings, decisions and accepted risks",
+      "G6": "Canonical JSON certificate generated and signed with a local Ed25519 key"
+    },
+    "responsaveis": {
+      "ferramenta": "Tool",
+      "pessoa": "Person"
+    },
+    "nota_titulo": "The boundary is explicit.",
+    "nota": "G1, G2 and G6 are tool operations: deterministic hash, inventory and static analysis, and signing under an explicit command. G3, G4 and G5 are only met by an identified person, with a recorded name and justification. Mandos never decides, approves or signs on someone's behalf.",
+    "nota_alerta": "If any mandatory gate is pending, the certificate is not issued — in both CLI and GUI.",
+    "figura_titulo": "Who decides what"
+  },
+  "aplicabilidade": {
+    "rotulo": "Applicability",
+    "titulo": "Where this actually helps.",
+    "intro": "Mandos is designed for projects and teams whose review needs to leave a trail. It is not a replacement for security tooling or code review itself.",
+    "positivo_titulo": "It makes sense when…",
+    "cenarios": [
+      {
+        "titulo": "Infrastructure scripts and automation",
+        "texto": "Changes involving sudo, systemd, permissions and destructive operations get an inventory, findings and recorded decisions."
+      },
+      {
+        "titulo": "Client deliveries and internal audits",
+        "texto": "Archive the snapshot, decisions and verifiable JSON certificate without sending code, credentials or tokens."
+      },
+      {
+        "titulo": "Open source and release maintenance",
+        "texto": "Record the review of a tag or checkpoint with reproducible tree and hash."
+      },
+      {
+        "titulo": "Checkpoints before release",
+        "texto": "Block seal issuance until findings, traceability and requirement records have explicit human confirmation."
+      },
+      {
+        "titulo": "Teams with an audit trail",
+        "texto": "Keep a local, readable, offline-verifiable artifact with a straightforward CLI and GUI."
+      }
+    ],
+    "negativo_titulo": "It is not the right tool for…",
+    "negativos": [
+      "It is not a complete SAST and does not replace dependency analysis, fuzzing or pentesting.",
+      "It does not prove absence of defects or that the reviewed software is secure.",
+      "It does not verify civil identity, independent timestamps or distributed revocation.",
+      "It never executes code, tests, builds or hooks from the analyzed repository.",
+      "It does not automate approval: if you want an automatic seal, Mandos is not that."
+    ]
+  },
+  "prova": {
+    "rotulo": "Certificate scope",
+    "titulo": "What the certificate proves — and what it does not.",
+    "intro": "A Mandos certificate is a verifiable self-declaration by the reviewing team. It shows the path taken without promising more than it records.",
+    "prova_titulo": "The certificate records",
+    "prova": [
+      "The exact content of the reviewed tree, via deterministic SHA-256 tree_hash.",
+      "Static findings and human decisions, with reviewer, justification and date.",
+      "That gates G1–G5 were met before signing.",
+      "Integrity of the canonical JSON and Ed25519 signature with the key fingerprint.",
+      "Norm, schema and minimum tool version used for issuance."
+    ],
+    "limites_titulo": "The certificate does not prove",
+    "limites": [
+      "That the software is free of defects or secure.",
+      "That the review was correct, complete or independent.",
+      "The civil identity of the reviewer beyond the declared name.",
+      "A timestamp issued by an independent third party.",
+      "Distributed revocation or that the key has not been compromised."
+    ],
+    "link_limitacoes": "Read full limitations and scope"
+  },
+  "uso": {
+    "rotulo": "Real workflow",
+    "titulo": "From terminal to seal.",
+    "intro": "The whole workflow fits into local commands. The same process is available in the optional GTK 3 GUI, which reads and writes the same runs and keys.",
+    "terminal_arquivo": "terminal",
+    "terminal_nota": "full workflow",
+    "comandos": [
+      {
+        "comentario": "1. deterministic snapshot",
+        "linhas": [
+          "python3 -m mandos snapshot --repo /path/to/project --run-id review-2026"
+        ]
+      },
+      {
+        "comentario": "2. read-only static analysis",
+        "linhas": [
+          "python3 -m mandos analisar --repo review-2026"
+        ]
+      },
+      {
+        "comentario": "3. human review and gate status",
+        "linhas": [
+          "python3 -m mandos revisar review-2026",
+          "python3 -m mandos revisar review-2026 --status"
+        ]
+      },
+      {
+        "comentario": "4. local Ed25519 key (once)",
+        "linhas": [
+          "python3 -m mandos chave gerar"
+        ]
+      },
+      {
+        "comentario": "5. signed issuance and verification",
+        "linhas": [
+          "python3 -m mandos emitir --run-id review-2026 --emissor \"Team\" --pdf",
+          "python3 -m mandos verificar review-2026 --caminho <certificate.json>"
+        ]
+      }
+    ],
+    "lateral_titulo": "There is also a desktop GUI",
+    "lateral_texto": "Create runs, filter findings, confirm gates, issue JSON/PDF, verify certificates, manage keys and consult norms with native widgets and the system theme.",
+    "lateral_links": [
+      {
+        "rotulo": "GUI usage guide (in Portuguese)",
+        "slug": "guia-uso"
+      },
+      {
+        "rotulo": "GUI and limitations (in Portuguese)",
+        "slug": "interface-grafica"
+      },
+      {
+        "rotulo": "End-to-end validation example (in Portuguese)",
+        "slug": "exemplo-validacao"
+      }
+    ],
+    "lateral_nota": "Requires GTK 3 + PyGObject installed by the operating system; the CLI works without them."
+  },
+  "norma": {
+    "rotulo": "Current norm",
+    "titulo": "Mandos Norm {versao}",
+    "intro": "The norm defines the minimum process for issuing a Mandos certificate and remains versioned: published versions are never edited; rule changes go into a new version.",
+    "fichas": {
+      "versao": "Current version",
+      "publicacao": "Published",
+      "esquema": "Certificate schema",
+      "ferramenta": "Minimum tool"
+    },
+    "tabela_gates": [
+      "Gate",
+      "Description",
+      "Owner"
+    ],
+    "acoes": {
+      "ler": "Read the norm",
+      "checklist": "View checklist",
+      "regras": "regras.json",
+      "todas": "All norms"
+    },
+    "changelog_titulo": "History",
+    "nota_idioma": "The official normative text is in Portuguese."
+  },
+  "docs": {
+    "rotulo": "Documentation",
+    "titulo": "Technical documentation",
+    "intro": "From review flow and certificate details to limitations, architecture and GUI usage. The detailed documentation describes exactly what Mandos does — and what it does not promise.",
+    "meta_processo": "Process",
+    "meta_ferramenta": "Tool",
+    "grupos": [
+      {
+        "titulo": "Understand the process",
+        "slugs": [
+          "fluxo-revisao",
+          "certificado",
+          "exemplo-validacao",
+          "limitacoes"
+        ]
+      },
+      {
+        "titulo": "Use the tool",
+        "slugs": [
+          "guia-uso",
+          "interface-grafica",
+          "arquitetura",
+          "norma"
+        ]
+      }
+    ],
+    "documentos": {
+      "fluxo-revisao": {
+        "titulo": "Human review workflow",
+        "descricao": "Step by step through snapshot, analysis, decisions, confirmations and gates G1–G6."
+      },
+      "certificado": {
+        "titulo": "Mandos certificate",
+        "descricao": "Fields, canonical JSON, Ed25519 signature, verification, historical validity and PDF."
+      },
+      "exemplo-validacao": {
+        "titulo": "End-to-end validation example",
+        "descricao": "A recorded real run, from snapshot to issuance blocked by pending gates."
+      },
+      "limitacoes": {
+        "titulo": "Limitations and self-declaration",
+        "descricao": "What the certificate does and does not prove, static analysis limits and MVP scope."
+      },
+      "guia-uso": {
+        "titulo": "GUI usage guide",
+        "descricao": "Full workflow in the GTK 3 GUI, shortcuts, troubleshooting and human review rules."
+      },
+      "interface-grafica": {
+        "titulo": "GTK 3 desktop GUI",
+        "descricao": "Requirements, main window, tabs, dialogs, background tasks and limitations."
+      },
+      "arquitetura": {
+        "titulo": "Mandos architecture",
+        "descricao": "Roles, modules, security invariants and trust boundaries."
+      },
+      "norma": {
+        "titulo": "Norm and versioning",
+        "descricao": "Contents of each version, commands, static site and how to publish a new norm."
+      }
+    },
+    "nota_docs_pt": "The detailed technical documentation is available in Portuguese. Official normative documents are also published in Portuguese; this overview in English and Spanish summarizes the purpose, process and limitations.",
+    "nota_normas_pt": "The official normative text is in Portuguese. The norm, checklist and JSON rules below are the published, versioned source.",
+    "abrir_documento": "Open document"
+  },
+  "rodape": {
+    "descricao": "Reproducible evidence, explicit human review and verifiable process certificates. A local, open project with no external service dependencies at runtime.",
+    "conteudo_titulo": "Content",
+    "projeto_titulo": "Project",
+    "links": {
+      "visao": "Overview",
+      "docs": "Documentation",
+      "normas": "Norms",
+      "exemplo": "Validation example (in Portuguese)",
+      "github": "GitHub repository",
+      "licenca": "MIT License",
+      "norma_json": "Norms JSON index"
+    },
+    "fim": "Mandos · Norm {versao} · MIT License · Static site generated by ferramentas/gerar-site.py"
+  },
+  "paginas": {
+    "docs_titulo": "Documentation — Mandos",
+    "docs_descricao": "Mandos technical documentation: review workflow, certificate, limitations, architecture, desktop GUI and usage guide.",
+    "normas_titulo": "Mandos Norms — published versions",
+    "normas_descricao": "Published versions of the Mandos Norm, with norm, checklist and JSON rules.",
+    "normas_intro": "Each norm version remains published with its normative text, checklist and rules. Historical versions remain available for consultation and old certificates remain verifiable.",
+    "normas_vigente": "current",
+    "normas_historica": "historical",
+    "normas_publicada": "Published on {data}",
+    "normas_links": {
+      "norma": "Norm",
+      "checklist": "Checklist",
+      "regras": "regras.json",
+      "estaticas": "regras_estaticas.json"
+    },
+    "migalhas_inicio": "Home",
+    "migalhas_documentacao": "Documentation",
+    "migalhas_normas": "Norms",
+    "docs_lateral_titulo": "Documentation",
+    "docs_sumario_titulo": "On this page",
+    "norma_doc_rotulo": "Normative document",
+    "checklist_doc_rotulo": "Operational checklist",
+    "norma_h1": "Mandos Norm {versao}",
+    "checklist_h1": "Mandos Norm {versao} Checklist",
+    "normas_lateral_titulo": "Norms",
+    "normas_docs_titulo": "Documents in this version",
+    "abrir_norma": "Read norm {versao}"
+  }
+}

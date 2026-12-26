@@ -1,0 +1,412 @@
+{
+  "idioma": "pt-BR",
+  "nome_idioma": "Português",
+  "titulo_site": "Mandos — evidência verificável para revisão humana de código",
+  "descricao": "Mandos é uma CLI, biblioteca Python e GUI GTK 3 opcional para snapshots reproduzíveis, análise estática somente leitura, revisão humana explícita e certificados JSON verificáveis assinados com Ed25519.",
+  "marca": {
+    "descricao": "evidência · revisão · selo"
+  },
+  "nav": {
+    "rotulo_principal": "Navegação principal",
+    "pular": "Pular para o conteúdo",
+    "inicio": "Início",
+    "problema": "Problema",
+    "como_funciona": "Como funciona",
+    "aplicabilidade": "Aplicabilidade",
+    "documentacao": "Documentação",
+    "normas": "Normas",
+    "github": "GitHub"
+  },
+  "tema": {
+    "alternar_para_claro": "Alternar para tema claro",
+    "alternar_para_escuro": "Alternar para tema escuro"
+  },
+  "idiomas": {
+    "rotulo": "Selecionar idioma",
+    "pt": "Português",
+    "en": "English",
+    "es": "Español"
+  },
+  "hero": {
+    "rotulo": "Norma aberta · versão {versao}",
+    "titulo": "Revisão humana que <em>deixa prova</em>.",
+    "subtitulo": "O Mandos tira um snapshot determinístico de um repositório, aplica análise estática somente leitura, exige decisões humanas identificadas e emite um certificado JSON assinado com Ed25519. Se um gate obrigatório estiver pendente, a emissão é bloqueada.",
+    "acao_primaria": "Ler a norma {versao}",
+    "acao_secundaria": "Entender o processo",
+    "meta": [
+      "Python 3.12+",
+      "Local e offline por padrão",
+      "Não executa código do repositório",
+      "CLI + GUI GTK 3 opcional"
+    ]
+  },
+  "figuras": {
+    "fluxo_num": "Fig. 1",
+    "fluxo_titulo": "Do snapshot ao selo",
+    "fluxo_legenda": "Cada etapa depende da anterior. Evidências mecânicas são produzidas pela ferramenta; decisões e confirmações são registradas por uma pessoa identificada.",
+    "papeis_num": "Fig. 2",
+    "papeis_titulo": "Quem decide o quê",
+    "papeis_legenda": "A ferramenta nunca preenche revisor, decisão ou justificativa automaticamente. Os gates humanos são G3, G4 e G5.",
+    "verif_num": "Fig. 3",
+    "verif_titulo": "Como o certificado é verificado",
+    "verif_legenda": "A verificação reconstrói o JSON canônico sem a assinatura e confere esquema, norma, árvore, gates, vigência, chave e assinatura Ed25519 — localmente e sem rede."
+  },
+  "diagramas": {
+    "fluxo.titulo": "Fluxo do Mandos: do snapshot ao selo",
+    "fluxo.desc": "Quatro etapas: G1 snapshot e tree_hash, G2 análise estática, G3 a G5 revisão humana identificada, e G6 certificado JSON canônico assinado com Ed25519. Se G1 a G5 estiverem pendentes, a emissão é bloqueada.",
+    "fluxo.g1_rotulo": "G1 · SNAPSHOT",
+    "fluxo.g1_titulo": "Árvore exata do repositório",
+    "fluxo.g1_miudo": "tree_hash SHA-256 determinístico",
+    "fluxo.g2_rotulo": "G2 · ANÁLISE ESTÁTICA",
+    "fluxo.g2_titulo": "Inventário e achados, sem executar código",
+    "fluxo.g2_miudo": "Regras versionadas · somente leitura",
+    "fluxo.g3_rotulo": "G3–G5 · REVISÃO HUMANA",
+    "fluxo.g3_titulo": "Uma pessoa identificada decide e justifica",
+    "fluxo.g3_miudo": "G3 registros · G4 rastreabilidade · G5 achados e riscos",
+    "fluxo.g6_rotulo": "G6 · SELO",
+    "fluxo.g6_titulo": "JSON canônico assinado com Ed25519",
+    "fluxo.g6_miudo": "Verificável offline · chave pública e fingerprint",
+    "fluxo.alerta": "G1–G5 pendente: a emissão do selo é bloqueada.",
+    "papeis.titulo": "Quem decide o quê no processo Mandos",
+    "papeis.desc": "A ferramenta executa G1 snapshot e tree_hash, G2 inventário e análise estática, e G6 selo Ed25519 sob comando explícito. Uma pessoa identificada executa G3 registros, G4 rastreabilidade e G5 achados e riscos, com nome e justificativa obrigatórios.",
+    "papeis.evidencias": "evidências",
+    "papeis.decisoes": "decisões registradas",
+    "papeis.ferramenta": "FERRAMENTA",
+    "papeis.ferramenta_titulo": "Operações determinísticas",
+    "papeis.g1_rotulo": "G1 · SNAPSHOT",
+    "papeis.g1_titulo": "Árvore e tree_hash",
+    "papeis.g1_miudo": "SHA-256 determinístico",
+    "papeis.g2_rotulo": "G2 · INVENTÁRIO",
+    "papeis.g2_titulo": "Linguagens, arquivos e dependências",
+    "papeis.g2_miudo": "Regras estáticas versionadas",
+    "papeis.g6_rotulo": "G6 · SELO",
+    "papeis.g6_titulo": "Assinatura Ed25519",
+    "papeis.g6_miudo": "JSON canônico · sob comando explícito",
+    "papeis.ferramenta_nota1": "Sem executar código do repositório.",
+    "papeis.ferramenta_nota2": "Sem aprovação automática.",
+    "papeis.pessoa": "PESSOA",
+    "papeis.pessoa_titulo": "Decisões e responsabilidade",
+    "papeis.g3_rotulo": "G3 · REGISTROS",
+    "papeis.g3_titulo": "Requisitos, ADRs e prompts",
+    "papeis.g3_miudo": "Registro e confirmação justificada",
+    "papeis.g4_rotulo": "G4 · RASTREABILIDADE",
+    "papeis.g4_titulo": "Revisão da matriz",
+    "papeis.g4_miudo": "Confirmação humana explícita",
+    "papeis.g5_rotulo": "G5 · ACHADOS",
+    "papeis.g5_titulo": "Decisões e riscos aceitos",
+    "papeis.g5_miudo": "Pendência bloqueia a emissão",
+    "papeis.pessoa_nota1": "Nome e justificativa obrigatórios.",
+    "papeis.pessoa_nota2": "Nada é preenchido automaticamente.",
+    "verif.titulo": "Cadeia de verificação de um certificado Mandos",
+    "verif.desc": "O certificado JSON canônico passa por quatro conferências — JSON canônico reconstruído, esquema/campos/norma, tree_hash/gates/vigência e chave/fingerprint/assinatura Ed25519 — e resulta em válido com saída 0 ou inválido com status, motivo e saída 1.",
+    "verif.entrada": "1 · ENTRADA",
+    "verif.cert_rotulo": "CERTIFICADO",
+    "verif.cert_titulo": "JSON canônico",
+    "verif.cert_campos": "dados · gates · decisões",
+    "verif.cert_assinatura": "assinatura Ed25519",
+    "verif.cert_nota1": "Chave pública embutida",
+    "verif.cert_nota2": "ou informada com --chave",
+    "verif.conferencias": "2 · CONFERÊNCIAS",
+    "verif.item1_titulo": "JSON canônico reconstruído",
+    "verif.item1_miudo": "sem a assinatura",
+    "verif.item2_titulo": "Esquema, campos e norma",
+    "verif.item2_miudo": "versão conhecida",
+    "verif.item3_titulo": "tree_hash, gates e vigência",
+    "verif.item3_miudo": "run esperada, expirado, revogado",
+    "verif.item4_titulo": "Chave, fingerprint e Ed25519",
+    "verif.item4_miudo": "assinatura confere",
+    "verif.resultado": "3 · RESULTADO",
+    "verif.valido": "VÁLIDO",
+    "verif.saida0": "saída 0",
+    "verif.invalido": "INVÁLIDO",
+    "verif.motivo": "status + motivo",
+    "verif.saida1": "saída 1"
+  },
+  "problema": {
+    "rotulo": "Por que existe",
+    "titulo": "Revisão sem registro não é evidência.",
+    "intro": "Em muitos projetos a revisão acontece de verdade — mas fica espalhada em pull requests, conversas e memória das pessoas. Meses depois, não há como demonstrar o que foi revisado, por quem e com quais ressalvas.",
+    "pontos": [
+      {
+        "titulo": "Qual árvore foi revisada?",
+        "texto": "Sem um vínculo exato com o commit e com o conteúdo dos arquivos, fica impossível distinguir o que foi analisado do que foi alterado depois."
+      },
+      {
+        "titulo": "Quem decidiu o quê?",
+        "texto": "Decisões e riscos aceitos se perdem em conversas e comentários. Nomes, datas e justificativas raramente ficam juntos em um artefato verificável."
+      },
+      {
+        "titulo": "O que faltava para concluir?",
+        "texto": "Sem gates explícitos, “revisado” vira um rótulo subjetivo. Ninguém sabe quais critérios foram atendidos antes da liberação."
+      }
+    ]
+  },
+  "gates": {
+    "rotulo": "Gates G1–G6",
+    "titulo": "Seis gates, uma regra: nada passa sem revisão humana.",
+    "intro": "Cada etapa só avança quando o critério anterior está atendido. A ferramenta faz operações determinísticas e verificáveis; a pessoa identificada registra decisões, confirmações e justificativas. O núcleo bloqueia a emissão enquanto G1–G5 estiverem pendentes.",
+    "descricoes": {
+      "G1": "Snapshot do repositório com hash da árvore SHA-256",
+      "G2": "Inventário completo de linguagens, arquivos, módulos e dependências",
+      "G3": "Registro de requisitos, ADRs e prompts de construção",
+      "G4": "Revisão humana da matriz de rastreabilidade",
+      "G5": "Registro de achados, decisões e riscos aceitos",
+      "G6": "Certificado JSON canônico gerado e assinado com chave Ed25519 local"
+    },
+    "responsaveis": {
+      "ferramenta": "Ferramenta",
+      "pessoa": "Pessoa"
+    },
+    "nota_titulo": "A fronteira é explícita.",
+    "nota": "G1, G2 e G6 são operações da ferramenta: hash determinístico, inventário e análise estática, e assinatura sob comando explícito. G3, G4 e G5 só são atendidos por uma pessoa identificada, com nome e justificativa registrados. O Mandos nunca decide, aprova ou assina no lugar de alguém.",
+    "nota_alerta": "Se qualquer gate obrigatório estiver pendente, o certificado não é emitido — na CLI e na GUI.",
+    "figura_titulo": "Quem decide o quê"
+  },
+  "aplicabilidade": {
+    "rotulo": "Aplicabilidade",
+    "titulo": "Onde isso ajuda de verdade.",
+    "intro": "O Mandos foi desenhado para projetos e equipes em que a revisão precisa deixar rastro. Não é um substituto de ferramentas de segurança nem de revisão de código.",
+    "positivo_titulo": "Faz sentido quando…",
+    "cenarios": [
+      {
+        "titulo": "Scripts de infraestrutura e automação",
+        "texto": "Mudanças com sudo, systemd, permissões e operações destrutivas ganham inventário, achados e decisões registradas."
+      },
+      {
+        "titulo": "Entregas para clientes e auditorias internas",
+        "texto": "Arquive snapshot, decisões e certificado JSON verificável sem enviar código, credenciais ou tokens."
+      },
+      {
+        "titulo": "Open source e manutenção de releases",
+        "texto": "Registre a revisão de uma tag ou checkpoint com árvore e hash reproduzíveis."
+      },
+      {
+        "titulo": "Checkpoints antes de liberar",
+        "texto": "Impeça a emissão do selo enquanto achados, rastreabilidade e registros de requisitos não tiverem confirmação humana."
+      },
+      {
+        "titulo": "Equipes com trilha de auditoria",
+        "texto": "Tenha um artefato local, legível e verificável offline, com CLI e GUI simples de operar."
+      }
+    ],
+    "negativo_titulo": "Não é a ferramenta certa para…",
+    "negativos": [
+      "Não é um SAST completo nem substitui análise de dependências, fuzzing ou pentest.",
+      "Não prova ausência de defeitos nem segurança do software revisado.",
+      "Não verifica identidade civil, carimbo de tempo independente ou revogação distribuída.",
+      "Não executa código, testes, builds ou hooks do repositório analisado.",
+      "Não automatiza aprovação: se você procura um selo automático, o Mandos não faz isso."
+    ]
+  },
+  "prova": {
+    "rotulo": "Escopo do certificado",
+    "titulo": "O que o certificado prova — e o que não prova.",
+    "intro": "Um certificado Mandos é uma autodeclaração verificável da equipe revisora. Ele mostra o caminho percorrido sem prometer mais do que registra.",
+    "prova_titulo": "O certificado registra",
+    "prova": [
+      "O conteúdo exato da árvore revisada, via tree_hash SHA-256 determinístico.",
+      "Os achados estáticos e as decisões humanas, com revisor, justificativa e data.",
+      "Que os gates G1–G5 foram atendidos antes da assinatura.",
+      "Integridade do JSON canônico e assinatura Ed25519 com fingerprint da chave.",
+      "Norma, esquema e versão mínima da ferramenta usados na emissão."
+    ],
+    "limites_titulo": "O certificado não prova",
+    "limites": [
+      "Que o software está livre de defeitos ou é seguro.",
+      "Que a revisão foi correta, completa ou independente.",
+      "A identidade civil de quem revisou, além do nome declarado.",
+      "Um carimbo de tempo emitido por terceiro independente.",
+      "Revogação distribuída ou prova de que a chave não foi comprometida."
+    ],
+    "link_limitacoes": "Ler limitações e escopo completos"
+  },
+  "uso": {
+    "rotulo": "Fluxo real",
+    "titulo": "Do terminal ao selo.",
+    "intro": "O fluxo completo cabe em comandos locais. O mesmo processo está disponível na GUI GTK 3 opcional, que lê e grava as mesmas runs e chaves.",
+    "terminal_arquivo": "terminal",
+    "terminal_nota": "fluxo completo",
+    "comandos": [
+      {
+        "comentario": "1. snapshot determinístico",
+        "linhas": [
+          "python3 -m mandos snapshot --repo /caminho/do/projeto --run-id revisao-2026"
+        ]
+      },
+      {
+        "comentario": "2. análise estática somente leitura",
+        "linhas": [
+          "python3 -m mandos analisar --repo revisao-2026"
+        ]
+      },
+      {
+        "comentario": "3. revisão humana e status dos gates",
+        "linhas": [
+          "python3 -m mandos revisar revisao-2026",
+          "python3 -m mandos revisar revisao-2026 --status"
+        ]
+      },
+      {
+        "comentario": "4. chave local Ed25519 (uma vez)",
+        "linhas": [
+          "python3 -m mandos chave gerar"
+        ]
+      },
+      {
+        "comentario": "5. emissão assinada e verificação",
+        "linhas": [
+          "python3 -m mandos emitir --run-id revisao-2026 --emissor \"Equipe\" --pdf",
+          "python3 -m mandos verificar revisao-2026 --caminho <certificado.json>"
+        ]
+      }
+    ],
+    "lateral_titulo": "Também há interface gráfica",
+    "lateral_texto": "Criar runs, filtrar achados, confirmar gates, emitir JSON/PDF, verificar certificados, gerenciar chaves e consultar normas com widgets nativos e tema do sistema.",
+    "lateral_links": [
+      {
+        "rotulo": "Guia de uso da GUI",
+        "slug": "guia-uso"
+      },
+      {
+        "rotulo": "Interface e limitações",
+        "slug": "interface-grafica"
+      },
+      {
+        "rotulo": "Exemplo de validação ponta a ponta",
+        "slug": "exemplo-validacao"
+      }
+    ],
+    "lateral_nota": "Requer GTK 3 + PyGObject instalados pelo sistema; a CLI funciona sem eles."
+  },
+  "norma": {
+    "rotulo": "Norma vigente",
+    "titulo": "Norma Mandos {versao}",
+    "intro": "A norma define o processo mínimo para emissão de um certificado Mandos e permanece versionada: versões publicadas não são editadas; novas regras entram em uma nova versão.",
+    "fichas": {
+      "versao": "Versão vigente",
+      "publicacao": "Publicação",
+      "esquema": "Esquema do certificado",
+      "ferramenta": "Ferramenta mínima"
+    },
+    "tabela_gates": [
+      "Gate",
+      "Descrição",
+      "Responsável"
+    ],
+    "acoes": {
+      "ler": "Ler a norma",
+      "checklist": "Ver checklist",
+      "regras": "regras.json",
+      "todas": "Todas as normas"
+    },
+    "changelog_titulo": "Histórico",
+    "nota_idioma": "O texto normativo oficial está em português."
+  },
+  "docs": {
+    "rotulo": "Documentação",
+    "titulo": "Documentação técnica",
+    "intro": "Do fluxo de revisão e do certificado às limitações, arquitetura e uso da interface gráfica. A documentação detalhada descreve exatamente o que o Mandos faz — e o que ele não promete.",
+    "meta_processo": "Processo",
+    "meta_ferramenta": "Ferramenta",
+    "grupos": [
+      {
+        "titulo": "Entender o processo",
+        "slugs": [
+          "fluxo-revisao",
+          "certificado",
+          "exemplo-validacao",
+          "limitacoes"
+        ]
+      },
+      {
+        "titulo": "Usar a ferramenta",
+        "slugs": [
+          "guia-uso",
+          "interface-grafica",
+          "arquitetura",
+          "norma"
+        ]
+      }
+    ],
+    "documentos": {
+      "fluxo-revisao": {
+        "titulo": "Fluxo de revisão humana",
+        "descricao": "Passo a passo de snapshot, análise, decisões, confirmações e gates G1–G6."
+      },
+      "certificado": {
+        "titulo": "Certificado Mandos",
+        "descricao": "Campos, JSON canônico, assinatura Ed25519, verificação, validade histórica e PDF."
+      },
+      "exemplo-validacao": {
+        "titulo": "Exemplo de validação ponta a ponta",
+        "descricao": "Uma execução real registrada, do snapshot ao bloqueio de emissão por gates pendentes."
+      },
+      "limitacoes": {
+        "titulo": "Limitações e autodeclaração",
+        "descricao": "O que o certificado prova e não prova, limites da análise estática e escopo do MVP."
+      },
+      "guia-uso": {
+        "titulo": "Guia de uso da interface gráfica",
+        "descricao": "Fluxo completo na GUI GTK 3, atalhos, solução de problemas e regras de revisão humana."
+      },
+      "interface-grafica": {
+        "titulo": "Interface gráfica GTK 3",
+        "descricao": "Requisitos, janela principal, abas, diálogos, tarefas em segundo plano e limitações."
+      },
+      "arquitetura": {
+        "titulo": "Arquitetura do Mandos",
+        "descricao": "Papéis, módulos, invariantes de segurança e limites de confiança."
+      },
+      "norma": {
+        "titulo": "Norma e versionamento",
+        "descricao": "Conteúdo de cada versão, comandos, site estático e como publicar uma nova norma."
+      }
+    },
+    "nota_docs_pt": "A documentação técnica detalhada está disponível em português. Os documentos normativos oficiais também são publicados em português; esta visão geral em inglês e espanhol resume o propósito, o processo e as limitações.",
+    "nota_normas_pt": "O texto normativo oficial está em português. A norma, o checklist e as regras JSON abaixo são a fonte publicada e versionada.",
+    "abrir_documento": "Abrir documento"
+  },
+  "rodape": {
+    "descricao": "Evidências reproduzíveis, revisão humana explícita e certificados de processo verificáveis. Projeto local, aberto e sem dependência de serviços externos em tempo de execução.",
+    "conteudo_titulo": "Conteúdo",
+    "projeto_titulo": "Projeto",
+    "links": {
+      "visao": "Visão geral",
+      "docs": "Documentação",
+      "normas": "Normas",
+      "exemplo": "Exemplo de validação",
+      "github": "Repositório no GitHub",
+      "licenca": "Licença MIT",
+      "norma_json": "Índice JSON das normas"
+    },
+    "fim": "Mandos · Norma {versao} · Licença MIT · Site estático gerado por ferramentas/gerar-site.py"
+  },
+  "paginas": {
+    "docs_titulo": "Documentação — Mandos",
+    "docs_descricao": "Documentação técnica do Mandos: fluxo de revisão, certificado, limitações, arquitetura, interface gráfica e guia de uso.",
+    "normas_titulo": "Normas Mandos — versões publicadas",
+    "normas_descricao": "Versões publicadas da Norma Mandos, com norma, checklist e regras JSON.",
+    "normas_intro": "Cada versão da norma permanece publicada com seu texto normativo, checklist e regras. Versões históricas continuam disponíveis para consulta e certificados antigos continuam verificáveis.",
+    "normas_vigente": "vigente",
+    "normas_historica": "histórica",
+    "normas_publicada": "Publicada em {data}",
+    "normas_links": {
+      "norma": "Norma",
+      "checklist": "Checklist",
+      "regras": "regras.json",
+      "estaticas": "regras_estaticas.json"
+    },
+    "migalhas_inicio": "Início",
+    "migalhas_documentacao": "Documentação",
+    "migalhas_normas": "Normas",
+    "docs_lateral_titulo": "Documentação",
+    "docs_sumario_titulo": "Nesta página",
+    "norma_doc_rotulo": "Documento normativo",
+    "checklist_doc_rotulo": "Checklist operacional",
+    "norma_h1": "Norma Mandos {versao}",
+    "checklist_h1": "Checklist da Norma Mandos {versao}",
+    "normas_lateral_titulo": "Normas",
+    "normas_docs_titulo": "Documentos desta versão",
+    "abrir_norma": "Ler norma {versao}"
+  }
+}

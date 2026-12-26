@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 510" class="diagrama" role="img" aria-labelledby="fluxo-titulo fluxo-desc">
+  <title id="fluxo-titulo">{{fluxo.titulo}}</title>
+  <desc id="fluxo-desc">{{fluxo.desc}}</desc>
+
+  <path class="d-traco" d="M44 34 V 448"/>
+  <path class="d-linha" d="M61 71 H78"/>
+  <path class="d-linha" d="M61 183 H78"/>
+  <path class="d-linha" d="M61 301 H78"/>
+  <path class="d-linha" d="M61 407 H78"/>
+
+  <rect class="d-caixa" x="78" y="30" width="456" height="82" rx="4"/>
+  <circle class="d-no" cx="44" cy="71" r="17"/>
+  <text class="d-numero" x="44" y="71" text-anchor="middle" dy="0.35em">1</text>
+  <text class="d-rotulo" x="98" y="52">{{fluxo.g1_rotulo}}</text>
+  <text class="d-titulo" x="98" y="76">{{fluxo.g1_titulo}}</text>
+  <text class="d-miudo" x="98" y="96">{{fluxo.g1_miudo}}</text>
+
+  <rect class="d-caixa" x="78" y="142" width="456" height="82" rx="4"/>
+  <circle class="d-no" cx="44" cy="183" r="17"/>
+  <text class="d-numero" x="44" y="183" text-anchor="middle" dy="0.35em">2</text>
+  <text class="d-rotulo" x="98" y="164">{{fluxo.g2_rotulo}}</text>
+  <text class="d-titulo" x="98" y="188">{{fluxo.g2_titulo}}</text>
+  <text class="d-miudo" x="98" y="207">{{fluxo.g2_miudo}}</text>
+
+  <rect class="d-caixa-destaque" x="78" y="256" width="456" height="90" rx="4"/>
+  <circle class="d-anel" cx="44" cy="301" r="22"/>
+  <circle class="d-no-acento" cx="44" cy="301" r="17"/>
+  <text class="d-numero-invertido" x="44" y="301" text-anchor="middle" dy="0.35em" style="font-size:9.5px">3–5</text>
+  <text class="d-rotulo-acento" x="98" y="278">{{fluxo.g3_rotulo}}</text>
+  <text class="d-titulo" x="98" y="303">{{fluxo.g3_titulo}}</text>
+  <text class="d-miudo" x="98" y="323">{{fluxo.g3_miudo}}</text>
+
+  <rect class="d-caixa" x="78" y="366" width="456" height="82" rx="4"/>
+  <circle class="d-no" cx="44" cy="407" r="17"/>
+  <text class="d-numero" x="44" y="407" text-anchor="middle" dy="0.35em">6</text>
+  <text class="d-rotulo" x="98" y="387">{{fluxo.g6_rotulo}}</text>
+  <text class="d-titulo" x="98" y="412">{{fluxo.g6_titulo}}</text>
+  <text class="d-miudo" x="98" y="431">{{fluxo.g6_miudo}}</text>
+
+  <rect class="d-caixa-alerta" x="78" y="466" width="456" height="30" rx="3"/>
+  <text class="d-alerta-texto" x="94" y="485">{{fluxo.alerta}}</text>
+</svg>

@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 305" class="diagrama" role="img" aria-labelledby="verif-titulo verif-desc">
+  <title id="verif-titulo">{{verif.titulo}}</title>
+  <desc id="verif-desc">{{verif.desc}}</desc>
+
+  <text class="d-rotulo-acento" x="20" y="26">{{verif.entrada}}</text>
+  <text class="d-rotulo-acento" x="268" y="26">{{verif.conferencias}}</text>
+  <text class="d-rotulo-acento" x="600" y="26">{{verif.resultado}}</text>
+
+  <!-- Entrada: certificado -->
+  <rect class="d-caixa" x="20" y="54" width="184" height="196" rx="4"/>
+  <text class="d-rotulo" x="36" y="78">{{verif.cert_rotulo}}</text>
+  <text class="d-titulo" x="36" y="102">{{verif.cert_titulo}}</text>
+  <path class="d-linha" d="M36 120 H188"/>
+  <text class="d-miudo" x="36" y="140">{{verif.cert_campos}}</text>
+  <rect class="d-linha" x="36" y="158" width="150" height="12" rx="2"/>
+  <rect class="d-linha" x="36" y="180" width="118" height="12" rx="2"/>
+  <text class="d-miudo" x="36" y="224">{{verif.cert_assinatura}}</text>
+  <circle class="d-anel" cx="166" cy="216" r="20"/>
+  <circle class="d-no-acento" cx="166" cy="216" r="11"/>
+  <path class="d-contraste" d="M160 216 l4 4 l8 -9"/>
+
+  <text class="d-miudo" x="20" y="272">{{verif.cert_nota1}}</text>
+  <text class="d-miudo" x="20" y="287">{{verif.cert_nota2}}</text>
+
+  <!-- Ligações entrada -> conferências -->
+  <path class="d-traco" d="M204 152 H236"/>
+  <path class="d-traco" d="M236 71 V227"/>
+  <path class="d-traco" d="M236 71 H268"/>
+  <path class="d-traco" d="M236 123 H268"/>
+  <path class="d-traco" d="M236 175 H268"/>
+  <path class="d-traco" d="M236 227 H268"/>
+
+  <!-- Conferências -->
+  <rect class="d-caixa" x="268" y="50" width="272" height="42" rx="4"/>
+  <text class="d-titulo" x="284" y="68">{{verif.item1_titulo}}</text>
+  <text class="d-miudo" x="284" y="83">{{verif.item1_miudo}}</text>
+
+  <rect class="d-caixa" x="268" y="102" width="272" height="42" rx="4"/>
+  <text class="d-titulo" x="284" y="120">{{verif.item2_titulo}}</text>
+  <text class="d-miudo" x="284" y="135">{{verif.item2_miudo}}</text>
+
+  <rect class="d-caixa" x="268" y="154" width="272" height="42" rx="4"/>
+  <text class="d-titulo" x="284" y="172">{{verif.item3_titulo}}</text>
+  <text class="d-miudo" x="284" y="187">{{verif.item3_miudo}}</text>
+
+  <rect class="d-caixa" x="268" y="206" width="272" height="42" rx="4"/>
+  <text class="d-titulo" x="284" y="224">{{verif.item4_titulo}}</text>
+  <text class="d-miudo" x="284" y="239">{{verif.item4_miudo}}</text>
+
+  <!-- Ligações conferências -> resultado -->
+  <path class="d-traco" d="M540 71 H572"/>
+  <path class="d-traco" d="M540 123 H572"/>
+  <path class="d-traco" d="M540 175 H572"/>
+  <path class="d-traco" d="M540 227 H572"/>
+  <path class="d-traco" d="M572 71 V227"/>
+  <path class="d-traco" d="M572 152 H584"/>
+  <path class="d-traco" d="M584 152 V98 H598"/>
+  <path class="d-traco" d="M584 152 V202 H598"/>
+  <path class="d-seta" d="M592 94 L598 98 L592 102 Z"/>
+  <path class="d-seta" d="M592 198 L598 202 L592 206 Z"/>
+
+  <!-- Resultado -->
+  <rect class="d-caixa-destaque" x="600" y="54" width="140" height="88" rx="4"/>
+  <circle class="d-no-acento" cx="620" cy="80" r="9"/>
+  <path class="d-contraste" d="M616 80 l3 3 l6 -7"/>
+  <text class="d-titulo-acento" x="636" y="86">{{verif.valido}}</text>
+  <text class="d-miudo" x="616" y="112">{{verif.saida0}}</text>
+
+  <rect class="d-caixa-alerta" x="600" y="154" width="140" height="96" rx="4"/>
+  <circle cx="620" cy="180" r="9" class="d-seta-alerta"/>
+  <path class="d-contraste" d="M616 176 l8 8 M624 176 l-8 8"/>
+  <text class="d-titulo-alerta" x="636" y="186" style="font-size:14.5px">{{verif.invalido}}</text>
+  <text class="d-miudo" x="616" y="212">{{verif.motivo}}</text>
+  <text class="d-miudo" x="616" y="230">{{verif.saida1}}</text>
+</svg>

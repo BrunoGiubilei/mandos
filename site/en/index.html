@@ -1,0 +1,2298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mandos — verifiable evidence for human code review</title>
+<meta name="description" content="Mandos is a CLI, Python library and optional GTK 3 GUI for reproducible snapshots, read-only static analysis, explicit human review and verifiable JSON certificates signed with Ed25519.">
+<meta name="theme-color" content="#f5f2e9" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#141816" media="(prefers-color-scheme: dark)">
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<link rel="alternate" hreflang="pt-BR" href="https://brunogiubilei.github.io/mandos/">
+<link rel="alternate" hreflang="en" href="https://brunogiubilei.github.io/mandos/en/">
+<link rel="alternate" hreflang="es" href="https://brunogiubilei.github.io/mandos/es/">
+<link rel="alternate" hreflang="x-default" href="https://brunogiubilei.github.io/mandos/">
+<script>(function(){try{var t=localStorage.getItem('mandos-tema');if(t==='claro'||t==='escuro'){document.documentElement.setAttribute('data-tema',t);}}catch(e){}document.documentElement.classList.add('js');})();</script>
+<style>:root {
+  color-scheme: light;
+  --papel: #f5f2e9;
+  --papel-2: #ece7da;
+  --papel-3: #e3dccb;
+  --tinta: #1a201d;
+  --tinta-suave: #4a554f;
+  --linha: #cbc4b3;
+  --linha-forte: #8d8879;
+  --acento: #11615a;
+  --acento-forte: #0a453f;
+  --acento-suave: rgba(17, 97, 90, 0.10);
+  --alerta: #8a3e12;
+  --alerta-fundo: #f7e6d4;
+  --alerta-linha: #c58a5c;
+  --codigo-fundo: #eae4d4;
+  --terminal-fundo: #1b211e;
+  --terminal-texto: #ede9dd;
+  --terminal-suave: #9da79e;
+  --terminal-acento: #7ac9ba;
+  --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, "Times New Roman", serif;
+  --sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, "Liberation Mono", monospace;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-tema="claro"]) {
+    color-scheme: dark;
+    --papel: #141816;
+    --papel-2: #1b211e;
+    --papel-3: #232b27;
+    --tinta: #ebe8dd;
+    --tinta-suave: #b5b8ab;
+    --linha: #343c37;
+    --linha-forte: #5a675f;
+    --acento: #6fc3b4;
+    --acento-forte: #98dbce;
+    --acento-suave: rgba(111, 195, 180, 0.12);
+    --alerta: #e0a46a;
+    --alerta-fundo: #33251a;
+    --alerta-linha: #9c6c43;
+    --codigo-fundo: #1d2521;
+    --terminal-fundo: #101412;
+    --terminal-texto: #ede9dd;
+    --terminal-suave: #97a29a;
+    --terminal-acento: #7ac9ba;
+  }
+}
+
+:root[data-tema="escuro"] {
+  color-scheme: dark;
+  --papel: #141816;
+  --papel-2: #1b211e;
+  --papel-3: #232b27;
+  --tinta: #ebe8dd;
+  --tinta-suave: #b5b8ab;
+  --linha: #343c37;
+  --linha-forte: #5a675f;
+  --acento: #6fc3b4;
+  --acento-forte: #98dbce;
+  --acento-suave: rgba(111, 195, 180, 0.12);
+  --alerta: #e0a46a;
+  --alerta-fundo: #33251a;
+  --alerta-linha: #9c6c43;
+  --codigo-fundo: #1d2521;
+  --terminal-fundo: #101412;
+  --terminal-texto: #ede9dd;
+  --terminal-suave: #97a29a;
+  --terminal-acento: #7ac9ba;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  background: var(--papel);
+  color: var(--tinta);
+  font-family: var(--sans);
+  font-size: 17px;
+  line-height: 1.65;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+}
+
+::selection {
+  background: var(--acento);
+  color: var(--papel);
+}
+
+a {
+  color: var(--acento);
+  text-decoration-thickness: 0.08em;
+  text-underline-offset: 0.18em;
+}
+
+a:hover {
+  color: var(--acento-forte);
+}
+
+:focus-visible {
+  outline: 2px solid var(--acento);
+  outline-offset: 3px;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  font-family: var(--serif);
+  line-height: 1.16;
+  letter-spacing: -0.012em;
+  color: var(--tinta);
+  font-weight: 600;
+}
+
+p {
+  margin: 0 0 1rem;
+}
+
+code,
+pre {
+  font-family: var(--mono);
+}
+
+img,
+svg {
+  max-width: 100%;
+}
+
+.envoltura {
+  width: min(1120px, calc(100% - 2.5rem));
+  margin-inline: auto;
+}
+
+@media (max-width: 640px) {
+  .envoltura {
+    width: calc(100% - 1.75rem);
+  }
+}
+
+.pular {
+  position: absolute;
+  left: 1rem;
+  top: -4rem;
+  z-index: 100;
+  background: var(--tinta);
+  color: var(--papel);
+  padding: 0.6rem 0.9rem;
+  text-decoration: none;
+  font-size: 0.85rem;
+}
+
+.pular:focus {
+  top: 1rem;
+}
+
+/* Cabeçalho */
+.topo {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  background: var(--papel);
+  background: color-mix(in srgb, var(--papel) 93%, transparent);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--linha);
+}
+
+.topo-interno {
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+  min-height: 68px;
+}
+
+.marca {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+  color: var(--tinta);
+  text-decoration: none;
+  flex: none;
+}
+
+.marca:hover {
+  color: var(--tinta);
+}
+
+.marca-simbolo {
+  width: 30px;
+  height: 30px;
+  color: var(--acento);
+  flex: none;
+}
+
+.marca-texto {
+  display: grid;
+  line-height: 1.05;
+  gap: 0.18rem;
+}
+
+.marca-nome {
+  font-family: var(--serif);
+  font-size: 1.28rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+
+.marca-descricao {
+  font-family: var(--mono);
+  font-size: 0.62rem;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--tinta-suave);
+}
+
+.navegacao {
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+  margin-left: auto;
+}
+
+.navegacao a {
+  color: var(--tinta-suave);
+  text-decoration: none;
+  font-size: 0.9rem;
+  padding: 0.25rem 0;
+  border-bottom: 1px solid transparent;
+}
+
+.navegacao a:hover,
+.navegacao a[aria-current="page"] {
+  color: var(--tinta);
+  border-bottom-color: var(--acento);
+}
+
+.acoes-topo {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  flex: none;
+}
+
+.seletor-idioma {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid var(--linha);
+  border-radius: 3px;
+  overflow: hidden;
+  font-family: var(--mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.06em;
+}
+
+.seletor-idioma a {
+  padding: 0.28rem 0.42rem;
+  color: var(--tinta-suave);
+  text-decoration: none;
+}
+
+.seletor-idioma a:hover {
+  background: var(--papel-2);
+  color: var(--tinta);
+}
+
+.seletor-idioma a[aria-current="true"] {
+  background: var(--tinta);
+  color: var(--papel);
+}
+
+.alternar-tema {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 1px solid var(--linha);
+  border-radius: 3px;
+  background: transparent;
+  color: var(--tinta);
+  cursor: pointer;
+}
+
+.js .alternar-tema {
+  display: inline-flex;
+}
+
+.alternar-tema:hover {
+  border-color: var(--linha-forte);
+  background: var(--papel-2);
+}
+
+.alternar-tema svg {
+  width: 17px;
+  height: 17px;
+}
+
+.alternar-tema .icone-sol {
+  display: none;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-tema="claro"]) .alternar-tema .icone-sol {
+    display: block;
+  }
+
+  :root:not([data-tema="claro"]) .alternar-tema .icone-lua {
+    display: none;
+  }
+}
+
+:root[data-tema="escuro"] .alternar-tema .icone-sol {
+  display: block;
+}
+
+:root[data-tema="escuro"] .alternar-tema .icone-lua {
+  display: none;
+}
+
+@media (max-width: 940px) {
+  .topo-interno {
+    flex-wrap: wrap;
+    row-gap: 0.55rem;
+    padding-block: 0.65rem;
+  }
+
+  .navegacao {
+    order: 3;
+    width: 100%;
+    margin-left: 0;
+    gap: 1.1rem;
+    overflow-x: auto;
+    white-space: nowrap;
+    padding-bottom: 0.1rem;
+  }
+
+  .acoes-topo {
+    margin-left: auto;
+  }
+
+  .marca-descricao {
+    display: none;
+  }
+}
+
+/* Botões e rótulos */
+.botao {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.72rem 1.05rem;
+  border: 1px solid var(--linha-forte);
+  border-radius: 3px;
+  background: transparent;
+  color: var(--tinta);
+  font-family: var(--sans);
+  font-size: 0.92rem;
+  font-weight: 600;
+  line-height: 1.25;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.botao:hover {
+  border-color: var(--tinta);
+  color: var(--tinta);
+  background: var(--papel-2);
+}
+
+.botao-primario {
+  background: var(--acento);
+  border-color: var(--acento);
+  color: var(--papel);
+}
+
+.botao-primario:hover {
+  background: var(--acento-forte);
+  border-color: var(--acento-forte);
+  color: var(--papel);
+}
+
+.botao-pequeno {
+  padding: 0.42rem 0.65rem;
+  font-size: 0.8rem;
+  font-weight: 500;
+}
+
+.rotulo {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  margin: 0 0 0.85rem;
+  font-family: var(--mono);
+  font-size: 0.71rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--acento);
+}
+
+.rotulo::before {
+  content: "";
+  width: 1.7rem;
+  height: 1px;
+  background: currentColor;
+  flex: none;
+}
+
+/* Hero */
+.hero {
+  padding: clamp(3rem, 6.5vw, 5.5rem) 0 clamp(3rem, 5.5vw, 4.5rem);
+  border-bottom: 1px solid var(--linha);
+}
+
+.hero-grade {
+  display: grid;
+  grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
+  gap: clamp(2rem, 5vw, 4.5rem);
+  align-items: center;
+}
+
+.hero h1 {
+  font-size: clamp(2.6rem, 5.4vw, 4.5rem);
+  margin: 0 0 1.3rem;
+  letter-spacing: -0.025em;
+}
+
+.hero h1 em {
+  font-style: italic;
+  color: var(--acento);
+}
+
+.hero-sub {
+  font-size: clamp(1.04rem, 1.6vw, 1.22rem);
+  color: var(--tinta-suave);
+  max-width: 37em;
+  margin-bottom: 1.9rem;
+}
+
+.hero-acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-bottom: 2rem;
+}
+
+.hero-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem 1.35rem;
+  margin: 0;
+  padding: 0.95rem 0 0;
+  border-top: 1px solid var(--linha);
+  list-style: none;
+  font-family: var(--mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--tinta-suave);
+}
+
+.hero-meta li {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.hero-meta li::before {
+  content: "";
+  width: 4px;
+  height: 4px;
+  background: var(--acento);
+  flex: none;
+}
+
+.figura-tecnica {
+  margin: 0;
+  border: 1px solid var(--linha);
+  border-radius: 4px;
+  background: var(--papel-2);
+  padding: 1rem 1.15rem 1.1rem;
+}
+
+.secao-alt .figura-tecnica {
+  background: var(--papel);
+}
+
+.figura-tecnica figcaption {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 0.85rem;
+  padding-bottom: 0.55rem;
+  border-bottom: 1px solid var(--linha);
+  font-family: var(--mono);
+  font-size: 0.66rem;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+  color: var(--tinta-suave);
+}
+
+.figura-tecnica figcaption .fig-numero {
+  color: var(--acento);
+  flex: none;
+}
+
+.figura-tecnica .legenda {
+  margin: 0.85rem 0 0;
+  font-size: 0.82rem;
+  line-height: 1.5;
+  color: var(--tinta-suave);
+}
+
+/* Seções */
+.secao {
+  padding: clamp(3.2rem, 6.5vw, 5.5rem) 0;
+  border-bottom: 1px solid var(--linha);
+  scroll-margin-top: 72px;
+}
+
+.secao-alt {
+  background: var(--papel-2);
+}
+
+.secao-cabecalho {
+  display: grid;
+  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+  gap: 1rem 4rem;
+  align-items: start;
+  margin-bottom: 2.4rem;
+}
+
+.secao-cabecalho h2,
+.titulo-pagina {
+  margin: 0.3rem 0 0;
+  font-size: clamp(1.9rem, 3.4vw, 2.85rem);
+  letter-spacing: -0.02em;
+}
+
+.secao-intro {
+  margin: 0.35rem 0 0;
+  max-width: 43em;
+  font-size: 1.06rem;
+  color: var(--tinta-suave);
+}
+
+.subtitulo {
+  margin: 0 0 1rem;
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--tinta-suave);
+}
+
+.problema-grade {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.6rem 2.2rem;
+}
+
+.ponto {
+  border-top: 2px solid var(--tinta);
+  padding-top: 0.9rem;
+}
+
+.ponto-num {
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.08em;
+  color: var(--acento);
+}
+
+.ponto h3 {
+  margin: 0.4rem 0 0.45rem;
+  font-size: 1.28rem;
+}
+
+.ponto p {
+  margin: 0;
+  font-size: 0.95rem;
+  color: var(--tinta-suave);
+}
+
+/* Gates e diagramas */
+.gates-grade {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1px;
+  margin-bottom: 2rem;
+  border: 1px solid var(--linha);
+  background: var(--linha);
+}
+
+.gate {
+  background: var(--papel);
+  padding: 1.15rem 1.25rem 1.3rem;
+}
+
+.secao-alt .gate {
+  background: var(--papel);
+}
+
+.gate-topo {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.8rem;
+}
+
+.gate-id {
+  font-family: var(--serif);
+  font-size: 1.65rem;
+  font-weight: 600;
+  line-height: 1;
+  color: var(--acento);
+}
+
+.gate-tipo {
+  padding: 0.12rem 0.4rem;
+  border: 1px solid currentColor;
+  border-radius: 2px;
+  font-family: var(--mono);
+  font-size: 0.6rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.tipo-ferramenta {
+  color: var(--acento);
+}
+
+.tipo-pessoa {
+  color: var(--alerta);
+}
+
+.gate p {
+  margin: 0.55rem 0 0;
+  font-size: 0.92rem;
+  line-height: 1.5;
+  color: var(--tinta-suave);
+}
+
+.papeis-grade {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.65fr);
+  gap: 1.5rem;
+  align-items: start;
+}
+
+.nota {
+  margin: 0;
+  padding: 1rem 1.15rem;
+  border-left: 3px solid var(--acento);
+  background: var(--acento-suave);
+  font-size: 0.92rem;
+  line-height: 1.55;
+}
+
+.nota strong {
+  color: var(--tinta);
+}
+
+.nota p:last-child {
+  margin-bottom: 0;
+}
+
+.nota-alerta {
+  border-left-color: var(--alerta-linha);
+  background: var(--alerta-fundo);
+}
+
+.aplicabilidade-grade {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+  gap: 2rem 4rem;
+  align-items: start;
+}
+
+.lista-cenarios {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--linha-forte);
+}
+
+.lista-cenarios li {
+  display: grid;
+  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+  gap: 0.6rem 1.5rem;
+  padding: 0.95rem 0;
+  border-bottom: 1px solid var(--linha);
+}
+
+.lista-cenarios strong {
+  font-family: var(--serif);
+  font-size: 1.05rem;
+  font-weight: 600;
+}
+
+.lista-cenarios span {
+  font-size: 0.92rem;
+  color: var(--tinta-suave);
+}
+
+.bloco-negativa {
+  border: 1px solid var(--alerta-linha);
+  border-radius: 4px;
+  background: var(--alerta-fundo);
+  padding: 1.2rem 1.3rem;
+}
+
+.bloco-negativa .subtitulo {
+  color: var(--alerta);
+}
+
+.lista-negativa {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 0.65rem;
+}
+
+.lista-negativa li {
+  position: relative;
+  padding-left: 1.1rem;
+  font-size: 0.92rem;
+  line-height: 1.5;
+}
+
+.lista-negativa li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.55em;
+  width: 0.55rem;
+  height: 1px;
+  background: var(--alerta);
+}
+
+.prova-grade {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.5rem;
+  margin-bottom: 2rem;
+}
+
+.prova-coluna {
+  border: 1px solid var(--linha);
+  border-radius: 4px;
+  padding: 1.25rem 1.35rem;
+  background: var(--papel);
+}
+
+.prova-coluna.limites {
+  border-color: var(--alerta-linha);
+  background: var(--alerta-fundo);
+}
+
+.prova-coluna h3 {
+  margin: 0 0 0.8rem;
+  font-size: 1.25rem;
+}
+
+.prova-coluna h3 .marca-simbolo {
+  width: 18px;
+  height: 18px;
+  margin-right: 0.4rem;
+  vertical-align: -0.12em;
+}
+
+.lista-prova {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 0.55rem;
+}
+
+.lista-prova li {
+  position: relative;
+  padding-left: 1.15rem;
+  font-size: 0.92rem;
+  line-height: 1.5;
+}
+
+.lista-prova li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.58em;
+  width: 0.5rem;
+  height: 0.5rem;
+  border: 1px solid currentColor;
+}
+
+.prova-coluna:not(.limites) .lista-prova li::before {
+  background: var(--acento);
+  border-color: var(--acento);
+}
+
+.limites .lista-prova li::before {
+  border-color: var(--alerta);
+}
+
+/* Uso real */
+.uso-grade {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.65fr);
+  gap: 1.5rem;
+  align-items: start;
+}
+
+.terminal {
+  border: 1px solid var(--linha-forte);
+  border-radius: 4px;
+  overflow: hidden;
+  background: var(--terminal-fundo);
+  color: var(--terminal-texto);
+}
+
+.terminal-topo {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.55rem 0.9rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.11);
+  font-family: var(--mono);
+  font-size: 0.65rem;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--terminal-suave);
+}
+
+.terminal-corpo {
+  margin: 0;
+  padding: 1rem 1.1rem 1.1rem;
+  overflow-x: auto;
+  font-family: var(--mono);
+  font-size: 0.79rem;
+  line-height: 1.75;
+  white-space: pre;
+  color: var(--terminal-texto);
+}
+
+.terminal-corpo .t-com {
+  color: var(--terminal-suave);
+}
+
+.terminal-corpo .t-prompt {
+  color: var(--terminal-acento);
+  user-select: none;
+}
+
+.cartao-lateral {
+  border: 1px solid var(--linha);
+  border-radius: 4px;
+  background: var(--papel);
+  padding: 1.25rem 1.35rem;
+}
+
+.cartao-lateral h3 {
+  margin: 0 0 0.65rem;
+  font-size: 1.25rem;
+}
+
+.cartao-lateral p {
+  font-size: 0.92rem;
+  color: var(--tinta-suave);
+}
+
+.lista-links {
+  margin: 0.9rem 0 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 0.45rem;
+  font-size: 0.9rem;
+}
+
+.lista-links a {
+  text-decoration: none;
+  border-bottom: 1px solid var(--linha);
+  padding-bottom: 0.15rem;
+}
+
+.lista-links a:hover {
+  border-bottom-color: var(--acento);
+}
+
+/* Norma na homepage */
+.norma-destaque {
+  display: grid;
+  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+  gap: 2rem 4rem;
+  align-items: start;
+}
+
+.ficha {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: 0.35rem 1.25rem;
+  margin: 0 0 1.3rem;
+  font-size: 0.9rem;
+}
+
+.ficha dt {
+  font-family: var(--mono);
+  font-size: 0.66rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--tinta-suave);
+  padding-top: 0.18rem;
+}
+
+.ficha dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.tabela-rolavel {
+  overflow-x: auto;
+  margin: 1.25rem 0;
+  border: 1px solid var(--linha);
+  border-radius: 4px;
+}
+
+.tabela-rolavel table {
+  width: 100%;
+  min-width: 520px;
+  border-collapse: collapse;
+  font-size: 0.88rem;
+  background: var(--papel);
+}
+
+.tabela-rolavel th,
+.tabela-rolavel td {
+  padding: 0.55rem 0.7rem;
+  border-bottom: 1px solid var(--linha);
+  text-align: left;
+  vertical-align: top;
+}
+
+.tabela-rolavel th {
+  background: var(--papel-2);
+  font-family: var(--mono);
+  font-size: 0.64rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--tinta-suave);
+  font-weight: 500;
+}
+
+.tabela-rolavel tr:last-child td {
+  border-bottom: 0;
+}
+
+.acoes-linha {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+  margin-top: 1.3rem;
+}
+
+.changelog {
+  margin: 1rem 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.88rem;
+  color: var(--tinta-suave);
+}
+
+.changelog li {
+  padding: 0.45rem 0;
+  border-top: 1px solid var(--linha);
+}
+
+/* Migalhas e artigos */
+.migalhas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  align-items: center;
+  padding: 1.35rem 0 0;
+  font-family: var(--mono);
+  font-size: 0.66rem;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--tinta-suave);
+}
+
+.migalhas a {
+  color: var(--tinta-suave);
+  text-decoration: none;
+}
+
+.migalhas a:hover {
+  color: var(--acento);
+}
+
+.migalhas span[aria-hidden="true"] {
+  color: var(--linha-forte);
+}
+
+.layout-artigo {
+  display: grid;
+  grid-template-columns: 225px minmax(0, 1fr);
+  gap: clamp(2rem, 5vw, 4.5rem);
+  align-items: start;
+  padding: 1.5rem 0 4.5rem;
+}
+
+.lateral-doc {
+  position: sticky;
+  top: 92px;
+  max-height: calc(100vh - 120px);
+  overflow-y: auto;
+  border-top: 2px solid var(--tinta);
+  padding-top: 0.85rem;
+  font-size: 0.86rem;
+}
+
+.lateral-doc h2 {
+  margin: 0 0 0.55rem;
+  font-family: var(--mono);
+  font-size: 0.65rem;
+  font-weight: 500;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+  color: var(--tinta-suave);
+}
+
+.lateral-doc h2 + ul {
+  margin-bottom: 1.4rem;
+}
+
+.lateral-doc ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 0.08rem;
+}
+
+.lateral-doc a {
+  display: block;
+  padding: 0.28rem 0.5rem;
+  border-left: 2px solid transparent;
+  color: var(--tinta-suave);
+  text-decoration: none;
+  line-height: 1.4;
+}
+
+.lateral-doc a:hover {
+  background: var(--papel-2);
+  color: var(--tinta);
+}
+
+.lateral-doc a[aria-current="page"] {
+  border-left-color: var(--acento);
+  background: var(--acento-suave);
+  color: var(--acento);
+  font-weight: 600;
+}
+
+.lateral-doc .sumario-nivel-3 a {
+  padding-left: 1rem;
+  font-size: 0.8rem;
+}
+
+.conteudo {
+  max-width: 78ch;
+  min-width: 0;
+}
+
+.conteudo > :first-child {
+  margin-top: 0;
+}
+
+.conteudo h1 {
+  margin: 0 0 1.2rem;
+  font-size: clamp(2rem, 4vw, 3.05rem);
+}
+
+.conteudo h2 {
+  margin: 2.6rem 0 0.85rem;
+  padding-top: 1.05rem;
+  border-top: 1px solid var(--linha);
+  font-size: clamp(1.45rem, 2.4vw, 1.95rem);
+  scroll-margin-top: 92px;
+}
+
+.conteudo h3 {
+  margin: 1.9rem 0 0.55rem;
+  font-size: 1.24rem;
+  scroll-margin-top: 92px;
+}
+
+.conteudo h4 {
+  margin: 1.5rem 0 0.45rem;
+  font-size: 1.05rem;
+  scroll-margin-top: 92px;
+}
+
+.conteudo p {
+  margin: 0.85rem 0;
+}
+
+.conteudo ul,
+.conteudo ol {
+  margin: 0.85rem 0;
+  padding-left: 1.4rem;
+}
+
+.conteudo li {
+  margin: 0.32rem 0;
+}
+
+.conteudo li > p {
+  margin: 0.3rem 0;
+}
+
+.conteudo code {
+  padding: 0.1rem 0.32rem;
+  border-radius: 2px;
+  background: var(--codigo-fundo);
+  font-size: 0.86em;
+  overflow-wrap: anywhere;
+}
+
+.conteudo pre {
+  margin: 1.2rem 0;
+  padding: 1rem 1.15rem;
+  border: 1px solid var(--linha-forte);
+  border-radius: 4px;
+  background: var(--terminal-fundo);
+  color: var(--terminal-texto);
+  overflow-x: auto;
+  font-size: 0.8rem;
+  line-height: 1.68;
+}
+
+.conteudo pre code {
+  padding: 0;
+  background: transparent;
+  color: inherit;
+  font-size: inherit;
+  overflow-wrap: normal;
+}
+
+.conteudo blockquote {
+  margin: 1.4rem 0;
+  padding: 0.9rem 1.1rem;
+  border-left: 3px solid var(--alerta-linha);
+  border-radius: 0 3px 3px 0;
+  background: var(--alerta-fundo);
+  font-size: 0.94rem;
+}
+
+.conteudo blockquote p {
+  margin: 0;
+}
+
+.conteudo hr {
+  margin: 2rem 0;
+  border: 0;
+  border-top: 1px solid var(--linha);
+}
+
+.conteudo .tabela-rolavel table {
+  margin: 0;
+}
+
+.conteudo .marcador-tarefa {
+  display: inline-block;
+  width: 0.88em;
+  height: 0.88em;
+  margin-right: 0.45rem;
+  border: 1.5px solid var(--linha-forte);
+  border-radius: 2px;
+  vertical-align: -0.08em;
+  position: relative;
+}
+
+.conteudo .marcador-tarefa.marcado {
+  background: var(--acento);
+  border-color: var(--acento);
+}
+
+.conteudo .marcador-tarefa.marcado::after {
+  content: "";
+  position: absolute;
+  left: 0.26em;
+  top: 0.08em;
+  width: 0.22em;
+  height: 0.46em;
+  border: solid var(--papel);
+  border-width: 0 1.5px 1.5px 0;
+  transform: rotate(45deg);
+}
+
+.conteudo li.item-tarefa,
+.conteudo li.item-marcado {
+  list-style: none;
+  margin-left: -1.2rem;
+}
+
+/* Cabeçalho de norma */
+.norma-cabecalho {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 1rem 2rem;
+  margin-bottom: 1.3rem;
+  padding-bottom: 1.1rem;
+  border-bottom: 1px solid var(--linha);
+}
+
+.norma-cabecalho .rotulo {
+  margin-bottom: 0.5rem;
+}
+
+.norma-selo {
+  display: inline-block;
+  margin-left: 0.45rem;
+  padding: 0.12rem 0.42rem;
+  border: 1px solid var(--acento);
+  border-radius: 2px;
+  font-family: var(--mono);
+  font-size: 0.6rem;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--acento);
+  vertical-align: 0.25em;
+}
+
+.abas-norma {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin-bottom: 1.8rem;
+}
+
+.abas-norma a {
+  padding: 0.3rem 0.6rem;
+  border: 1px solid var(--linha);
+  border-radius: 3px;
+  font-family: var(--mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.04em;
+  color: var(--tinta-suave);
+  text-decoration: none;
+}
+
+.abas-norma a:hover {
+  border-color: var(--linha-forte);
+  color: var(--tinta);
+}
+
+.abas-norma a[aria-current="page"] {
+  border-color: var(--acento);
+  background: var(--acento-suave);
+  color: var(--acento);
+}
+
+/* Documentação: hub */
+.docs-grupo {
+  margin-top: 2.6rem;
+}
+
+.docs-grupo:first-of-type {
+  margin-top: 0;
+}
+
+.docs-grade {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1px;
+  border: 1px solid var(--linha);
+  background: var(--linha);
+}
+
+.doc-cartao {
+  display: block;
+  background: var(--papel);
+  padding: 1.25rem 1.35rem 1.3rem;
+  color: var(--tinta);
+  text-decoration: none;
+}
+
+.doc-cartao:hover {
+  background: var(--papel-2);
+  color: var(--tinta);
+}
+
+.doc-cartao .doc-meta {
+  font-family: var(--mono);
+  font-size: 0.64rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--acento);
+}
+
+.doc-cartao h2,
+.doc-cartao h3 {
+  margin: 0.35rem 0 0.45rem;
+  font-size: 1.35rem;
+  color: var(--tinta);
+}
+
+.doc-cartao p {
+  margin: 0;
+  font-size: 0.92rem;
+  color: var(--tinta-suave);
+}
+
+.aviso-idioma {
+  margin: 0 0 2rem;
+  padding: 0.9rem 1.1rem;
+  border-left: 3px solid var(--acento);
+  background: var(--acento-suave);
+  font-size: 0.92rem;
+  color: var(--tinta);
+}
+
+/* Lista de normas */
+.lista-normas {
+  margin: 1.5rem 0 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--linha-forte);
+}
+
+.lista-normas li {
+  padding: 1.1rem 0;
+  border-bottom: 1px solid var(--linha);
+}
+
+.lista-normas-topo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.5rem 0.9rem;
+}
+
+.lista-normas-topo strong {
+  font-family: var(--serif);
+  font-size: 1.35rem;
+}
+
+.lista-normas-meta {
+  font-family: var(--mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.05em;
+  color: var(--tinta-suave);
+}
+
+.lista-normas-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+  margin-top: 0.55rem;
+  font-size: 0.9rem;
+}
+
+/* Rodapé */
+.rodape {
+  padding: 2.8rem 0 2rem;
+  background: var(--papel-2);
+  border-top: 1px solid var(--linha);
+  font-size: 0.86rem;
+  color: var(--tinta-suave);
+}
+
+.rodape-grade {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 0.75fr) minmax(0, 0.75fr);
+  gap: 2rem;
+}
+
+.rodape h2 {
+  margin: 0 0 0.65rem;
+  font-family: var(--mono);
+  font-size: 0.64rem;
+  font-weight: 500;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+  color: var(--tinta);
+}
+
+.rodape p {
+  max-width: 32em;
+  font-size: 0.86rem;
+}
+
+.rodape ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 0.28rem;
+}
+
+.rodape a {
+  color: var(--tinta-suave);
+  text-decoration: none;
+}
+
+.rodape a:hover {
+  color: var(--acento);
+  text-decoration: underline;
+}
+
+.rodape-marca {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  margin-bottom: 0.6rem;
+  color: var(--tinta);
+  font-family: var(--serif);
+  font-size: 1.15rem;
+  font-weight: 600;
+}
+
+.rodape-marca .marca-simbolo {
+  width: 22px;
+  height: 22px;
+}
+
+.rodape-fim {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.6rem 1.5rem;
+  margin-top: 2rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--linha);
+  font-family: var(--mono);
+  font-size: 0.64rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+/* Diagramas SVG */
+.diagrama {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.diagrama text {
+  font-family: var(--sans);
+  fill: var(--tinta);
+}
+
+.diagrama .d-rotulo {
+  font-family: var(--mono);
+  font-size: 9.5px;
+  letter-spacing: 1.1px;
+  fill: var(--tinta-suave);
+}
+
+.diagrama .d-rotulo-acento {
+  font-family: var(--mono);
+  font-size: 9.5px;
+  letter-spacing: 1.1px;
+  fill: var(--acento);
+}
+
+.diagrama .d-rotulo-alerta {
+  font-family: var(--mono);
+  font-size: 9.5px;
+  letter-spacing: 1.1px;
+  fill: var(--alerta);
+}
+
+.diagrama .d-titulo {
+  font-family: var(--serif);
+  font-size: 16.5px;
+  font-weight: 600;
+  fill: var(--tinta);
+}
+
+.diagrama .d-titulo-acento {
+  font-family: var(--serif);
+  font-size: 16.5px;
+  font-weight: 600;
+  fill: var(--acento-forte);
+}
+
+.diagrama .d-titulo-alerta {
+  font-family: var(--serif);
+  font-size: 16.5px;
+  font-weight: 600;
+  fill: var(--alerta);
+}
+
+.diagrama .d-miudo {
+  font-size: 10.5px;
+  fill: var(--tinta-suave);
+}
+
+.diagrama .d-alerta-texto {
+  font-size: 11px;
+  font-weight: 600;
+  fill: var(--alerta);
+}
+
+.diagrama .d-numero {
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 600;
+  fill: var(--tinta);
+}
+
+.diagrama .d-numero-invertido {
+  font-family: var(--mono);
+  font-size: 10px;
+  font-weight: 600;
+  fill: var(--papel);
+}
+
+.diagrama .d-caixa {
+  fill: var(--papel);
+  stroke: var(--linha-forte);
+  stroke-width: 1.1;
+}
+
+.diagrama .d-caixa-destaque {
+  fill: var(--acento-suave);
+  stroke: var(--acento);
+  stroke-width: 1.2;
+}
+
+.diagrama .d-caixa-alerta {
+  fill: var(--alerta-fundo);
+  stroke: var(--alerta-linha);
+  stroke-width: 1.1;
+}
+
+.diagrama .d-no {
+  fill: var(--papel);
+  stroke: var(--linha-forte);
+  stroke-width: 1.2;
+}
+
+.diagrama .d-no-acento {
+  fill: var(--acento);
+  stroke: var(--acento);
+  stroke-width: 1.2;
+}
+
+.diagrama .d-linha {
+  fill: none;
+  stroke: var(--linha-forte);
+  stroke-width: 1.1;
+}
+
+.diagrama .d-traco {
+  fill: none;
+  stroke: var(--acento);
+  stroke-width: 1.6;
+  stroke-dasharray: 5 7;
+  stroke-linecap: round;
+}
+
+.diagrama .d-traco-alerta {
+  fill: none;
+  stroke: var(--alerta);
+  stroke-width: 1.5;
+  stroke-dasharray: 4 6;
+  stroke-linecap: round;
+}
+
+.diagrama .d-seta {
+  fill: var(--acento);
+}
+
+.diagrama .d-seta-alerta {
+  fill: var(--alerta);
+}
+
+.diagrama .d-contraste {
+  fill: none;
+  stroke: var(--papel);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.diagrama .d-anel {
+  fill: none;
+  stroke: var(--acento);
+  stroke-width: 1;
+  stroke-dasharray: 3 4;
+}
+
+.diagrama .d-pulso {
+  opacity: 0.75;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .diagrama .d-traco,
+  .diagrama .d-traco-alerta {
+    animation: traco-corre 6s linear infinite;
+  }
+
+  .diagrama .d-pulso {
+    animation: pulso-suave 4.8s ease-in-out infinite;
+  }
+
+  .diagrama .d-pulso-2 {
+    animation-delay: 1.2s;
+  }
+
+  .diagrama .d-pulso-3 {
+    animation-delay: 2.4s;
+  }
+
+  .diagrama .d-pulso-4 {
+    animation-delay: 3.6s;
+  }
+
+  .diagrama .d-anel {
+    animation: anel-suave 5.2s ease-in-out infinite;
+  }
+}
+
+@keyframes traco-corre {
+  to {
+    stroke-dashoffset: -48;
+  }
+}
+
+@keyframes pulso-suave {
+  0%,
+  100% {
+    opacity: 0.55;
+  }
+
+  50% {
+    opacity: 1;
+  }
+}
+
+@keyframes anel-suave {
+  0%,
+  100% {
+    stroke-opacity: 0.35;
+  }
+
+  50% {
+    stroke-opacity: 0.9;
+  }
+}
+
+/* Responsivo */
+@media (max-width: 900px) {
+  .hero-grade,
+  .secao-cabecalho,
+  .papeis-grade,
+  .aplicabilidade-grade,
+  .uso-grade,
+  .norma-destaque {
+    grid-template-columns: 1fr;
+  }
+
+  .secao-cabecalho {
+    gap: 0.6rem;
+  }
+
+  .problema-grade,
+  .gates-grade {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .layout-artigo {
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+  }
+
+  .lateral-doc {
+    position: static;
+    max-height: none;
+    overflow: visible;
+    border-top: 0;
+    border-bottom: 1px solid var(--linha);
+    padding: 0 0 1rem;
+  }
+
+  .lateral-doc ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem;
+  }
+
+  .lateral-doc a {
+    border-left: 0;
+    border-bottom: 2px solid transparent;
+  }
+
+  .lateral-doc a[aria-current="page"] {
+    border-left: 0;
+    border-bottom-color: var(--acento);
+  }
+
+  .lateral-doc .sumario-nivel-3 {
+    display: none;
+  }
+}
+
+@media (max-width: 640px) {
+  body {
+    font-size: 16px;
+  }
+
+  .problema-grade,
+  .gates-grade,
+  .prova-grade,
+  .docs-grade,
+  .rodape-grade {
+    grid-template-columns: 1fr;
+  }
+
+  .lista-cenarios li {
+    grid-template-columns: 1fr;
+    gap: 0.25rem;
+  }
+
+  .hero-acoes .botao {
+    width: 100%;
+  }
+
+  .figura-tecnica {
+    padding: 0.8rem 0.75rem 0.9rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}
+
+@media print {
+  .topo,
+  .rodape,
+  .lateral-doc,
+  .alternar-tema,
+  .seletor-idioma,
+  .pular,
+  .migalhas {
+    display: none !important;
+  }
+
+  body {
+    background: #fff;
+    color: #000;
+    font-size: 11pt;
+  }
+
+  .layout-artigo {
+    display: block;
+    padding: 0;
+  }
+
+  .conteudo {
+    max-width: none;
+  }
+
+  .conteudo a {
+    color: #000;
+    text-decoration: underline;
+  }
+
+  .conteudo pre {
+    white-space: pre-wrap;
+    border-color: #999;
+  }
+}
+</style>
+</head>
+<body>
+<a class="pular" href="#conteudo">Skip to content</a>
+<header class="topo">
+<div class="envoltura topo-interno">
+<a class="marca" href="index.html" aria-label="Mandos">
+<svg class="marca-simbolo" viewBox="0 0 32 32" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="26" height="26" rx="6" stroke-width="1.4"/><path d="M10 24V14a6 6 0 0 1 12 0v10"/><circle cx="16" cy="17" r="1.9" fill="currentColor" stroke="none"/><path d="M16 19v3.5"/></svg>
+<span class="marca-texto"><span class="marca-nome">Mandos</span><span class="marca-descricao">evidence · review · seal</span></span>
+</a>
+<nav class="navegacao" aria-label="Main navigation">
+<a href="index.html" aria-current="page">Home</a>
+<a href="#problema">Problem</a>
+<a href="#como-funciona">How it works</a>
+<a href="#aplicabilidade">Applicability</a>
+<a href="documentacao/index.html">Documentation</a>
+<a href="../normas/index.html">Norms</a>
+</nav>
+<div class="acoes-topo">
+<nav class="seletor-idioma" aria-label="Select language">
+<a href="../index.html" hreflang="pt-BR" lang="pt-BR" title="Português">PT</a><a href="index.html" hreflang="en" lang="en" title="English" aria-current="true">EN</a><a href="../es/index.html" hreflang="es" lang="es" title="Español">ES</a>
+</nav>
+<button type="button" class="alternar-tema" aria-label="Switch to dark theme" title="Switch to dark theme" data-rotulo-para-claro="Switch to light theme" data-rotulo-para-escuro="Switch to dark theme">
+<svg class="icone-tema icone-sol" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+<svg class="icone-tema icone-lua" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20.8 13.6A8.4 8.4 0 0 1 10.4 3.2 8.5 8.5 0 1 0 20.8 13.6Z"/></svg>
+</button>
+</div>
+</div>
+</header>
+<main id="conteudo">
+
+<section class="hero">
+<div class="envoltura hero-grade">
+<div>
+<p class="rotulo">Open norm · version 0.1.0</p>
+<h1>Human review that <em>leaves proof</em>.</h1>
+<p class="hero-sub">Mandos takes a deterministic snapshot of a repository, runs read-only static analysis, requires identified human decisions, and issues a JSON certificate signed with Ed25519. If any mandatory gate is pending, issuance is blocked.</p>
+<div class="hero-acoes">
+<a class="botao botao-primario" href="../normas/0.1.0/norma.html">Read norm 0.1.0 (in Portuguese)</a>
+<a class="botao" href="#como-funciona">Understand the process</a>
+</div>
+<ul class="hero-meta"><li>Python 3.12+</li><li>Local and offline by default</li><li>Never executes repository code</li><li>CLI + optional GTK 3 GUI</li></ul>
+</div>
+<div><figure class="figura-tecnica">
+<figcaption><span class="fig-numero">Fig. 1</span><span>From snapshot to seal</span></figcaption>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 510" class="diagrama" role="img" aria-labelledby="fluxo-titulo fluxo-desc">
+  <title id="fluxo-titulo">Mandos flow: from snapshot to seal</title>
+  <desc id="fluxo-desc">Four stages: G1 snapshot and tree_hash, G2 static analysis, G3 to G5 identified human review, and G6 canonical JSON certificate signed with Ed25519. If G1 to G5 are pending, issuance is blocked.</desc>
+
+  <path class="d-traco" d="M44 34 V 448"/>
+  <path class="d-linha" d="M61 71 H78"/>
+  <path class="d-linha" d="M61 183 H78"/>
+  <path class="d-linha" d="M61 301 H78"/>
+  <path class="d-linha" d="M61 407 H78"/>
+
+  <rect class="d-caixa" x="78" y="30" width="456" height="82" rx="4"/>
+  <circle class="d-no" cx="44" cy="71" r="17"/>
+  <text class="d-numero" x="44" y="71" text-anchor="middle" dy="0.35em">1</text>
+  <text class="d-rotulo" x="98" y="52">G1 · SNAPSHOT</text>
+  <text class="d-titulo" x="98" y="76">Exact repository tree</text>
+  <text class="d-miudo" x="98" y="96">deterministic SHA-256 tree_hash</text>
+
+  <rect class="d-caixa" x="78" y="142" width="456" height="82" rx="4"/>
+  <circle class="d-no" cx="44" cy="183" r="17"/>
+  <text class="d-numero" x="44" y="183" text-anchor="middle" dy="0.35em">2</text>
+  <text class="d-rotulo" x="98" y="164">G2 · STATIC ANALYSIS</text>
+  <text class="d-titulo" x="98" y="188">Inventory and findings, without running code</text>
+  <text class="d-miudo" x="98" y="207">Versioned rules · read-only</text>
+
+  <rect class="d-caixa-destaque" x="78" y="256" width="456" height="90" rx="4"/>
+  <circle class="d-anel" cx="44" cy="301" r="22"/>
+  <circle class="d-no-acento" cx="44" cy="301" r="17"/>
+  <text class="d-numero-invertido" x="44" y="301" text-anchor="middle" dy="0.35em" style="font-size:9.5px">3–5</text>
+  <text class="d-rotulo-acento" x="98" y="278">G3–G5 · HUMAN REVIEW</text>
+  <text class="d-titulo" x="98" y="303">An identified person decides and justifies</text>
+  <text class="d-miudo" x="98" y="323">G3 records · G4 traceability · G5 findings and risks</text>
+
+  <rect class="d-caixa" x="78" y="366" width="456" height="82" rx="4"/>
+  <circle class="d-no" cx="44" cy="407" r="17"/>
+  <text class="d-numero" x="44" y="407" text-anchor="middle" dy="0.35em">6</text>
+  <text class="d-rotulo" x="98" y="387">G6 · SEAL</text>
+  <text class="d-titulo" x="98" y="412">Canonical JSON signed with Ed25519</text>
+  <text class="d-miudo" x="98" y="431">Verifiable offline · public key and fingerprint</text>
+
+  <rect class="d-caixa-alerta" x="78" y="466" width="456" height="30" rx="3"/>
+  <text class="d-alerta-texto" x="94" y="485">G1–G5 pending: seal issuance is blocked.</text>
+</svg>
+<p class="legenda">Each step depends on the previous one. Mechanical evidence is produced by the tool; decisions and confirmations are recorded by an identified person.</p>
+</figure></div>
+</div>
+</section>
+
+<section class="secao secao-alt" id="problema">
+<div class="envoltura">
+<header class="secao-cabecalho">
+<div><p class="rotulo">Why it exists</p><h2>Review without a record is not evidence.</h2></div>
+<p class="secao-intro">In many projects review does happen — but it is scattered across pull requests, chats and people&#x27;s memory. Months later, there is no way to show what was reviewed, by whom, or with which caveats.</p>
+</header>
+<div class="problema-grade"><div class="ponto"><span class="ponto-num">01</span><h3>Which tree was reviewed?</h3><p>Without an exact link to the commit and file contents, it is impossible to distinguish what was analyzed from what changed afterwards.</p></div><div class="ponto"><span class="ponto-num">02</span><h3>Who decided what?</h3><p>Decisions and accepted risks get lost in conversations and comments. Names, dates and justifications rarely live together in a verifiable artifact.</p></div><div class="ponto"><span class="ponto-num">03</span><h3>What was missing to conclude?</h3><p>Without explicit gates, “reviewed” becomes a subjective label. Nobody knows which criteria were met before release.</p></div></div>
+</div>
+</section>
+
+<section class="secao" id="como-funciona">
+<div class="envoltura">
+<header class="secao-cabecalho">
+<div><p class="rotulo">Gates G1–G6</p><h2>Six gates, one rule: nothing passes without human review.</h2></div>
+<p class="secao-intro">Each stage only advances when the previous criterion is met. The tool runs deterministic, verifiable operations; an identified person records decisions, confirmations and justifications. The core blocks issuance while G1–G5 are pending.</p>
+</header>
+<div class="gates-grade"><div class="gate"><div class="gate-topo"><span class="gate-id">G1</span><span class="gate-tipo tipo-ferramenta">Tool</span></div><p>Repository snapshot with SHA-256 tree hash</p></div><div class="gate"><div class="gate-topo"><span class="gate-id">G2</span><span class="gate-tipo tipo-ferramenta">Tool</span></div><p>Complete inventory of languages, files, modules and dependencies</p></div><div class="gate"><div class="gate-topo"><span class="gate-id">G3</span><span class="gate-tipo tipo-pessoa">Person</span></div><p>Records of requirements, ADRs and construction prompts</p></div><div class="gate"><div class="gate-topo"><span class="gate-id">G4</span><span class="gate-tipo tipo-pessoa">Person</span></div><p>Human review of the traceability matrix</p></div><div class="gate"><div class="gate-topo"><span class="gate-id">G5</span><span class="gate-tipo tipo-pessoa">Person</span></div><p>Records of findings, decisions and accepted risks</p></div><div class="gate"><div class="gate-topo"><span class="gate-id">G6</span><span class="gate-tipo tipo-ferramenta">Tool</span></div><p>Canonical JSON certificate generated and signed with a local Ed25519 key</p></div></div>
+<div class="papeis-grade">
+<figure class="figura-tecnica">
+<figcaption><span class="fig-numero">Fig. 2</span><span>Who decides what</span></figcaption>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 384" class="diagrama" role="img" aria-labelledby="papeis-titulo papeis-desc">
+  <title id="papeis-titulo">Who decides what in the Mandos process</title>
+  <desc id="papeis-desc">The tool runs G1 snapshot and tree_hash, G2 inventory and static analysis, and G6 Ed25519 seal under an explicit command. An identified person runs G3 records, G4 traceability and G5 findings and risks, with a required name and justification.</desc>
+
+  <path class="d-traco" d="M342 68 H408"/>
+  <path class="d-seta" d="M408 63 L418 68 L408 73 Z"/>
+  <text class="d-rotulo" x="380" y="49" text-anchor="middle">evidence</text>
+
+  <path class="d-traco-alerta" d="M418 348 H352"/>
+  <path class="d-seta-alerta" d="M352 343 L342 348 L352 353 Z"/>
+  <text class="d-rotulo-alerta" x="380" y="366" text-anchor="middle">recorded decisions</text>
+
+  <text class="d-rotulo-acento" x="20" y="28">TOOL</text>
+  <text class="d-titulo" x="20" y="52">Deterministic operations</text>
+
+  <rect class="d-caixa" x="20" y="88" width="320" height="60" rx="4"/>
+  <text class="d-rotulo" x="36" y="105">G1 · SNAPSHOT</text>
+  <text class="d-titulo" x="36" y="124">Tree and tree_hash</text>
+  <text class="d-miudo" x="36" y="140">deterministic SHA-256</text>
+
+  <rect class="d-caixa" x="20" y="158" width="320" height="60" rx="4"/>
+  <text class="d-rotulo" x="36" y="175">G2 · INVENTORY</text>
+  <text class="d-titulo" x="36" y="194">Languages, files and dependencies</text>
+  <text class="d-miudo" x="36" y="210">Versioned static rules</text>
+
+  <rect class="d-caixa" x="20" y="228" width="320" height="60" rx="4"/>
+  <text class="d-rotulo" x="36" y="245">G6 · SEAL</text>
+  <text class="d-titulo" x="36" y="264">Ed25519 signature</text>
+  <text class="d-miudo" x="36" y="280">Canonical JSON · explicit command</text>
+
+  <text class="d-miudo" x="20" y="312">Never executes repository code.</text>
+  <text class="d-miudo" x="20" y="327">No automatic approval.</text>
+
+  <text class="d-rotulo-alerta" x="420" y="28">PERSON</text>
+  <text class="d-titulo" x="420" y="52">Decisions and accountability</text>
+
+  <rect class="d-caixa-destaque" x="420" y="88" width="320" height="60" rx="4"/>
+  <text class="d-rotulo-alerta" x="436" y="105">G3 · RECORDS</text>
+  <text class="d-titulo" x="436" y="124">Requirements, ADRs and prompts</text>
+  <text class="d-miudo" x="436" y="140">Record and justified confirmation</text>
+
+  <rect class="d-caixa-destaque" x="420" y="158" width="320" height="60" rx="4"/>
+  <text class="d-rotulo-alerta" x="436" y="175">G4 · TRACEABILITY</text>
+  <text class="d-titulo" x="436" y="194">Matrix review</text>
+  <text class="d-miudo" x="436" y="210">Explicit human confirmation</text>
+
+  <rect class="d-caixa-destaque" x="420" y="228" width="320" height="60" rx="4"/>
+  <text class="d-rotulo-alerta" x="436" y="245">G5 · FINDINGS</text>
+  <text class="d-titulo" x="436" y="264">Decisions and accepted risks</text>
+  <text class="d-miudo" x="436" y="280">Pending item blocks issuance</text>
+
+  <text class="d-miudo" x="420" y="312">Name and justification required.</text>
+  <text class="d-miudo" x="420" y="327">Nothing is filled in automatically.</text>
+</svg>
+<p class="legenda">The tool never fills in the reviewer, decision or justification automatically. The human gates are G3, G4 and G5.</p>
+</figure>
+<div class="nota"><p><strong>The boundary is explicit.</strong> G1, G2 and G6 are tool operations: deterministic hash, inventory and static analysis, and signing under an explicit command. G3, G4 and G5 are only met by an identified person, with a recorded name and justification. Mandos never decides, approves or signs on someone&#x27;s behalf.</p><p style="margin-top:.6rem">If any mandatory gate is pending, the certificate is not issued — in both CLI and GUI.</p></div>
+</div>
+</div>
+</section>
+
+<section class="secao secao-alt" id="aplicabilidade">
+<div class="envoltura">
+<header class="secao-cabecalho">
+<div><p class="rotulo">Applicability</p><h2>Where this actually helps.</h2></div>
+<p class="secao-intro">Mandos is designed for projects and teams whose review needs to leave a trail. It is not a replacement for security tooling or code review itself.</p>
+</header>
+<div class="aplicabilidade-grade">
+<div>
+<h3 class="subtitulo">It makes sense when…</h3>
+<ul class="lista-cenarios"><li><strong>Infrastructure scripts and automation</strong><span>Changes involving sudo, systemd, permissions and destructive operations get an inventory, findings and recorded decisions.</span></li><li><strong>Client deliveries and internal audits</strong><span>Archive the snapshot, decisions and verifiable JSON certificate without sending code, credentials or tokens.</span></li><li><strong>Open source and release maintenance</strong><span>Record the review of a tag or checkpoint with reproducible tree and hash.</span></li><li><strong>Checkpoints before release</strong><span>Block seal issuance until findings, traceability and requirement records have explicit human confirmation.</span></li><li><strong>Teams with an audit trail</strong><span>Keep a local, readable, offline-verifiable artifact with a straightforward CLI and GUI.</span></li></ul>
+</div>
+<div class="bloco-negativa">
+<h3 class="subtitulo">It is not the right tool for…</h3>
+<ul class="lista-negativa"><li>It is not a complete SAST and does not replace dependency analysis, fuzzing or pentesting.</li><li>It does not prove absence of defects or that the reviewed software is secure.</li><li>It does not verify civil identity, independent timestamps or distributed revocation.</li><li>It never executes code, tests, builds or hooks from the analyzed repository.</li><li>It does not automate approval: if you want an automatic seal, Mandos is not that.</li></ul>
+</div>
+</div>
+</div>
+</section>
+
+<section class="secao" id="certificado">
+<div class="envoltura">
+<header class="secao-cabecalho">
+<div><p class="rotulo">Certificate scope</p><h2>What the certificate proves — and what it does not.</h2></div>
+<p class="secao-intro">A Mandos certificate is a verifiable self-declaration by the reviewing team. It shows the path taken without promising more than it records.</p>
+</header>
+<div class="prova-grade">
+<div class="prova-coluna">
+<h3><svg class="marca-simbolo" viewBox="0 0 32 32" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="26" height="26" rx="6" stroke-width="1.4"/><path d="M10 24V14a6 6 0 0 1 12 0v10"/><circle cx="16" cy="17" r="1.9" fill="currentColor" stroke="none"/><path d="M16 19v3.5"/></svg>The certificate records</h3>
+<ul class="lista-prova"><li>The exact content of the reviewed tree, via deterministic SHA-256 tree_hash.</li><li>Static findings and human decisions, with reviewer, justification and date.</li><li>That gates G1–G5 were met before signing.</li><li>Integrity of the canonical JSON and Ed25519 signature with the key fingerprint.</li><li>Norm, schema and minimum tool version used for issuance.</li></ul>
+</div>
+<div class="prova-coluna limites">
+<h3>The certificate does not prove</h3>
+<ul class="lista-prova"><li>That the software is free of defects or secure.</li><li>That the review was correct, complete or independent.</li><li>The civil identity of the reviewer beyond the declared name.</li><li>A timestamp issued by an independent third party.</li><li>Distributed revocation or that the key has not been compromised.</li></ul>
+</div>
+</div>
+<figure class="figura-tecnica">
+<figcaption><span class="fig-numero">Fig. 3</span><span>How the certificate is verified</span></figcaption>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 305" class="diagrama" role="img" aria-labelledby="verif-titulo verif-desc">
+  <title id="verif-titulo">Verification chain for a Mandos certificate</title>
+  <desc id="verif-desc">The canonical JSON certificate goes through four checks — canonical JSON rebuilt, schema/fields/norm, tree_hash/gates/validity and key/fingerprint/Ed25519 signature — and results in valid with exit 0 or invalid with status, reason and exit 1.</desc>
+
+  <text class="d-rotulo-acento" x="20" y="26">1 · INPUT</text>
+  <text class="d-rotulo-acento" x="268" y="26">2 · CHECKS</text>
+  <text class="d-rotulo-acento" x="600" y="26">3 · RESULT</text>
+
+  <!-- Entrada: certificado -->
+  <rect class="d-caixa" x="20" y="54" width="184" height="196" rx="4"/>
+  <text class="d-rotulo" x="36" y="78">CERTIFICATE</text>
+  <text class="d-titulo" x="36" y="102">Canonical JSON</text>
+  <path class="d-linha" d="M36 120 H188"/>
+  <text class="d-miudo" x="36" y="140">data · gates · decisions</text>
+  <rect class="d-linha" x="36" y="158" width="150" height="12" rx="2"/>
+  <rect class="d-linha" x="36" y="180" width="118" height="12" rx="2"/>
+  <text class="d-miudo" x="36" y="224">Ed25519 signature</text>
+  <circle class="d-anel" cx="166" cy="216" r="20"/>
+  <circle class="d-no-acento" cx="166" cy="216" r="11"/>
+  <path class="d-contraste" d="M160 216 l4 4 l8 -9"/>
+
+  <text class="d-miudo" x="20" y="272">Embedded public key</text>
+  <text class="d-miudo" x="20" y="287">or provided with --chave</text>
+
+  <!-- Ligações entrada -> conferências -->
+  <path class="d-traco" d="M204 152 H236"/>
+  <path class="d-traco" d="M236 71 V227"/>
+  <path class="d-traco" d="M236 71 H268"/>
+  <path class="d-traco" d="M236 123 H268"/>
+  <path class="d-traco" d="M236 175 H268"/>
+  <path class="d-traco" d="M236 227 H268"/>
+
+  <!-- Conferências -->
+  <rect class="d-caixa" x="268" y="50" width="272" height="42" rx="4"/>
+  <text class="d-titulo" x="284" y="68">Canonical JSON rebuilt</text>
+  <text class="d-miudo" x="284" y="83">without the signature</text>
+
+  <rect class="d-caixa" x="268" y="102" width="272" height="42" rx="4"/>
+  <text class="d-titulo" x="284" y="120">Schema, fields and norm</text>
+  <text class="d-miudo" x="284" y="135">known version</text>
+
+  <rect class="d-caixa" x="268" y="154" width="272" height="42" rx="4"/>
+  <text class="d-titulo" x="284" y="172">tree_hash, gates and expiry</text>
+  <text class="d-miudo" x="284" y="187">expected run, expired, revoked</text>
+
+  <rect class="d-caixa" x="268" y="206" width="272" height="42" rx="4"/>
+  <text class="d-titulo" x="284" y="224">Key, fingerprint and Ed25519</text>
+  <text class="d-miudo" x="284" y="239">signature matches</text>
+
+  <!-- Ligações conferências -> resultado -->
+  <path class="d-traco" d="M540 71 H572"/>
+  <path class="d-traco" d="M540 123 H572"/>
+  <path class="d-traco" d="M540 175 H572"/>
+  <path class="d-traco" d="M540 227 H572"/>
+  <path class="d-traco" d="M572 71 V227"/>
+  <path class="d-traco" d="M572 152 H584"/>
+  <path class="d-traco" d="M584 152 V98 H598"/>
+  <path class="d-traco" d="M584 152 V202 H598"/>
+  <path class="d-seta" d="M592 94 L598 98 L592 102 Z"/>
+  <path class="d-seta" d="M592 198 L598 202 L592 206 Z"/>
+
+  <!-- Resultado -->
+  <rect class="d-caixa-destaque" x="600" y="54" width="140" height="88" rx="4"/>
+  <circle class="d-no-acento" cx="620" cy="80" r="9"/>
+  <path class="d-contraste" d="M616 80 l3 3 l6 -7"/>
+  <text class="d-titulo-acento" x="636" y="86">VALID</text>
+  <text class="d-miudo" x="616" y="112">exit 0</text>
+
+  <rect class="d-caixa-alerta" x="600" y="154" width="140" height="96" rx="4"/>
+  <circle cx="620" cy="180" r="9" class="d-seta-alerta"/>
+  <path class="d-contraste" d="M616 176 l8 8 M624 176 l-8 8"/>
+  <text class="d-titulo-alerta" x="636" y="186" style="font-size:14.5px">INVALID</text>
+  <text class="d-miudo" x="616" y="212">status + reason</text>
+  <text class="d-miudo" x="616" y="230">exit 1</text>
+</svg>
+<p class="legenda">Verification rebuilds the canonical JSON without the signature and checks schema, norm, tree hash, gates, validity, key and Ed25519 signature — locally and without network access.</p>
+</figure>
+<div class="acoes-linha"><a class="botao" href="../documentacao/limitacoes.html">Read full limitations and scope</a></div>
+</div>
+</section>
+
+<section class="secao secao-alt" id="uso">
+<div class="envoltura">
+<header class="secao-cabecalho">
+<div><p class="rotulo">Real workflow</p><h2>From terminal to seal.</h2></div>
+<p class="secao-intro">The whole workflow fits into local commands. The same process is available in the optional GTK 3 GUI, which reads and writes the same runs and keys.</p>
+</header>
+<div class="uso-grade">
+<div class="terminal"><div class="terminal-topo"><span>terminal</span><span>full workflow</span></div><pre class="terminal-corpo"><span class="t-com"># 1. deterministic snapshot</span>
+<span class="t-prompt">$</span> python3 -m mandos snapshot --repo /path/to/project --run-id review-2026
+
+<span class="t-com"># 2. read-only static analysis</span>
+<span class="t-prompt">$</span> python3 -m mandos analisar --repo review-2026
+
+<span class="t-com"># 3. human review and gate status</span>
+<span class="t-prompt">$</span> python3 -m mandos revisar review-2026
+<span class="t-prompt">$</span> python3 -m mandos revisar review-2026 --status
+
+<span class="t-com"># 4. local Ed25519 key (once)</span>
+<span class="t-prompt">$</span> python3 -m mandos chave gerar
+
+<span class="t-com"># 5. signed issuance and verification</span>
+<span class="t-prompt">$</span> python3 -m mandos emitir --run-id review-2026 --emissor &quot;Team&quot; --pdf
+<span class="t-prompt">$</span> python3 -m mandos verificar review-2026 --caminho &lt;certificate.json&gt;</pre></div>
+<aside class="cartao-lateral">
+<h3>There is also a desktop GUI</h3>
+<p>Create runs, filter findings, confirm gates, issue JSON/PDF, verify certificates, manage keys and consult norms with native widgets and the system theme.</p>
+<ul class="lista-links"><li><a href="../documentacao/guia-uso.html">GUI usage guide (in Portuguese)</a></li><li><a href="../documentacao/interface-grafica.html">GUI and limitations (in Portuguese)</a></li><li><a href="../documentacao/exemplo-validacao.html">End-to-end validation example (in Portuguese)</a></li></ul>
+<p style="margin-top:1rem;font-size:.82rem">Requires GTK 3 + PyGObject installed by the operating system; the CLI works without them.</p>
+</aside>
+</div>
+</div>
+</section>
+
+<section class="secao" id="norma">
+<div class="envoltura">
+<header class="secao-cabecalho">
+<div><p class="rotulo">Current norm</p><h2>Mandos Norm 0.1.0</h2></div>
+<p class="secao-intro">The norm defines the minimum process for issuing a Mandos certificate and remains versioned: published versions are never edited; rule changes go into a new version.</p>
+</header>
+<div class="norma-destaque">
+<div>
+<dl class="ficha">
+<dt>Current version</dt><dd>0.1.0</dd>
+<dt>Published</dt><dd>2026-12-25</dd>
+<dt>Certificate schema</dt><dd>mandos-certificado-0.1.0</dd>
+<dt>Minimum tool</dt><dd>0.1.0</dd>
+</dl>
+<p>MVP inicial. Execução de testes em produção é opcional e não afeta elegibilidade no MVP. O foco é análise estática e decisões humanas.</p>
+<p class="nota" style="margin-top:1.2rem">The official normative text is in Portuguese.</p>
+<div class="acoes-linha">
+<a class="botao botao-primario" href="../normas/0.1.0/norma.html">Read the norm</a>
+<a class="botao" href="../normas/0.1.0/checklist.html">View checklist</a>
+<a class="botao" href="../normas/0.1.0/regras.json">regras.json</a>
+<a class="botao" href="../normas/index.html">All norms</a>
+</div>
+</div>
+<div>
+<div class="tabela-rolavel" style="margin-top:0">
+<table>
+<thead><tr><th>Gate</th><th>Description</th><th>Owner</th></tr></thead>
+<tbody><tr><td><strong>G1</strong></td><td>Repository snapshot with SHA-256 tree hash</td><td>Tool</td></tr><tr><td><strong>G2</strong></td><td>Complete inventory of languages, files, modules and dependencies</td><td>Tool</td></tr><tr><td><strong>G3</strong></td><td>Records of requirements, ADRs and construction prompts</td><td>Person</td></tr><tr><td><strong>G4</strong></td><td>Human review of the traceability matrix</td><td>Person</td></tr><tr><td><strong>G5</strong></td><td>Records of findings, decisions and accepted risks</td><td>Person</td></tr><tr><td><strong>G6</strong></td><td>Canonical JSON certificate generated and signed with a local Ed25519 key</td><td>Tool</td></tr></tbody>
+</table>
+</div>
+<h3 class="subtitulo" style="margin-top:1.4rem">History</h3>
+<ul class="changelog"><li><strong>0.1.0</strong> · 2026-12-25 — Versão inicial da norma com gates G1–G6.</li></ul>
+</div>
+</div>
+</div>
+</section>
+
+</main>
+<footer class="rodape">
+<div class="envoltura">
+<div class="rodape-grade">
+<div>
+<div class="rodape-marca"><svg class="marca-simbolo" viewBox="0 0 32 32" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="26" height="26" rx="6" stroke-width="1.4"/><path d="M10 24V14a6 6 0 0 1 12 0v10"/><circle cx="16" cy="17" r="1.9" fill="currentColor" stroke="none"/><path d="M16 19v3.5"/></svg>Mandos</div>
+<p>Reproducible evidence, explicit human review and verifiable process certificates. A local, open project with no external service dependencies at runtime.</p>
+</div>
+<div>
+<h2>Content</h2>
+<ul>
+<li><a href="index.html">Overview</a></li>
+<li><a href="documentacao/index.html">Documentation</a></li>
+<li><a href="../normas/index.html">Norms</a></li>
+<li><a href="../documentacao/exemplo-validacao.html">Validation example (in Portuguese)</a></li>
+</ul>
+</div>
+<div>
+<h2>Project</h2>
+<ul>
+<li><a href="https://github.com/BrunoGiubilei/mandos">GitHub repository</a></li>
+<li><a href="https://github.com/BrunoGiubilei/mandos/blob/main/LICENSE">MIT License</a></li>
+<li><a href="../normas/index.json">Norms JSON index</a></li>
+</ul>
+</div>
+</div>
+<div class="rodape-fim">
+<span>Mandos · Norm 0.1.0 · MIT License · Static site generated by ferramentas/gerar-site.py</span>
+<span>pt · en · es</span>
+</div>
+</div>
+</footer>
+<script>(function () {
+  "use strict";
+
+  var raiz = document.documentElement;
+  var botao = document.querySelector(".alternar-tema");
+  var consultaEscuro = window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)") : null;
+  var chave = "mandos-tema";
+
+  function salvo() {
+    try {
+      var valor = window.localStorage.getItem(chave);
+      return valor === "claro" || valor === "escuro" ? valor : null;
+    } catch (erro) {
+      return null;
+    }
+  }
+
+  function efetivo() {
+    var atributo = raiz.getAttribute("data-tema");
+    if (atributo === "claro" || atributo === "escuro") {
+      return atributo;
+    }
+    return consultaEscuro && consultaEscuro.matches ? "escuro" : "claro";
+  }
+
+  function atualizarBotao() {
+    if (!botao) {
+      return;
+    }
+    var proximo = efetivo() === "escuro" ? "claro" : "escuro";
+    var rotulo = proximo === "claro"
+      ? botao.getAttribute("data-rotulo-para-claro")
+      : botao.getAttribute("data-rotulo-para-escuro");
+    if (rotulo) {
+      botao.setAttribute("aria-label", rotulo);
+      botao.setAttribute("title", rotulo);
+    }
+  }
+
+  function aplicar(tema) {
+    if (tema === "claro" || tema === "escuro") {
+      raiz.setAttribute("data-tema", tema);
+    } else {
+      raiz.removeAttribute("data-tema");
+    }
+    atualizarBotao();
+  }
+
+  if (botao) {
+    botao.addEventListener("click", function () {
+      var proximo = efetivo() === "escuro" ? "claro" : "escuro";
+      try {
+        window.localStorage.setItem(chave, proximo);
+      } catch (erro) {
+        /* sem armazenamento local: aplica só nesta página */
+      }
+      aplicar(proximo);
+    });
+  }
+
+  if (consultaEscuro) {
+    if (typeof consultaEscuro.addEventListener === "function") {
+      consultaEscuro.addEventListener("change", function () {
+        if (!salvo()) {
+          atualizarBotao();
+        }
+      });
+    } else if (typeof consultaEscuro.addListener === "function") {
+      consultaEscuro.addListener(function () {
+        if (!salvo()) {
+          atualizarBotao();
+        }
+      });
+    }
+  }
+
+  window.addEventListener("storage", function (evento) {
+    if (evento.key !== chave) {
+      return;
+    }
+    var valor = evento.newValue;
+    aplicar(valor === "claro" || valor === "escuro" ? valor : null);
+  });
+
+  atualizarBotao();
+})();
+</script>
+</body>
+</html>

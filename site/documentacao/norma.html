@@ -1,0 +1,2044 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Norma e versionamento — Mandos</title>
+<meta name="description" content="Conteúdo de cada versão, comandos, site estático e como publicar uma nova norma.">
+<meta name="theme-color" content="#f5f2e9" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#141816" media="(prefers-color-scheme: dark)">
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+
+<script>(function(){try{var t=localStorage.getItem('mandos-tema');if(t==='claro'||t==='escuro'){document.documentElement.setAttribute('data-tema',t);}}catch(e){}document.documentElement.classList.add('js');})();</script>
+<style>:root {
+  color-scheme: light;
+  --papel: #f5f2e9;
+  --papel-2: #ece7da;
+  --papel-3: #e3dccb;
+  --tinta: #1a201d;
+  --tinta-suave: #4a554f;
+  --linha: #cbc4b3;
+  --linha-forte: #8d8879;
+  --acento: #11615a;
+  --acento-forte: #0a453f;
+  --acento-suave: rgba(17, 97, 90, 0.10);
+  --alerta: #8a3e12;
+  --alerta-fundo: #f7e6d4;
+  --alerta-linha: #c58a5c;
+  --codigo-fundo: #eae4d4;
+  --terminal-fundo: #1b211e;
+  --terminal-texto: #ede9dd;
+  --terminal-suave: #9da79e;
+  --terminal-acento: #7ac9ba;
+  --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, "Times New Roman", serif;
+  --sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, "Liberation Mono", monospace;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-tema="claro"]) {
+    color-scheme: dark;
+    --papel: #141816;
+    --papel-2: #1b211e;
+    --papel-3: #232b27;
+    --tinta: #ebe8dd;
+    --tinta-suave: #b5b8ab;
+    --linha: #343c37;
+    --linha-forte: #5a675f;
+    --acento: #6fc3b4;
+    --acento-forte: #98dbce;
+    --acento-suave: rgba(111, 195, 180, 0.12);
+    --alerta: #e0a46a;
+    --alerta-fundo: #33251a;
+    --alerta-linha: #9c6c43;
+    --codigo-fundo: #1d2521;
+    --terminal-fundo: #101412;
+    --terminal-texto: #ede9dd;
+    --terminal-suave: #97a29a;
+    --terminal-acento: #7ac9ba;
+  }
+}
+
+:root[data-tema="escuro"] {
+  color-scheme: dark;
+  --papel: #141816;
+  --papel-2: #1b211e;
+  --papel-3: #232b27;
+  --tinta: #ebe8dd;
+  --tinta-suave: #b5b8ab;
+  --linha: #343c37;
+  --linha-forte: #5a675f;
+  --acento: #6fc3b4;
+  --acento-forte: #98dbce;
+  --acento-suave: rgba(111, 195, 180, 0.12);
+  --alerta: #e0a46a;
+  --alerta-fundo: #33251a;
+  --alerta-linha: #9c6c43;
+  --codigo-fundo: #1d2521;
+  --terminal-fundo: #101412;
+  --terminal-texto: #ede9dd;
+  --terminal-suave: #97a29a;
+  --terminal-acento: #7ac9ba;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  background: var(--papel);
+  color: var(--tinta);
+  font-family: var(--sans);
+  font-size: 17px;
+  line-height: 1.65;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+}
+
+::selection {
+  background: var(--acento);
+  color: var(--papel);
+}
+
+a {
+  color: var(--acento);
+  text-decoration-thickness: 0.08em;
+  text-underline-offset: 0.18em;
+}
+
+a:hover {
+  color: var(--acento-forte);
+}
+
+:focus-visible {
+  outline: 2px solid var(--acento);
+  outline-offset: 3px;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  font-family: var(--serif);
+  line-height: 1.16;
+  letter-spacing: -0.012em;
+  color: var(--tinta);
+  font-weight: 600;
+}
+
+p {
+  margin: 0 0 1rem;
+}
+
+code,
+pre {
+  font-family: var(--mono);
+}
+
+img,
+svg {
+  max-width: 100%;
+}
+
+.envoltura {
+  width: min(1120px, calc(100% - 2.5rem));
+  margin-inline: auto;
+}
+
+@media (max-width: 640px) {
+  .envoltura {
+    width: calc(100% - 1.75rem);
+  }
+}
+
+.pular {
+  position: absolute;
+  left: 1rem;
+  top: -4rem;
+  z-index: 100;
+  background: var(--tinta);
+  color: var(--papel);
+  padding: 0.6rem 0.9rem;
+  text-decoration: none;
+  font-size: 0.85rem;
+}
+
+.pular:focus {
+  top: 1rem;
+}
+
+/* Cabeçalho */
+.topo {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  background: var(--papel);
+  background: color-mix(in srgb, var(--papel) 93%, transparent);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--linha);
+}
+
+.topo-interno {
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+  min-height: 68px;
+}
+
+.marca {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+  color: var(--tinta);
+  text-decoration: none;
+  flex: none;
+}
+
+.marca:hover {
+  color: var(--tinta);
+}
+
+.marca-simbolo {
+  width: 30px;
+  height: 30px;
+  color: var(--acento);
+  flex: none;
+}
+
+.marca-texto {
+  display: grid;
+  line-height: 1.05;
+  gap: 0.18rem;
+}
+
+.marca-nome {
+  font-family: var(--serif);
+  font-size: 1.28rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+
+.marca-descricao {
+  font-family: var(--mono);
+  font-size: 0.62rem;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--tinta-suave);
+}
+
+.navegacao {
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+  margin-left: auto;
+}
+
+.navegacao a {
+  color: var(--tinta-suave);
+  text-decoration: none;
+  font-size: 0.9rem;
+  padding: 0.25rem 0;
+  border-bottom: 1px solid transparent;
+}
+
+.navegacao a:hover,
+.navegacao a[aria-current="page"] {
+  color: var(--tinta);
+  border-bottom-color: var(--acento);
+}
+
+.acoes-topo {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  flex: none;
+}
+
+.seletor-idioma {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid var(--linha);
+  border-radius: 3px;
+  overflow: hidden;
+  font-family: var(--mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.06em;
+}
+
+.seletor-idioma a {
+  padding: 0.28rem 0.42rem;
+  color: var(--tinta-suave);
+  text-decoration: none;
+}
+
+.seletor-idioma a:hover {
+  background: var(--papel-2);
+  color: var(--tinta);
+}
+
+.seletor-idioma a[aria-current="true"] {
+  background: var(--tinta);
+  color: var(--papel);
+}
+
+.alternar-tema {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 1px solid var(--linha);
+  border-radius: 3px;
+  background: transparent;
+  color: var(--tinta);
+  cursor: pointer;
+}
+
+.js .alternar-tema {
+  display: inline-flex;
+}
+
+.alternar-tema:hover {
+  border-color: var(--linha-forte);
+  background: var(--papel-2);
+}
+
+.alternar-tema svg {
+  width: 17px;
+  height: 17px;
+}
+
+.alternar-tema .icone-sol {
+  display: none;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-tema="claro"]) .alternar-tema .icone-sol {
+    display: block;
+  }
+
+  :root:not([data-tema="claro"]) .alternar-tema .icone-lua {
+    display: none;
+  }
+}
+
+:root[data-tema="escuro"] .alternar-tema .icone-sol {
+  display: block;
+}
+
+:root[data-tema="escuro"] .alternar-tema .icone-lua {
+  display: none;
+}
+
+@media (max-width: 940px) {
+  .topo-interno {
+    flex-wrap: wrap;
+    row-gap: 0.55rem;
+    padding-block: 0.65rem;
+  }
+
+  .navegacao {
+    order: 3;
+    width: 100%;
+    margin-left: 0;
+    gap: 1.1rem;
+    overflow-x: auto;
+    white-space: nowrap;
+    padding-bottom: 0.1rem;
+  }
+
+  .acoes-topo {
+    margin-left: auto;
+  }
+
+  .marca-descricao {
+    display: none;
+  }
+}
+
+/* Botões e rótulos */
+.botao {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.72rem 1.05rem;
+  border: 1px solid var(--linha-forte);
+  border-radius: 3px;
+  background: transparent;
+  color: var(--tinta);
+  font-family: var(--sans);
+  font-size: 0.92rem;
+  font-weight: 600;
+  line-height: 1.25;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.botao:hover {
+  border-color: var(--tinta);
+  color: var(--tinta);
+  background: var(--papel-2);
+}
+
+.botao-primario {
+  background: var(--acento);
+  border-color: var(--acento);
+  color: var(--papel);
+}
+
+.botao-primario:hover {
+  background: var(--acento-forte);
+  border-color: var(--acento-forte);
+  color: var(--papel);
+}
+
+.botao-pequeno {
+  padding: 0.42rem 0.65rem;
+  font-size: 0.8rem;
+  font-weight: 500;
+}
+
+.rotulo {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  margin: 0 0 0.85rem;
+  font-family: var(--mono);
+  font-size: 0.71rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--acento);
+}
+
+.rotulo::before {
+  content: "";
+  width: 1.7rem;
+  height: 1px;
+  background: currentColor;
+  flex: none;
+}
+
+/* Hero */
+.hero {
+  padding: clamp(3rem, 6.5vw, 5.5rem) 0 clamp(3rem, 5.5vw, 4.5rem);
+  border-bottom: 1px solid var(--linha);
+}
+
+.hero-grade {
+  display: grid;
+  grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
+  gap: clamp(2rem, 5vw, 4.5rem);
+  align-items: center;
+}
+
+.hero h1 {
+  font-size: clamp(2.6rem, 5.4vw, 4.5rem);
+  margin: 0 0 1.3rem;
+  letter-spacing: -0.025em;
+}
+
+.hero h1 em {
+  font-style: italic;
+  color: var(--acento);
+}
+
+.hero-sub {
+  font-size: clamp(1.04rem, 1.6vw, 1.22rem);
+  color: var(--tinta-suave);
+  max-width: 37em;
+  margin-bottom: 1.9rem;
+}
+
+.hero-acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-bottom: 2rem;
+}
+
+.hero-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem 1.35rem;
+  margin: 0;
+  padding: 0.95rem 0 0;
+  border-top: 1px solid var(--linha);
+  list-style: none;
+  font-family: var(--mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--tinta-suave);
+}
+
+.hero-meta li {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.hero-meta li::before {
+  content: "";
+  width: 4px;
+  height: 4px;
+  background: var(--acento);
+  flex: none;
+}
+
+.figura-tecnica {
+  margin: 0;
+  border: 1px solid var(--linha);
+  border-radius: 4px;
+  background: var(--papel-2);
+  padding: 1rem 1.15rem 1.1rem;
+}
+
+.secao-alt .figura-tecnica {
+  background: var(--papel);
+}
+
+.figura-tecnica figcaption {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 0.85rem;
+  padding-bottom: 0.55rem;
+  border-bottom: 1px solid var(--linha);
+  font-family: var(--mono);
+  font-size: 0.66rem;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+  color: var(--tinta-suave);
+}
+
+.figura-tecnica figcaption .fig-numero {
+  color: var(--acento);
+  flex: none;
+}
+
+.figura-tecnica .legenda {
+  margin: 0.85rem 0 0;
+  font-size: 0.82rem;
+  line-height: 1.5;
+  color: var(--tinta-suave);
+}
+
+/* Seções */
+.secao {
+  padding: clamp(3.2rem, 6.5vw, 5.5rem) 0;
+  border-bottom: 1px solid var(--linha);
+  scroll-margin-top: 72px;
+}
+
+.secao-alt {
+  background: var(--papel-2);
+}
+
+.secao-cabecalho {
+  display: grid;
+  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+  gap: 1rem 4rem;
+  align-items: start;
+  margin-bottom: 2.4rem;
+}
+
+.secao-cabecalho h2,
+.titulo-pagina {
+  margin: 0.3rem 0 0;
+  font-size: clamp(1.9rem, 3.4vw, 2.85rem);
+  letter-spacing: -0.02em;
+}
+
+.secao-intro {
+  margin: 0.35rem 0 0;
+  max-width: 43em;
+  font-size: 1.06rem;
+  color: var(--tinta-suave);
+}
+
+.subtitulo {
+  margin: 0 0 1rem;
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--tinta-suave);
+}
+
+.problema-grade {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.6rem 2.2rem;
+}
+
+.ponto {
+  border-top: 2px solid var(--tinta);
+  padding-top: 0.9rem;
+}
+
+.ponto-num {
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.08em;
+  color: var(--acento);
+}
+
+.ponto h3 {
+  margin: 0.4rem 0 0.45rem;
+  font-size: 1.28rem;
+}
+
+.ponto p {
+  margin: 0;
+  font-size: 0.95rem;
+  color: var(--tinta-suave);
+}
+
+/* Gates e diagramas */
+.gates-grade {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1px;
+  margin-bottom: 2rem;
+  border: 1px solid var(--linha);
+  background: var(--linha);
+}
+
+.gate {
+  background: var(--papel);
+  padding: 1.15rem 1.25rem 1.3rem;
+}
+
+.secao-alt .gate {
+  background: var(--papel);
+}
+
+.gate-topo {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.8rem;
+}
+
+.gate-id {
+  font-family: var(--serif);
+  font-size: 1.65rem;
+  font-weight: 600;
+  line-height: 1;
+  color: var(--acento);
+}
+
+.gate-tipo {
+  padding: 0.12rem 0.4rem;
+  border: 1px solid currentColor;
+  border-radius: 2px;
+  font-family: var(--mono);
+  font-size: 0.6rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.tipo-ferramenta {
+  color: var(--acento);
+}
+
+.tipo-pessoa {
+  color: var(--alerta);
+}
+
+.gate p {
+  margin: 0.55rem 0 0;
+  font-size: 0.92rem;
+  line-height: 1.5;
+  color: var(--tinta-suave);
+}
+
+.papeis-grade {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.65fr);
+  gap: 1.5rem;
+  align-items: start;
+}
+
+.nota {
+  margin: 0;
+  padding: 1rem 1.15rem;
+  border-left: 3px solid var(--acento);
+  background: var(--acento-suave);
+  font-size: 0.92rem;
+  line-height: 1.55;
+}
+
+.nota strong {
+  color: var(--tinta);
+}
+
+.nota p:last-child {
+  margin-bottom: 0;
+}
+
+.nota-alerta {
+  border-left-color: var(--alerta-linha);
+  background: var(--alerta-fundo);
+}
+
+.aplicabilidade-grade {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+  gap: 2rem 4rem;
+  align-items: start;
+}
+
+.lista-cenarios {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--linha-forte);
+}
+
+.lista-cenarios li {
+  display: grid;
+  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+  gap: 0.6rem 1.5rem;
+  padding: 0.95rem 0;
+  border-bottom: 1px solid var(--linha);
+}
+
+.lista-cenarios strong {
+  font-family: var(--serif);
+  font-size: 1.05rem;
+  font-weight: 600;
+}
+
+.lista-cenarios span {
+  font-size: 0.92rem;
+  color: var(--tinta-suave);
+}
+
+.bloco-negativa {
+  border: 1px solid var(--alerta-linha);
+  border-radius: 4px;
+  background: var(--alerta-fundo);
+  padding: 1.2rem 1.3rem;
+}
+
+.bloco-negativa .subtitulo {
+  color: var(--alerta);
+}
+
+.lista-negativa {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 0.65rem;
+}
+
+.lista-negativa li {
+  position: relative;
+  padding-left: 1.1rem;
+  font-size: 0.92rem;
+  line-height: 1.5;
+}
+
+.lista-negativa li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.55em;
+  width: 0.55rem;
+  height: 1px;
+  background: var(--alerta);
+}
+
+.prova-grade {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.5rem;
+  margin-bottom: 2rem;
+}
+
+.prova-coluna {
+  border: 1px solid var(--linha);
+  border-radius: 4px;
+  padding: 1.25rem 1.35rem;
+  background: var(--papel);
+}
+
+.prova-coluna.limites {
+  border-color: var(--alerta-linha);
+  background: var(--alerta-fundo);
+}
+
+.prova-coluna h3 {
+  margin: 0 0 0.8rem;
+  font-size: 1.25rem;
+}
+
+.prova-coluna h3 .marca-simbolo {
+  width: 18px;
+  height: 18px;
+  margin-right: 0.4rem;
+  vertical-align: -0.12em;
+}
+
+.lista-prova {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 0.55rem;
+}
+
+.lista-prova li {
+  position: relative;
+  padding-left: 1.15rem;
+  font-size: 0.92rem;
+  line-height: 1.5;
+}
+
+.lista-prova li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.58em;
+  width: 0.5rem;
+  height: 0.5rem;
+  border: 1px solid currentColor;
+}
+
+.prova-coluna:not(.limites) .lista-prova li::before {
+  background: var(--acento);
+  border-color: var(--acento);
+}
+
+.limites .lista-prova li::before {
+  border-color: var(--alerta);
+}
+
+/* Uso real */
+.uso-grade {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.65fr);
+  gap: 1.5rem;
+  align-items: start;
+}
+
+.terminal {
+  border: 1px solid var(--linha-forte);
+  border-radius: 4px;
+  overflow: hidden;
+  background: var(--terminal-fundo);
+  color: var(--terminal-texto);
+}
+
+.terminal-topo {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.55rem 0.9rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.11);
+  font-family: var(--mono);
+  font-size: 0.65rem;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--terminal-suave);
+}
+
+.terminal-corpo {
+  margin: 0;
+  padding: 1rem 1.1rem 1.1rem;
+  overflow-x: auto;
+  font-family: var(--mono);
+  font-size: 0.79rem;
+  line-height: 1.75;
+  white-space: pre;
+  color: var(--terminal-texto);
+}
+
+.terminal-corpo .t-com {
+  color: var(--terminal-suave);
+}
+
+.terminal-corpo .t-prompt {
+  color: var(--terminal-acento);
+  user-select: none;
+}
+
+.cartao-lateral {
+  border: 1px solid var(--linha);
+  border-radius: 4px;
+  background: var(--papel);
+  padding: 1.25rem 1.35rem;
+}
+
+.cartao-lateral h3 {
+  margin: 0 0 0.65rem;
+  font-size: 1.25rem;
+}
+
+.cartao-lateral p {
+  font-size: 0.92rem;
+  color: var(--tinta-suave);
+}
+
+.lista-links {
+  margin: 0.9rem 0 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 0.45rem;
+  font-size: 0.9rem;
+}
+
+.lista-links a {
+  text-decoration: none;
+  border-bottom: 1px solid var(--linha);
+  padding-bottom: 0.15rem;
+}
+
+.lista-links a:hover {
+  border-bottom-color: var(--acento);
+}
+
+/* Norma na homepage */
+.norma-destaque {
+  display: grid;
+  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+  gap: 2rem 4rem;
+  align-items: start;
+}
+
+.ficha {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: 0.35rem 1.25rem;
+  margin: 0 0 1.3rem;
+  font-size: 0.9rem;
+}
+
+.ficha dt {
+  font-family: var(--mono);
+  font-size: 0.66rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--tinta-suave);
+  padding-top: 0.18rem;
+}
+
+.ficha dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.tabela-rolavel {
+  overflow-x: auto;
+  margin: 1.25rem 0;
+  border: 1px solid var(--linha);
+  border-radius: 4px;
+}
+
+.tabela-rolavel table {
+  width: 100%;
+  min-width: 520px;
+  border-collapse: collapse;
+  font-size: 0.88rem;
+  background: var(--papel);
+}
+
+.tabela-rolavel th,
+.tabela-rolavel td {
+  padding: 0.55rem 0.7rem;
+  border-bottom: 1px solid var(--linha);
+  text-align: left;
+  vertical-align: top;
+}
+
+.tabela-rolavel th {
+  background: var(--papel-2);
+  font-family: var(--mono);
+  font-size: 0.64rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--tinta-suave);
+  font-weight: 500;
+}
+
+.tabela-rolavel tr:last-child td {
+  border-bottom: 0;
+}
+
+.acoes-linha {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+  margin-top: 1.3rem;
+}
+
+.changelog {
+  margin: 1rem 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.88rem;
+  color: var(--tinta-suave);
+}
+
+.changelog li {
+  padding: 0.45rem 0;
+  border-top: 1px solid var(--linha);
+}
+
+/* Migalhas e artigos */
+.migalhas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  align-items: center;
+  padding: 1.35rem 0 0;
+  font-family: var(--mono);
+  font-size: 0.66rem;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--tinta-suave);
+}
+
+.migalhas a {
+  color: var(--tinta-suave);
+  text-decoration: none;
+}
+
+.migalhas a:hover {
+  color: var(--acento);
+}
+
+.migalhas span[aria-hidden="true"] {
+  color: var(--linha-forte);
+}
+
+.layout-artigo {
+  display: grid;
+  grid-template-columns: 225px minmax(0, 1fr);
+  gap: clamp(2rem, 5vw, 4.5rem);
+  align-items: start;
+  padding: 1.5rem 0 4.5rem;
+}
+
+.lateral-doc {
+  position: sticky;
+  top: 92px;
+  max-height: calc(100vh - 120px);
+  overflow-y: auto;
+  border-top: 2px solid var(--tinta);
+  padding-top: 0.85rem;
+  font-size: 0.86rem;
+}
+
+.lateral-doc h2 {
+  margin: 0 0 0.55rem;
+  font-family: var(--mono);
+  font-size: 0.65rem;
+  font-weight: 500;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+  color: var(--tinta-suave);
+}
+
+.lateral-doc h2 + ul {
+  margin-bottom: 1.4rem;
+}
+
+.lateral-doc ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 0.08rem;
+}
+
+.lateral-doc a {
+  display: block;
+  padding: 0.28rem 0.5rem;
+  border-left: 2px solid transparent;
+  color: var(--tinta-suave);
+  text-decoration: none;
+  line-height: 1.4;
+}
+
+.lateral-doc a:hover {
+  background: var(--papel-2);
+  color: var(--tinta);
+}
+
+.lateral-doc a[aria-current="page"] {
+  border-left-color: var(--acento);
+  background: var(--acento-suave);
+  color: var(--acento);
+  font-weight: 600;
+}
+
+.lateral-doc .sumario-nivel-3 a {
+  padding-left: 1rem;
+  font-size: 0.8rem;
+}
+
+.conteudo {
+  max-width: 78ch;
+  min-width: 0;
+}
+
+.conteudo > :first-child {
+  margin-top: 0;
+}
+
+.conteudo h1 {
+  margin: 0 0 1.2rem;
+  font-size: clamp(2rem, 4vw, 3.05rem);
+}
+
+.conteudo h2 {
+  margin: 2.6rem 0 0.85rem;
+  padding-top: 1.05rem;
+  border-top: 1px solid var(--linha);
+  font-size: clamp(1.45rem, 2.4vw, 1.95rem);
+  scroll-margin-top: 92px;
+}
+
+.conteudo h3 {
+  margin: 1.9rem 0 0.55rem;
+  font-size: 1.24rem;
+  scroll-margin-top: 92px;
+}
+
+.conteudo h4 {
+  margin: 1.5rem 0 0.45rem;
+  font-size: 1.05rem;
+  scroll-margin-top: 92px;
+}
+
+.conteudo p {
+  margin: 0.85rem 0;
+}
+
+.conteudo ul,
+.conteudo ol {
+  margin: 0.85rem 0;
+  padding-left: 1.4rem;
+}
+
+.conteudo li {
+  margin: 0.32rem 0;
+}
+
+.conteudo li > p {
+  margin: 0.3rem 0;
+}
+
+.conteudo code {
+  padding: 0.1rem 0.32rem;
+  border-radius: 2px;
+  background: var(--codigo-fundo);
+  font-size: 0.86em;
+  overflow-wrap: anywhere;
+}
+
+.conteudo pre {
+  margin: 1.2rem 0;
+  padding: 1rem 1.15rem;
+  border: 1px solid var(--linha-forte);
+  border-radius: 4px;
+  background: var(--terminal-fundo);
+  color: var(--terminal-texto);
+  overflow-x: auto;
+  font-size: 0.8rem;
+  line-height: 1.68;
+}
+
+.conteudo pre code {
+  padding: 0;
+  background: transparent;
+  color: inherit;
+  font-size: inherit;
+  overflow-wrap: normal;
+}
+
+.conteudo blockquote {
+  margin: 1.4rem 0;
+  padding: 0.9rem 1.1rem;
+  border-left: 3px solid var(--alerta-linha);
+  border-radius: 0 3px 3px 0;
+  background: var(--alerta-fundo);
+  font-size: 0.94rem;
+}
+
+.conteudo blockquote p {
+  margin: 0;
+}
+
+.conteudo hr {
+  margin: 2rem 0;
+  border: 0;
+  border-top: 1px solid var(--linha);
+}
+
+.conteudo .tabela-rolavel table {
+  margin: 0;
+}
+
+.conteudo .marcador-tarefa {
+  display: inline-block;
+  width: 0.88em;
+  height: 0.88em;
+  margin-right: 0.45rem;
+  border: 1.5px solid var(--linha-forte);
+  border-radius: 2px;
+  vertical-align: -0.08em;
+  position: relative;
+}
+
+.conteudo .marcador-tarefa.marcado {
+  background: var(--acento);
+  border-color: var(--acento);
+}
+
+.conteudo .marcador-tarefa.marcado::after {
+  content: "";
+  position: absolute;
+  left: 0.26em;
+  top: 0.08em;
+  width: 0.22em;
+  height: 0.46em;
+  border: solid var(--papel);
+  border-width: 0 1.5px 1.5px 0;
+  transform: rotate(45deg);
+}
+
+.conteudo li.item-tarefa,
+.conteudo li.item-marcado {
+  list-style: none;
+  margin-left: -1.2rem;
+}
+
+/* Cabeçalho de norma */
+.norma-cabecalho {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 1rem 2rem;
+  margin-bottom: 1.3rem;
+  padding-bottom: 1.1rem;
+  border-bottom: 1px solid var(--linha);
+}
+
+.norma-cabecalho .rotulo {
+  margin-bottom: 0.5rem;
+}
+
+.norma-selo {
+  display: inline-block;
+  margin-left: 0.45rem;
+  padding: 0.12rem 0.42rem;
+  border: 1px solid var(--acento);
+  border-radius: 2px;
+  font-family: var(--mono);
+  font-size: 0.6rem;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--acento);
+  vertical-align: 0.25em;
+}
+
+.abas-norma {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin-bottom: 1.8rem;
+}
+
+.abas-norma a {
+  padding: 0.3rem 0.6rem;
+  border: 1px solid var(--linha);
+  border-radius: 3px;
+  font-family: var(--mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.04em;
+  color: var(--tinta-suave);
+  text-decoration: none;
+}
+
+.abas-norma a:hover {
+  border-color: var(--linha-forte);
+  color: var(--tinta);
+}
+
+.abas-norma a[aria-current="page"] {
+  border-color: var(--acento);
+  background: var(--acento-suave);
+  color: var(--acento);
+}
+
+/* Documentação: hub */
+.docs-grupo {
+  margin-top: 2.6rem;
+}
+
+.docs-grupo:first-of-type {
+  margin-top: 0;
+}
+
+.docs-grade {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1px;
+  border: 1px solid var(--linha);
+  background: var(--linha);
+}
+
+.doc-cartao {
+  display: block;
+  background: var(--papel);
+  padding: 1.25rem 1.35rem 1.3rem;
+  color: var(--tinta);
+  text-decoration: none;
+}
+
+.doc-cartao:hover {
+  background: var(--papel-2);
+  color: var(--tinta);
+}
+
+.doc-cartao .doc-meta {
+  font-family: var(--mono);
+  font-size: 0.64rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--acento);
+}
+
+.doc-cartao h2,
+.doc-cartao h3 {
+  margin: 0.35rem 0 0.45rem;
+  font-size: 1.35rem;
+  color: var(--tinta);
+}
+
+.doc-cartao p {
+  margin: 0;
+  font-size: 0.92rem;
+  color: var(--tinta-suave);
+}
+
+.aviso-idioma {
+  margin: 0 0 2rem;
+  padding: 0.9rem 1.1rem;
+  border-left: 3px solid var(--acento);
+  background: var(--acento-suave);
+  font-size: 0.92rem;
+  color: var(--tinta);
+}
+
+/* Lista de normas */
+.lista-normas {
+  margin: 1.5rem 0 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--linha-forte);
+}
+
+.lista-normas li {
+  padding: 1.1rem 0;
+  border-bottom: 1px solid var(--linha);
+}
+
+.lista-normas-topo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.5rem 0.9rem;
+}
+
+.lista-normas-topo strong {
+  font-family: var(--serif);
+  font-size: 1.35rem;
+}
+
+.lista-normas-meta {
+  font-family: var(--mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.05em;
+  color: var(--tinta-suave);
+}
+
+.lista-normas-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+  margin-top: 0.55rem;
+  font-size: 0.9rem;
+}
+
+/* Rodapé */
+.rodape {
+  padding: 2.8rem 0 2rem;
+  background: var(--papel-2);
+  border-top: 1px solid var(--linha);
+  font-size: 0.86rem;
+  color: var(--tinta-suave);
+}
+
+.rodape-grade {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 0.75fr) minmax(0, 0.75fr);
+  gap: 2rem;
+}
+
+.rodape h2 {
+  margin: 0 0 0.65rem;
+  font-family: var(--mono);
+  font-size: 0.64rem;
+  font-weight: 500;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+  color: var(--tinta);
+}
+
+.rodape p {
+  max-width: 32em;
+  font-size: 0.86rem;
+}
+
+.rodape ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 0.28rem;
+}
+
+.rodape a {
+  color: var(--tinta-suave);
+  text-decoration: none;
+}
+
+.rodape a:hover {
+  color: var(--acento);
+  text-decoration: underline;
+}
+
+.rodape-marca {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  margin-bottom: 0.6rem;
+  color: var(--tinta);
+  font-family: var(--serif);
+  font-size: 1.15rem;
+  font-weight: 600;
+}
+
+.rodape-marca .marca-simbolo {
+  width: 22px;
+  height: 22px;
+}
+
+.rodape-fim {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.6rem 1.5rem;
+  margin-top: 2rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--linha);
+  font-family: var(--mono);
+  font-size: 0.64rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+/* Diagramas SVG */
+.diagrama {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.diagrama text {
+  font-family: var(--sans);
+  fill: var(--tinta);
+}
+
+.diagrama .d-rotulo {
+  font-family: var(--mono);
+  font-size: 9.5px;
+  letter-spacing: 1.1px;
+  fill: var(--tinta-suave);
+}
+
+.diagrama .d-rotulo-acento {
+  font-family: var(--mono);
+  font-size: 9.5px;
+  letter-spacing: 1.1px;
+  fill: var(--acento);
+}
+
+.diagrama .d-rotulo-alerta {
+  font-family: var(--mono);
+  font-size: 9.5px;
+  letter-spacing: 1.1px;
+  fill: var(--alerta);
+}
+
+.diagrama .d-titulo {
+  font-family: var(--serif);
+  font-size: 16.5px;
+  font-weight: 600;
+  fill: var(--tinta);
+}
+
+.diagrama .d-titulo-acento {
+  font-family: var(--serif);
+  font-size: 16.5px;
+  font-weight: 600;
+  fill: var(--acento-forte);
+}
+
+.diagrama .d-titulo-alerta {
+  font-family: var(--serif);
+  font-size: 16.5px;
+  font-weight: 600;
+  fill: var(--alerta);
+}
+
+.diagrama .d-miudo {
+  font-size: 10.5px;
+  fill: var(--tinta-suave);
+}
+
+.diagrama .d-alerta-texto {
+  font-size: 11px;
+  font-weight: 600;
+  fill: var(--alerta);
+}
+
+.diagrama .d-numero {
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 600;
+  fill: var(--tinta);
+}
+
+.diagrama .d-numero-invertido {
+  font-family: var(--mono);
+  font-size: 10px;
+  font-weight: 600;
+  fill: var(--papel);
+}
+
+.diagrama .d-caixa {
+  fill: var(--papel);
+  stroke: var(--linha-forte);
+  stroke-width: 1.1;
+}
+
+.diagrama .d-caixa-destaque {
+  fill: var(--acento-suave);
+  stroke: var(--acento);
+  stroke-width: 1.2;
+}
+
+.diagrama .d-caixa-alerta {
+  fill: var(--alerta-fundo);
+  stroke: var(--alerta-linha);
+  stroke-width: 1.1;
+}
+
+.diagrama .d-no {
+  fill: var(--papel);
+  stroke: var(--linha-forte);
+  stroke-width: 1.2;
+}
+
+.diagrama .d-no-acento {
+  fill: var(--acento);
+  stroke: var(--acento);
+  stroke-width: 1.2;
+}
+
+.diagrama .d-linha {
+  fill: none;
+  stroke: var(--linha-forte);
+  stroke-width: 1.1;
+}
+
+.diagrama .d-traco {
+  fill: none;
+  stroke: var(--acento);
+  stroke-width: 1.6;
+  stroke-dasharray: 5 7;
+  stroke-linecap: round;
+}
+
+.diagrama .d-traco-alerta {
+  fill: none;
+  stroke: var(--alerta);
+  stroke-width: 1.5;
+  stroke-dasharray: 4 6;
+  stroke-linecap: round;
+}
+
+.diagrama .d-seta {
+  fill: var(--acento);
+}
+
+.diagrama .d-seta-alerta {
+  fill: var(--alerta);
+}
+
+.diagrama .d-contraste {
+  fill: none;
+  stroke: var(--papel);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.diagrama .d-anel {
+  fill: none;
+  stroke: var(--acento);
+  stroke-width: 1;
+  stroke-dasharray: 3 4;
+}
+
+.diagrama .d-pulso {
+  opacity: 0.75;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .diagrama .d-traco,
+  .diagrama .d-traco-alerta {
+    animation: traco-corre 6s linear infinite;
+  }
+
+  .diagrama .d-pulso {
+    animation: pulso-suave 4.8s ease-in-out infinite;
+  }
+
+  .diagrama .d-pulso-2 {
+    animation-delay: 1.2s;
+  }
+
+  .diagrama .d-pulso-3 {
+    animation-delay: 2.4s;
+  }
+
+  .diagrama .d-pulso-4 {
+    animation-delay: 3.6s;
+  }
+
+  .diagrama .d-anel {
+    animation: anel-suave 5.2s ease-in-out infinite;
+  }
+}
+
+@keyframes traco-corre {
+  to {
+    stroke-dashoffset: -48;
+  }
+}
+
+@keyframes pulso-suave {
+  0%,
+  100% {
+    opacity: 0.55;
+  }
+
+  50% {
+    opacity: 1;
+  }
+}
+
+@keyframes anel-suave {
+  0%,
+  100% {
+    stroke-opacity: 0.35;
+  }
+
+  50% {
+    stroke-opacity: 0.9;
+  }
+}
+
+/* Responsivo */
+@media (max-width: 900px) {
+  .hero-grade,
+  .secao-cabecalho,
+  .papeis-grade,
+  .aplicabilidade-grade,
+  .uso-grade,
+  .norma-destaque {
+    grid-template-columns: 1fr;
+  }
+
+  .secao-cabecalho {
+    gap: 0.6rem;
+  }
+
+  .problema-grade,
+  .gates-grade {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .layout-artigo {
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+  }
+
+  .lateral-doc {
+    position: static;
+    max-height: none;
+    overflow: visible;
+    border-top: 0;
+    border-bottom: 1px solid var(--linha);
+    padding: 0 0 1rem;
+  }
+
+  .lateral-doc ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem;
+  }
+
+  .lateral-doc a {
+    border-left: 0;
+    border-bottom: 2px solid transparent;
+  }
+
+  .lateral-doc a[aria-current="page"] {
+    border-left: 0;
+    border-bottom-color: var(--acento);
+  }
+
+  .lateral-doc .sumario-nivel-3 {
+    display: none;
+  }
+}
+
+@media (max-width: 640px) {
+  body {
+    font-size: 16px;
+  }
+
+  .problema-grade,
+  .gates-grade,
+  .prova-grade,
+  .docs-grade,
+  .rodape-grade {
+    grid-template-columns: 1fr;
+  }
+
+  .lista-cenarios li {
+    grid-template-columns: 1fr;
+    gap: 0.25rem;
+  }
+
+  .hero-acoes .botao {
+    width: 100%;
+  }
+
+  .figura-tecnica {
+    padding: 0.8rem 0.75rem 0.9rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}
+
+@media print {
+  .topo,
+  .rodape,
+  .lateral-doc,
+  .alternar-tema,
+  .seletor-idioma,
+  .pular,
+  .migalhas {
+    display: none !important;
+  }
+
+  body {
+    background: #fff;
+    color: #000;
+    font-size: 11pt;
+  }
+
+  .layout-artigo {
+    display: block;
+    padding: 0;
+  }
+
+  .conteudo {
+    max-width: none;
+  }
+
+  .conteudo a {
+    color: #000;
+    text-decoration: underline;
+  }
+
+  .conteudo pre {
+    white-space: pre-wrap;
+    border-color: #999;
+  }
+}
+</style>
+</head>
+<body>
+<a class="pular" href="#conteudo">Pular para o conteúdo</a>
+<header class="topo">
+<div class="envoltura topo-interno">
+<a class="marca" href="../index.html" aria-label="Mandos">
+<svg class="marca-simbolo" viewBox="0 0 32 32" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="26" height="26" rx="6" stroke-width="1.4"/><path d="M10 24V14a6 6 0 0 1 12 0v10"/><circle cx="16" cy="17" r="1.9" fill="currentColor" stroke="none"/><path d="M16 19v3.5"/></svg>
+<span class="marca-texto"><span class="marca-nome">Mandos</span><span class="marca-descricao">evidência · revisão · selo</span></span>
+</a>
+<nav class="navegacao" aria-label="Navegação principal">
+<a href="../index.html">Início</a>
+<a href="../index.html#problema">Problema</a>
+<a href="../index.html#como-funciona">Como funciona</a>
+<a href="../index.html#aplicabilidade">Aplicabilidade</a>
+<a href="index.html" aria-current="page">Documentação</a>
+<a href="../normas/index.html">Normas</a>
+</nav>
+<div class="acoes-topo">
+<nav class="seletor-idioma" aria-label="Selecionar idioma">
+<a href="norma.html" hreflang="pt-BR" lang="pt-BR" title="Português" aria-current="true">PT</a><a href="../en/documentacao/index.html" hreflang="en" lang="en" title="English">EN</a><a href="../es/documentacao/index.html" hreflang="es" lang="es" title="Español">ES</a>
+</nav>
+<button type="button" class="alternar-tema" aria-label="Alternar para tema escuro" title="Alternar para tema escuro" data-rotulo-para-claro="Alternar para tema claro" data-rotulo-para-escuro="Alternar para tema escuro">
+<svg class="icone-tema icone-sol" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+<svg class="icone-tema icone-lua" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20.8 13.6A8.4 8.4 0 0 1 10.4 3.2 8.5 8.5 0 1 0 20.8 13.6Z"/></svg>
+</button>
+</div>
+</div>
+</header>
+<main id="conteudo">
+
+<div class="envoltura">
+<nav class="migalhas" aria-label="Trilha">
+<a href="../index.html">Início</a><span aria-hidden="true">/</span>
+<a href="index.html">Documentação</a><span aria-hidden="true">/</span>
+<span aria-current="page">Norma e versionamento</span>
+</nav>
+<div class="layout-artigo">
+<aside class="lateral-doc">
+<h2>Documentação</h2>
+<ul><li><a href="fluxo-revisao.html">Fluxo de revisão humana</a></li><li><a href="certificado.html">Certificado Mandos</a></li><li><a href="exemplo-validacao.html">Exemplo de validação ponta a ponta</a></li><li><a href="limitacoes.html">Limitações e autodeclaração</a></li><li><a href="guia-uso.html">Guia de uso da interface gráfica</a></li><li><a href="interface-grafica.html">Interface gráfica GTK 3</a></li><li><a href="arquitetura.html">Arquitetura do Mandos</a></li><li><a href="norma.html" aria-current="page">Norma e versionamento</a></li></ul>
+<h2>Nesta página</h2><ul><li class="sumario-nivel-2"><a href="#conteudo-de-cada-versao">Conteúdo de cada versão</a></li><li class="sumario-nivel-2"><a href="#comandos">Comandos</a></li><li class="sumario-nivel-2"><a href="#site-estatico">Site estático</a></li><li class="sumario-nivel-2"><a href="#versionamento-de-normas">Versionamento de normas</a></li><li class="sumario-nivel-3"><a href="#nota-sobre-a-versao-0-1-0">Nota sobre a versão 0.1.0</a></li></ul>
+</aside>
+<article class="conteudo">
+<h1 id="norma-mandos">Norma Mandos</h1>
+<p>A norma define o processo mínimo para emissão de um certificado Mandos. As versões embarcadas ficam em <code>mandos/normas/&lt;versao&gt;/</code> e são carregadas dinamicamente pela maior versão disponível.</p>
+<h2 id="conteudo-de-cada-versao">Conteúdo de cada versão</h2>
+<ul>
+<li><code>regras.json</code>: metadados (<code>versao</code>, <code>data_publicacao</code>, <code>esquema_certificado</code>, <code>ferramenta_minima</code>, <code>changelog</code>) e definição dos gates G1–G6 com <code>obrigatorio</code> e <code>descricao</code>;</li>
+<li><code>regras_estaticas.json</code>: regras versionadas de análise estática (ID, versão da regra, tipo, severidade, padrão, exclusão opcional, recomendação, observações);</li>
+<li><code>norma.md</code>: texto normativo;</li>
+<li><code>checklist.md</code>: checklist operacional.</li>
+</ul>
+<p>A versão inicial <code>0.1.0</code> define:</p>
+<div class="tabela-rolavel"><table><thead><tr>
+<th>Gate</th>
+<th>Descrição</th>
+</tr></thead><tbody>
+<tr><td>G1</td><td>Snapshot do repositório com hash da árvore SHA-256</td></tr>
+<tr><td>G2</td><td>Inventário completo de linguagens, arquivos, módulos e dependências</td></tr>
+<tr><td>G3</td><td>Registro de requisitos, ADRs e prompts de construção</td></tr>
+<tr><td>G4</td><td>Revisão humana da matriz de rastreabilidade</td></tr>
+<tr><td>G5</td><td>Registro de achados, decisões e riscos aceitos</td></tr>
+<tr><td>G6</td><td>Certificado JSON canônico gerado e assinado com chave Ed25519 local</td></tr>
+</tbody></table></div>
+<h2 id="comandos">Comandos</h2>
+<pre><code>mandos norma --ver                 # versão vigente, data, gates
+mandos norma --ver 0.1.0           # versão específica
+mandos norma --listar              # todas as versões embarcadas
+mandos norma --atualizar           # consulta remota (modo offline seguro)
+mandos norma --reemitir &lt;run-id&gt; --norma &lt;versao&gt;</code></pre>
+<p><code>--atualizar</code>/<code>--verificar</code> consulta <code>MANDOS_NORMA_URL</code> ou, por padrão, <code>https://brunogiubilei.github.io/mandos/normas/index.json</code>; o índice deve conter <code>versao_atual</code> no formato <code>X.Y.Z</code> (e opcionalmente <code>versoes</code>). A consulta é somente leitura de dados JSON validados, nunca executa conteúdo baixado, usa timeout e limite de 1 MiB, e grava cache em <code>${XDG_DATA_HOME:-~/.local/share}/mandos/norma-remota.json</code>. Falhas de rede são tratadas como modo offline, sem quebrar o comando.</p>
+<h2 id="site-estatico">Site estático</h2>
+<p>O site autocontido e multilíngue é gerado por:</p>
+<pre><code>python3 ferramentas/gerar-site.py</code></pre>
+<p>O gerador usa apenas a biblioteca padrão e lê os recursos de <code>ferramentas/site/</code>:</p>
+<ul>
+<li><code>estilo.css</code>: tema claro/escuro em papel e tinta, layout responsivo, estilos de documentação e diagramas;</li>
+<li><code>tema.js</code>: alternância explícita de tema persistida em <code>localStorage</code>, com fallback para <code>prefers-color-scheme</code> e respeito a <code>prefers-reduced-motion</code>;</li>
+<li><code>idiomas/pt.json</code>, <code>idiomas/en.json</code> e <code>idiomas/es.json</code>: textos da interface, homepage e rótulos dos diagramas;</li>
+<li><code>fluxo.svg</code>, <code>papeis.svg</code> e <code>verificacao.svg</code>: infográficos SVG animados em linha.</li>
+</ul>
+<p>Arquivos gerados em <code>site/</code>:</p>
+<ul>
+<li><code>site/index.html</code>: homepage em português com propósito, problema, gates G1–G6, aplicabilidade, escopo do certificado, fluxo CLI/GUI e norma vigente;</li>
+<li><code>site/en/index.html</code> e <code>site/es/index.html</code>: homepages em inglês e espanhol, com seletor de idioma e <code>hreflang</code>;</li>
+<li><code>site/documentacao/index.html</code> e <code>site/documentacao/&lt;slug&gt;.html</code>: hub e páginas publicadas de <code>docs/</code> (<code>fluxo-revisao</code>, <code>certificado</code>, <code>exemplo-validacao</code>, <code>limitacoes</code>, <code>guia-uso</code>, <code>interface-grafica</code>, <code>arquitetura</code>, <code>norma</code>);</li>
+<li><code>site/en/documentacao/index.html</code> e <code>site/es/documentacao/index.html</code>: hubs de documentação traduzidos, apontando para a documentação técnica detalhada em português;</li>
+<li><code>site/normas/index.html</code>: índice de normas, marcando a vigente e as históricas;</li>
+<li><code>site/normas/index.json</code>: índice de consulta para <code>--atualizar</code> (contrato preservado: <code>versao_atual</code>, <code>versoes</code>, <code>url_base</code>);</li>
+<li><code>site/normas/&lt;versao&gt;/norma.html</code>, <code>checklist.html</code>, <code>regras.json</code> e <code>regras_estaticas.json</code>.</li>
+</ul>
+<p>CSS, JavaScript e SVG são embutidos no HTML; não há fontes, scripts, imagens ou folhas de estilo externas. Os links internos são relativos para funcionar no base path <code>/mandos/</code> do GitHub Pages. O texto normativo oficial e a documentação técnica detalhada permanecem em português; as versões em inglês e espanhol traduzem a homepage e o hub de documentação e deixam essa delimitação explícita. O tema inicial segue o sistema operacional, pode ser alternado manualmente e continua utilizável sem JavaScript.</p>
+<p>Publique o diretório <code>site/</code> em GitHub Pages (ou outro host estático) para que a URL padrão de atualização funcione; o workflow <code>.github/workflows/pages.yml</code> regenera e publica <code>site/</code> a cada push em <code>main</code>. Para testes locais use <code>MANDOS_NORMA_URL=file:///caminho/site/normas/index.json</code>.</p>
+<h2 id="versionamento-de-normas">Versionamento de normas</h2>
+<p>Versões publicadas (como <code>0.1.0</code>) não devem ser editadas em lugar. Para alterar regras de processo ou regras estáticas:</p>
+<ol>
+<li>crie <code>mandos/normas/&lt;nova-versao&gt;/</code> copiando a estrutura e atualizando <code>regras.json</code> (incluindo <code>changelog</code>, <code>versoes_anteriores</code> e <code>esquema_certificado</code> compatível);</li>
+<li>registre as novas regras estáticas em <code>regras_estaticas.json</code> com IDs/versões próprios;</li>
+<li>atualize <code>norma.md</code> e <code>checklist.md</code>;</li>
+<li>rode <code>python3 ferramentas/gerar-site.py</code> para publicar a nova versão ao lado das anteriores;</li>
+<li>mantenha a verificação de certificados antigos usando a <code>norma_versao</code> declarada neles.</li>
+</ol>
+<p><code>tools</code>/testes cobrem carregamento por versão, rejeição de versão desconhecida e preservação de certificados antigos após reemissão.</p>
+<h3 id="nota-sobre-a-versao-0-1-0">Nota sobre a versão 0.1.0</h3>
+<p>A pasta <code>mandos/normas/0.1.0/</code> é tratada como publicada e não é editada. O <code>checklist.md</code> histórico dessa versão ainda menciona o nome antigo <code>mandos verify</code> e o caminho legado <code>mandos/run-&lt;id&gt;/run.json</code>; no Mandos atual, o comando correto é <code>mandos verificar</code> e as runs ficam em <code>${XDG_DATA_HOME:-~/.local/share}/mandos/runs/&lt;run_id&gt;/</code>. A correção editorial deve entrar em uma próxima versão da norma, sem alterar certificados emitidos sob <code>0.1.0</code>.</p>
+</article>
+</div>
+</div>
+
+</main>
+<footer class="rodape">
+<div class="envoltura">
+<div class="rodape-grade">
+<div>
+<div class="rodape-marca"><svg class="marca-simbolo" viewBox="0 0 32 32" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="26" height="26" rx="6" stroke-width="1.4"/><path d="M10 24V14a6 6 0 0 1 12 0v10"/><circle cx="16" cy="17" r="1.9" fill="currentColor" stroke="none"/><path d="M16 19v3.5"/></svg>Mandos</div>
+<p>Evidências reproduzíveis, revisão humana explícita e certificados de processo verificáveis. Projeto local, aberto e sem dependência de serviços externos em tempo de execução.</p>
+</div>
+<div>
+<h2>Conteúdo</h2>
+<ul>
+<li><a href="../index.html">Visão geral</a></li>
+<li><a href="index.html">Documentação</a></li>
+<li><a href="../normas/index.html">Normas</a></li>
+<li><a href="exemplo-validacao.html">Exemplo de validação</a></li>
+</ul>
+</div>
+<div>
+<h2>Projeto</h2>
+<ul>
+<li><a href="https://github.com/BrunoGiubilei/mandos">Repositório no GitHub</a></li>
+<li><a href="https://github.com/BrunoGiubilei/mandos/blob/main/LICENSE">Licença MIT</a></li>
+<li><a href="../normas/index.json">Índice JSON das normas</a></li>
+</ul>
+</div>
+</div>
+<div class="rodape-fim">
+<span>Mandos · Norma 0.1.0 · Licença MIT · Site estático gerado por ferramentas/gerar-site.py</span>
+<span>pt · en · es</span>
+</div>
+</div>
+</footer>
+<script>(function () {
+  "use strict";
+
+  var raiz = document.documentElement;
+  var botao = document.querySelector(".alternar-tema");
+  var consultaEscuro = window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)") : null;
+  var chave = "mandos-tema";
+
+  function salvo() {
+    try {
+      var valor = window.localStorage.getItem(chave);
+      return valor === "claro" || valor === "escuro" ? valor : null;
+    } catch (erro) {
+      return null;
+    }
+  }
+
+  function efetivo() {
+    var atributo = raiz.getAttribute("data-tema");
+    if (atributo === "claro" || atributo === "escuro") {
+      return atributo;
+    }
+    return consultaEscuro && consultaEscuro.matches ? "escuro" : "claro";
+  }
+
+  function atualizarBotao() {
+    if (!botao) {
+      return;
+    }
+    var proximo = efetivo() === "escuro" ? "claro" : "escuro";
+    var rotulo = proximo === "claro"
+      ? botao.getAttribute("data-rotulo-para-claro")
+      : botao.getAttribute("data-rotulo-para-escuro");
+    if (rotulo) {
+      botao.setAttribute("aria-label", rotulo);
+      botao.setAttribute("title", rotulo);
+    }
+  }
+
+  function aplicar(tema) {
+    if (tema === "claro" || tema === "escuro") {
+      raiz.setAttribute("data-tema", tema);
+    } else {
+      raiz.removeAttribute("data-tema");
+    }
+    atualizarBotao();
+  }
+
+  if (botao) {
+    botao.addEventListener("click", function () {
+      var proximo = efetivo() === "escuro" ? "claro" : "escuro";
+      try {
+        window.localStorage.setItem(chave, proximo);
+      } catch (erro) {
+        /* sem armazenamento local: aplica só nesta página */
+      }
+      aplicar(proximo);
+    });
+  }
+
+  if (consultaEscuro) {
+    if (typeof consultaEscuro.addEventListener === "function") {
+      consultaEscuro.addEventListener("change", function () {
+        if (!salvo()) {
+          atualizarBotao();
+        }
+      });
+    } else if (typeof consultaEscuro.addListener === "function") {
+      consultaEscuro.addListener(function () {
+        if (!salvo()) {
+          atualizarBotao();
+        }
+      });
+    }
+  }
+
+  window.addEventListener("storage", function (evento) {
+    if (evento.key !== chave) {
+      return;
+    }
+    var valor = evento.newValue;
+    aplicar(valor === "claro" || valor === "escuro" ? valor : null);
+  });
+
+  atualizarBotao();
+})();
+</script>
+</body>
+</html>
