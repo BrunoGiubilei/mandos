@@ -1,6 +1,6 @@
 # Arquitetura do Mandos
 
-O Mandos é uma ferramenta local de linha de comando e biblioteca Python (>= 3.12) para gerar evidências reproduzíveis, apoiar a revisão humana e emitir certificados verificáveis de processo. O runtime usa a biblioteca padrão e `cryptography` para Ed25519.
+O Mandos é uma ferramenta local de linha de comando, biblioteca Python (>= 3.12) e GUI desktop opcional em GTK 3 para gerar evidências reproduzíveis, apoiar a revisão humana e emitir certificados verificáveis de processo. O runtime usa a biblioteca padrão e `cryptography` para Ed25519; PyGObject/GTK 3 é dependência opcional apenas da GUI, importada tardiamente por `mandos gui`.
 
 ## Visão geral do fluxo
 
@@ -40,7 +40,9 @@ Nenhum papel de IA aprova, assina ou substitui uma pessoa: decisões e confirma�
 
 ## Módulos
 
-- `mandos/cli.py`: interface `mandos` com `snapshot`, `analisar`, `revisar`, `emitir`, `verificar`, `chave` e `norma`.
+- `mandos/cli.py`: interface `mandos` com `snapshot`, `analisar`, `revisar`, `emitir`, `verificar`, `chave`, `norma` e `gui`; `gui` carrega a GUI tardiamente.
+- `mandos/servicos.py`: operações de alto nível compartilhadas entre CLI e GUI (`emitir_run`, `reemitir_run`, `resolver_pdf_path`, `caminho_certificado_da_run`), para que emissão/reemissão e localização do certificado não sejam duplicadas.
+- `mandos/gui/`: interface GTK 3 nativa e opcional, organizada em `aplicacao.py` (`Gtk.Application` e checagem de display), `janela.py` (janela principal, lista de runs, gates, revisor, tarefas em thread com `GLib.idle_add` e feedback), `telas/` (Resumo, Achados, Revisão, Emissão), `dialogos.py` (snapshot, verificação, chaves, norma), `widgets.py` e `controladores.py` (lógica de apresentação sem GTK). A GUI sempre recarrega a run do disco após cada mutação e obtém estados de gate de `normas.avaliar_gates`.
 - `mandos/snapshot.py`: snapshots de repositórios Git locais/remotos (clone bare + `git archive` com extração validada) e de diretórios comuns; calcula `tree_hash` SHA-256 determinístico do conteúdo extraído, excluindo `.git`.
 - `mandos/armazenamento.py`: caminhos XDG, validação de `run_id`, resolução de runs por ID/prefixo/caminho, listagem e persistência atômica.
 - `mandos/modelo.py`: `Evidencia`, `DecisaoHumana` e a única definição de `CertificadoMandos`, com JSON canônico e assinatura.
@@ -60,7 +62,8 @@ Nenhum papel de IA aprova, assina ou substitui uma pessoa: decisões e confirma�
 4. **Assinatura cobre o conteúdo completo.** O JSON canônico inclui todos os campos do certificado, inclusive `gates` com G6 atendido, e exclui apenas a própria `assinatura`. Qualquer alteração posterior invalida a verificação.
 5. **Chave privada nunca sai do diretório de configuração.** Chaves ficam em `${XDG_CONFIG_HOME:-~/.config}/mandos/chaves/` (`privada.pem` com modo 0600, `publica.pem`, `fingerprint`); a chave privada não é gravada em runs, certificados ou logs.
 6. **Persistência atômica.** JSONs são escritos com `mkstemp` + `fsync` + `os.replace`, criando diretórios anteriores, com permissão 0600 por padrão.
-7. **Gates bloqueiam a emissão.** Se G1–G5 não estiverem atendidos, `mandos emitir` falha com a lista de pendências. G6 só é marcado atendido no momento da emissão, antes de assinar.
+7. **Gates bloqueiam a emissão.** Se G1–G5 não estiverem atendidos, `mandos emitir` falha com a lista de pendências; a aba Emissão da GUI exibe as mesmas pendências e desabilita o botão, além de o núcleo bloquear. G6 só é marcado atendido no momento da emissão, antes de assinar.
+8. **Revisão humana explícita também na GUI.** A GUI nunca preenche revisor, decisão ou justificativa automaticamente, nunca aprova/assina sem clique explícito e nunca gera chaves silenciosamente ou exibe a chave privada.
 
 ## Limites de confiança
 

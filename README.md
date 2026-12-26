@@ -18,6 +18,7 @@ No AI agent approves or signs on behalf of a person. Every decision and gate con
 - Python 3.12 or newer
 - `cryptography>=43` (declared in `pyproject.toml`)
 - `git` on `PATH` for repository snapshots (local Git repositories and remote clones)
+- Optional desktop GUI: GTK 3 and PyGObject (system packages such as `python3-gi` and `gir1.2-gtk-3.0`); the CLI works without them
 
 ## Installation and running
 
@@ -87,6 +88,19 @@ Non-interactive review file example:
 python3 -m mandos revisar <run-id> --decisoes decisoes.json
 ```
 
+## Desktop GUI (optional)
+
+An optional GTK 3 desktop interface covers the full workflow using native widgets, the system theme (light/dark, fonts and icons), and no fixed palette:
+
+```bash
+python3 -m mandos gui
+python3 -m mandos gui --run-id <run-id>
+```
+
+The GUI provides snapshot creation (with optional analysis), run list and G1–G6 gate strip, findings filters/detail and explicit human decisions, review of G3/G4/G5 confirmations, JSON/PDF certificate emission, certificate verification, Ed25519 key management, and norm viewing/update/reissue. It reuses the same core logic and shared `mandos/servicos.py` helpers as the CLI. PyGObject is optional and lazily imported; if GTK 3/PyGObject or a display is unavailable, `mandos gui` fails gracefully with guidance while the CLI keeps working.
+
+Long operations run off the GTK main thread and update the UI via `GLib.idle_add`; the reviewer name, decisions, gate confirmations and signing are never filled or approved automatically. See `docs/guia-uso.md` (usage guide, Portuguese) and `docs/interface-grafica.md` (architecture and limitations, Portuguese).
+
 ## Commands
 
 | Command | Description |
@@ -98,6 +112,7 @@ python3 -m mandos revisar <run-id> --decisoes decisoes.json
 | `mandos verificar [run-id] [--caminho JSON] [--chave PUBLICA]` | Verifies schema, required fields, gates, norm, status/expiry, fingerprint, and Ed25519 signature. Exit code `0` valid, `1` invalid/error. |
 | `mandos chave gerar [--output DIR] [--forcar]` / `mandos chave listar` | Generates/lists local Ed25519 keys under `${XDG_CONFIG_HOME:-~/.config}/mandos/chaves/`. |
 | `mandos norma --ver [VERSAO]` / `--listar` / `--atualizar` / `--reemitir RUN_ID [--norma VERSAO]` | Shows packaged norms, checks the remote norm index with offline fallback/cache, or reissues a certificate under another norm while preserving history. |
+| `mandos gui [--run-id ID]` | Opens the optional GTK 3 desktop GUI selecting the given run (ID, unique prefix or run path). Requires GTK 3 + PyGObject. |
 
 ## Norm and gates
 
@@ -153,6 +168,8 @@ bash ferramentas/rodar-testes.sh    # compileall + unittest suite
 - `docs/norma.md` — packaged norm structure, update checks, adding new versions
 - `docs/limitacoes.md` — self-declaration scope and MVP limitations
 - `docs/exemplo-validacao.md` — end-to-end validation example on a local repository
+- `docs/interface-grafica.md` — GTK 3 GUI architecture, screens, review guarantees and limitations (Portuguese)
+- `docs/guia-uso.md` — step-by-step GUI usage guide and troubleshooting (Portuguese)
 
 ## Project structure
 
@@ -163,6 +180,7 @@ mandos/
   modelo.py         Evidence, human decisions, single CertificadoMandos
   analise.py        Orchestrates Aulë, Oromë, Vairë
   revisao.py        Interactive/JSON human review and gates status
+  servicos.py       Shared emission/reissue/certificate-path helpers for CLI and GUI
   snapshot.py       Safe snapshots and deterministic tree_hash
   armazenamento.py  XDG paths, run resolution and atomic persistence
   normas.py         Versioned norms, gate evaluation, update check
@@ -175,6 +193,13 @@ mandos/
     aulie.py        Aulë — Builder
     vaire.py        Vairë — Reviewer
     orome.py        Oromë — Auditor
+  gui/              Optional GTK 3 GUI (lazy PyGObject import, no gi on CLI import)
+    aplicacao.py    Gtk.Application and display check
+    janela.py       Main window, run list, gates, reviewer, background tasks
+    dialogos.py     Snapshot, verification, keys and norm dialogs
+    controladores.py GTK-free presentation logic (states, filters, validation)
+    telas/          Summary, findings, review and emission screens
+    widgets.py      Native GTK widget helpers
   normas/0.1.0/     Norm rules, static rules, checklist, documentation
 testes/             unittest suite with isolated XDG and synthetic Git repos
 ferramentas/        Test runner and static site generator
@@ -184,7 +209,7 @@ docs/               Portuguese architecture/certificate/norm/limitations docs
 
 ## Limitations
 
-This is a local MVP and a **verifiable self-declaration**, not an independent audit. Static analysis is heuristic, read-only, never executes repository code, and cannot prove the absence of defects. Documentation files (`.md`, `.rst`, `.txt`, etc.) are skipped by default so illustrative examples do not become findings; a rule can opt in via `incluir_documentacao` or `extensoes`. Binary/large files, symlinks, ignored dependency/build directories, and submodules are not analyzed. The certificate confirms integrity and authorship by the embedded key/fingerprint, not civil identity; there is no distributed revocation list or timestamp authority. See `docs/limitacoes.md` for details (in Portuguese).
+This is a local MVP and a **verifiable self-declaration**, not an independent audit. Static analysis is heuristic, read-only, never executes repository code, and cannot prove the absence of defects. Documentation files (`.md`, `.rst`, `.txt`, etc.) are skipped by default so illustrative examples do not become findings; a rule can opt in via `incluir_documentacao` or `extensoes`. Binary/large files, symlinks, ignored dependency/build directories, and submodules are not analyzed. The certificate confirms integrity and authorship by the embedded key/fingerprint, not civil identity; there is no distributed revocation list or timestamp authority. The GUI is optional and depends on the system GTK 3 theme/display; the run list scans the XDG runs directory, so runs created with a custom output directory outside XDG are not listed after restarting. See `docs/limitacoes.md` for details (in Portuguese).
 
 ## License
 

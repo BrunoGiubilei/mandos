@@ -32,19 +32,28 @@ Ele **não** prova que o software está correto, seguro ou livre de defeitos, ne
 ## Revisão humana
 
 - A qualidade das decisões depende das pessoas que revisam. O Mandos garante que decisões e confirmações tenham revisor, justificativa e timestamp, mas não valida a competência ou imparcialidade do revisor.
-- O modo interativo é de terminal e salva incrementalmente; o modo `--decisoes` permite automação, mas ainda exige revisor humano identificado nos dados.
+- O modo interativo de terminal, a GUI e o modo `--decisoes` salvam incrementalmente; o modo `--decisoes` permite automação, mas ainda exige revisor humano identificado nos dados. A GUI também exige o campo “Pessoa revisora” preenchido manualmente e nunca o preenche sozinha.
 - G3 depende de artefatos de requisitos/ADRs/prompts encontrados no snapshot ou de registros manuais feitos pelo revisor; se nenhum existir e nenhum for registrado, a emissão fica bloqueada.
-- Alterar achados ou decisões após uma emissão invalida a emissão vigente (G6 volta a pendente) e preserva a emissão anterior em `emissoes_anteriores`.
+- Alterar achados ou decisões após uma emissão invalida a emissão vigente (G6 volta a pendente) e preserva a emissão anterior em `emissoes_anteriores`; o mesmo vale para uma nova análise ou pela GUI.
 
 ## Chaves e verificação
 
 - A verificação autônoma usa a chave pública embutida no certificado; isso confirma integridade e autoria pela chave correspondente ao fingerprint, mas não prova a identidade civil do emissor. Distribua fingerprints por canal confiável quando precisar dessa garantia.
 - Perder a chave privada impede novas emissões com o mesmo fingerprint; certificados antigos continuam verificáveis pela chave pública embutida. `mandos chave gerar --forcar` sobrescreve chaves existentes e deve ser usado com cautela.
 - Revogação é representada pelo campo `status` (`revogado`); o MVP não possui lista de revogação distribuída nem timestamp authority.
-- A consulta de atualização da norma depende de rede/host estático; offline, o comando informa o modo offline e usa cache local quando disponível.
+- A consulta de atualização da norma depende de rede/host estático; offline, o comando e o diálogo de norma informam o modo offline e usam cache local quando disponível.
+- Na GUI, a chave privada nunca é exibida; a geração de chaves é sempre explícita e sobrescrever uma chave existente exige confirmação.
+
+## Interface gráfica
+
+- A GUI é opcional e requer GTK 3 + PyGObject fornecidos pelo sistema; sem eles, a CLI continua funcionando e `mandos gui` falha com orientação de instalação.
+- A aparência depende do tema, fontes e ícones do ambiente gráfico; o Mandos não define paleta fixa nem tema próprio.
+- A lista lateral varre apenas `${XDG_DATA_HOME:-~/.local/share}/mandos/runs/`. Runs criadas com `--output`/diretório de saída fora do XDG podem ser abertas por `mandos gui --run-id <caminho>` na sessão, mas não aparecem na lista lateral após reiniciar.
+- Operações em andamento bloqueiam o fechamento da janela e não são retomadas após encerrar o processo; não há fila persistente de tarefas.
+- Não há empacotamento `.desktop`/Flatpak, múltiplas janelas coordenadas, exclusão de runs, edição de regras estáticas nem revogação pela GUI nesta fase.
 
 ## Escopo do MVP
 
 - PDF mínimo gerado com biblioteca padrão (texto com Helvetica/WinAnsi, sem imagens, formulários ou assinatura PDF separada); a validade está no JSON canônico.
-- Não há servidor, banco de dados, interface web, autenticação multiusuário ou integração CI dedicada.
+- Não há servidor, banco de dados, daemon, interface web, autenticação multiusuário ou integração CI dedicada. A interface gráfica é um cliente GTK 3 local que opera diretamente sobre os mesmos arquivos da CLI.
 - O site estático é gerado manualmente por `ferramentas/gerar-site.py`; publicação em GitHub Pages é responsabilidade do operador.
