@@ -9,7 +9,15 @@ Este guia percorre o fluxo completo do Mandos pela interface gráfica (`mandos g
 - Um display gráfico (X11 ou Wayland) com tema claro ou escuro do sistema; o Mandos acompanha o tema.
 - O Mandos não executa código, testes, builds ou hooks do repositório analisado, nem na GUI.
 
-Abra a interface com:
+Para preparar o ambiente, instalar o Mandos e criar o atalho no menu de aplicativos na raiz do repositório:
+
+```bash
+./scripts/instalar-gui.sh
+```
+
+O script não usa `sudo` nem instala pacotes do sistema; ele cria `.venv` com acesso ao GTK do sistema, instala o projeto em modo editável, cria o lançador `~/.local/bin/mandos-gui` e gera `~/.local/share/applications/mandos.desktop`. Depois procure **Mandos** no menu de aplicativos. Para usar só o venv, execute `--sem-atalho`; para remover o lançador e o atalho, execute `--remover`; para ver as opções, `--ajuda`. Detalhes em `docs/interface-grafica.md`.
+
+Também é possível abrir a interface diretamente com:
 
 ```bash
 python3 -m mandos gui
@@ -110,7 +118,7 @@ O G3 só é atendido quando há ao menos um artefato detectado ou registro manua
 
 Digite observações gerais, se desejar, e clique em **Salvar observações**. Esse campo também exige revisor preenchido.
 
-Desmarcar uma confirmação e salvar revoga o atendimento do gate. Toda gravação exige justificativa quando aplicável e é validada novamente pelo núcleo.
+Desmarcar uma confirmação e salvar revoga o atendimento do gate. Toda gravação exige justificativa quando aplicável e é validada novamente pela ferramenta.
 
 ## 6. Gerenciar chaves Ed25519
 
@@ -132,7 +140,7 @@ python3 -m mandos chave listar
 
 Abra a aba **Emissão**.
 
-1. Se G1–G5 estiverem pendentes, o quadro **Pendências para emissão** lista o que falta e o botão **Emitir certificado** fica desabilitado (o núcleo também bloquearia).
+1. Se qualquer um dos gates G1–G5 estiver pendente, o quadro **Pendências para emissão** lista o que falta e o botão **Emitir certificado** fica desabilitado (a ferramenta também bloquearia).
 2. Confira a norma exibida e a chave local detectada.
 3. Ajuste o **Emissor** (padrão `"equipe"`), se necessário. O revisor vem da revisão salva.
 4. Opcionalmente informe uma **Chave privada alternativa**. Sem caminho, usa a chave local padrão.
@@ -162,7 +170,7 @@ Clique em **Verificar certificado** na barra de título ou no botão equivalente
 O resultado aparece no próprio diálogo:
 
 - **válido**: estado de sucesso com esquema, emissor, revisor, repositório, commit, `tree_hash`, run, norma, ferramenta, datas, status, assinatura e fingerprint;
-- **inválido**: estado de erro com o `status` retornado pelo núcleo e o motivo (por exemplo `arquivo_nao_encontrado`, `json_invalido`, `campos_faltando`, `esquema_desconhecido`, `norma_desconhecida`, `tree_hash_invalido`, `run_divergente`, `certificado_revogado`, `expirado`, `gates_pendentes`, `chave_desconhecida` ou `assinatura_invalida`).
+- **inválido**: estado de erro com o `status` retornado pela ferramenta e o motivo (por exemplo `arquivo_nao_encontrado`, `json_invalido`, `campos_faltando`, `esquema_desconhecido`, `norma_desconhecida`, `tree_hash_invalido`, `run_divergente`, `certificado_revogado`, `expirado`, `gates_pendentes`, `chave_desconhecida` ou `assinatura_invalida`).
 
 A verificação roda em segundo plano e não bloqueia a janela.
 
@@ -203,6 +211,7 @@ Use `F5` se a run tiver sido alterada por outro terminal/CLI enquanto a janela e
 | Sintoma | Causa provável e solução |
 | --- | --- |
 | `mandos gui` mostra erro dizendo que requer GTK 3 e PyGObject | Instale `python3-gi`/`gir1.2-gtk-3.0` (Debian/Ubuntu) ou equivalentes; a CLI continua funcionando sem eles. |
+| Mandos não aparece no menu de aplicativos | Execute `./scripts/instalar-gui.sh` na raiz do repositório e confirme `~/.local/share/applications/mandos.desktop`; alguns ambientes atualizam o menu ao abrir e fechar a sessão. |
 | Erro de display indisponível | Execute em sessão gráfica com `DISPLAY` ou `WAYLAND_DISPLAY`; em SSH use encaminhamento X11 ou um display virtual. |
 | “Informe o nome da pessoa revisora antes de salvar” | Preencha o campo **Pessoa revisora** no topo da run; ele não é preenchido automaticamente. |
 | Decisão não salva | Escolha uma decisão no combo (não deixe em “Selecione uma decisão…”), preencha a justificativa e informe o revisor. |

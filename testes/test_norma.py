@@ -217,6 +217,97 @@ class TestNorma(CasoMandos):
                     if fragmento:
                         self.assertIn(fragmento, paginas[destino][1], f"Âncora quebrada: {pagina} -> {href}")
 
+    def test_site_comecar_traducao_e_escopo(self):
+        saida_dir = self._gerar_site()
+        paginas = {
+            "pt": (saida_dir / "index.html").read_text(encoding="utf-8"),
+            "en": (saida_dir / "en" / "index.html").read_text(encoding="utf-8"),
+            "es": (saida_dir / "es" / "index.html").read_text(encoding="utf-8"),
+        }
+        publico_esperado = {
+            "pt": "Para qualquer projeto, escrito por pessoas, por IA ou pelos dois.",
+            "en": "For any project, whether written by people, by AI or both.",
+            "es": "Para cualquier proyecto, escrito por personas, por IA o por ambos.",
+        }
+        notas_esperadas = {
+            "pt": "O Mandos não executa testes. A equipe pode executar testes por conta própria; isso é opcional e não afeta a elegibilidade no MVP. O foco é análise estática e decisões humanas.",
+            "en": "Mandos does not run tests. The team may run tests on its own; doing so is optional and does not affect eligibility in the MVP. The focus is static analysis and human decisions.",
+            "es": "Mandos no ejecuta pruebas. El equipo puede ejecutar pruebas por su cuenta; esto es opcional y no afecta la elegibilidad en el MVP. El enfoque es el análisis estático y las decisiones humanas.",
+        }
+        changelog_esperado = {
+            "pt": "Versão inicial da norma com gates G1–G6.",
+            "en": "Initial version of the standard with gates G1–G6.",
+            "es": "Versión inicial de la norma con gates G1–G6.",
+        }
+        for codigo, html_pagina in paginas.items():
+            for ident in (
+                "problema",
+                "como-funciona",
+                "aplicabilidade",
+                "certificado",
+                "comecar",
+                "uso",
+                "norma",
+            ):
+                self.assertIn(f'id="{ident}"', html_pagina, f"{codigo}:{ident}")
+            self.assertIn('class="hero-publico"', html_pagina, codigo)
+            self.assertIn('class="hero-aviso"', html_pagina, codigo)
+            self.assertIn('href="https://github.com/BrunoGiubilei/mandos"', html_pagina, codigo)
+            self.assertIn("./scripts/instalar-gui.sh", html_pagina, codigo)
+            self.assertIn('class="nota-argumentos"', html_pagina, codigo)
+            self.assertIn("--repo", html_pagina, codigo)
+            self.assertIn(publico_esperado[codigo], html_pagina, codigo)
+            self.assertIn(notas_esperadas[codigo], html_pagina, codigo)
+            self.assertIn(changelog_esperado[codigo], html_pagina, codigo)
+            self.assertNotIn("Execução de testes em produção é opcional", html_pagina, codigo)
+            self.assertNotIn("Initial MVP. Running tests in production", html_pagina, codigo)
+            self.assertNotIn("MVP inicial. La ejecución de pruebas en producción", html_pagina, codigo)
+            self.assertNotIn("&lt;certificado.json&gt;", html_pagina, codigo)
+            self.assertIn("python3 -m mandos chave gerar", html_pagina, codigo)
+            self.assertIn("mandos emitir --run-id", html_pagina, codigo)
+
+        self.assertIn(
+            "python3 -m mandos snapshot --repo /caminho/do/projeto --run-id revisao-2026",
+            paginas["pt"],
+        )
+        self.assertIn("python3 -m mandos analisar --repo revisao-2026", paginas["pt"])
+        self.assertIn("python3 -m mandos revisar revisao-2026", paginas["pt"])
+        self.assertIn("python3 -m mandos verificar revisao-2026", paginas["pt"])
+        self.assertIn("python3 -m mandos snapshot --repo /path/to/project --run-id review-2026", paginas["en"])
+        self.assertIn("python3 -m mandos verificar review-2026", paginas["en"])
+        self.assertIn("python3 -m mandos snapshot --repo /ruta/al/proyecto --run-id revision-2026", paginas["es"])
+        self.assertIn("python3 -m mandos verificar revision-2026", paginas["es"])
+
+        en = paginas["en"]
+        self.assertIn("View on GitHub", en)
+        self.assertIn("Read standard 0.1.0 (in Portuguese)", en)
+        self.assertIn("Standards (in Portuguese)", en)
+        self.assertIn("Read full limitations and scope (in Portuguese)", en)
+        self.assertIn("View checklist (in Portuguese)", en)
+        self.assertIn("Validation example (in Portuguese)", en)
+        self.assertIn("If any of gates G1–G5 is pending", en)
+        self.assertNotIn("Mandos Norm", en)
+        self.assertNotIn("construction prompts", en)
+        self.assertNotIn("consult norms", en)
+        self.assertNotIn("Versão inicial da norma", en)
+
+        es = paginas["es"]
+        self.assertIn("Ver en GitHub", es)
+        self.assertIn("gate (control obligatorio)", es)
+        self.assertIn("huella digital (fingerprint)", es)
+        self.assertIn("Normas (en portugués)", es)
+        self.assertIn("Leer las limitaciones y el alcance completos (en portugués)", es)
+        self.assertIn("Ver checklist (en portugués)", es)
+        self.assertIn("Ejemplo de validación (en portugués)", es)
+        self.assertIn("Si cualquiera de los gates G1–G5 está pendiente", es)
+        self.assertIn("Versión inicial de la norma con gates G1–G6.", es)
+        self.assertNotIn("Versão inicial da norma", es)
+
+        for codigo in ("en", "es"):
+            hub = (saida_dir / codigo / "documentacao" / "index.html").read_text(encoding="utf-8")
+            self.assertEqual(hub.count('class="doc-idioma"'), 8)
+            self.assertIn("(in Portuguese)" if codigo == "en" else "(en portugués)", hub)
+
     def test_nova_versao_embarcada_preserva_anterior_e_reemissao(self):
         repo = self.criar_repo(repo_com_achado())
         self.snapshot(repo, "run-v2")

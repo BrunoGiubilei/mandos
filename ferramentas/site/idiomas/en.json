@@ -14,8 +14,9 @@
     "como_funciona": "How it works",
     "aplicabilidade": "Applicability",
     "documentacao": "Documentation",
-    "normas": "Norms",
-    "github": "GitHub"
+    "normas": "Standards (in Portuguese)",
+    "github": "GitHub",
+    "comecar": "Get started"
   },
   "tema": {
     "alternar_para_claro": "Switch to light theme",
@@ -28,17 +29,20 @@
     "es": "Español"
   },
   "hero": {
-    "rotulo": "Open norm · version {versao}",
+    "rotulo": "Open standard · version {versao} · initial MVP",
     "titulo": "Human review that <em>leaves proof</em>.",
     "subtitulo": "Mandos takes a deterministic snapshot of a repository, runs read-only static analysis, requires identified human decisions, and issues a JSON certificate signed with Ed25519. If any mandatory gate is pending, issuance is blocked.",
-    "acao_primaria": "Read norm {versao} (in Portuguese)",
+    "acao_primaria": "Read standard {versao} (in Portuguese)",
     "acao_secundaria": "Understand the process",
     "meta": [
       "Python 3.12+",
       "Local and offline by default",
       "Never executes repository code",
       "CLI + optional GTK 3 GUI"
-    ]
+    ],
+    "publico": "For any project, whether written by people, by AI or both.",
+    "aviso": "The certificate is a verifiable self-declaration by the reviewing team, not a third-party seal.",
+    "acao_github": "View on GitHub"
   },
   "figuras": {
     "fluxo_num": "Fig. 1",
@@ -49,11 +53,11 @@
     "papeis_legenda": "The tool never fills in the reviewer, decision or justification automatically. The human gates are G3, G4 and G5.",
     "verif_num": "Fig. 3",
     "verif_titulo": "How the certificate is verified",
-    "verif_legenda": "Verification rebuilds the canonical JSON without the signature and checks schema, norm, tree hash, gates, validity, key and Ed25519 signature — locally and without network access."
+    "verif_legenda": "Verification rebuilds the canonical JSON without the signature and checks schema, standard, tree hash, gates, validity, key and Ed25519 signature — locally and without network access."
   },
   "diagramas": {
     "fluxo.titulo": "Mandos flow: from snapshot to seal",
-    "fluxo.desc": "Four stages: G1 snapshot and tree_hash, G2 static analysis, G3 to G5 identified human review, and G6 canonical JSON certificate signed with Ed25519. If G1 to G5 are pending, issuance is blocked.",
+    "fluxo.desc": "Four stages: G1 snapshot and tree_hash, G2 static analysis, G3 to G5 identified human review, and G6 canonical JSON certificate signed with Ed25519. If any of gates G1–G5 is pending, issuance is blocked.",
     "fluxo.g1_rotulo": "G1 · SNAPSHOT",
     "fluxo.g1_titulo": "Exact repository tree",
     "fluxo.g1_miudo": "deterministic SHA-256 tree_hash",
@@ -66,7 +70,7 @@
     "fluxo.g6_rotulo": "G6 · SEAL",
     "fluxo.g6_titulo": "Canonical JSON signed with Ed25519",
     "fluxo.g6_miudo": "Verifiable offline · public key and fingerprint",
-    "fluxo.alerta": "G1–G5 pending: seal issuance is blocked.",
+    "fluxo.alerta": "G1–G5: any pending gate blocks issuance.",
     "papeis.titulo": "Who decides what in the Mandos process",
     "papeis.desc": "The tool runs G1 snapshot and tree_hash, G2 inventory and static analysis, and G6 Ed25519 seal under an explicit command. An identified person runs G3 records, G4 traceability and G5 findings and risks, with a required name and justification.",
     "papeis.evidencias": "evidence",
@@ -87,7 +91,7 @@
     "papeis.pessoa": "PERSON",
     "papeis.pessoa_titulo": "Decisions and accountability",
     "papeis.g3_rotulo": "G3 · RECORDS",
-    "papeis.g3_titulo": "Requirements, ADRs and prompts",
+    "papeis.g3_titulo": "Requirements, ADRs and build prompts",
     "papeis.g3_miudo": "Record and justified confirmation",
     "papeis.g4_rotulo": "G4 · TRACEABILITY",
     "papeis.g4_titulo": "Matrix review",
@@ -98,7 +102,7 @@
     "papeis.pessoa_nota1": "Name and justification required.",
     "papeis.pessoa_nota2": "Nothing is filled in automatically.",
     "verif.titulo": "Verification chain for a Mandos certificate",
-    "verif.desc": "The canonical JSON certificate goes through four checks — canonical JSON rebuilt, schema/fields/norm, tree_hash/gates/validity and key/fingerprint/Ed25519 signature — and results in valid with exit 0 or invalid with status, reason and exit 1.",
+    "verif.desc": "The canonical JSON certificate goes through four checks — canonical JSON rebuilt, schema/fields/standard, tree_hash/gates/validity and key/fingerprint/Ed25519 signature — and results in valid with exit 0 or invalid with status, reason and exit 1.",
     "verif.entrada": "1 · INPUT",
     "verif.cert_rotulo": "CERTIFICATE",
     "verif.cert_titulo": "Canonical JSON",
@@ -109,7 +113,7 @@
     "verif.conferencias": "2 · CHECKS",
     "verif.item1_titulo": "Canonical JSON rebuilt",
     "verif.item1_miudo": "without the signature",
-    "verif.item2_titulo": "Schema, fields and norm",
+    "verif.item2_titulo": "Schema, fields and standard",
     "verif.item2_miudo": "known version",
     "verif.item3_titulo": "tree_hash, gates and expiry",
     "verif.item3_miudo": "expected run, expired, revoked",
@@ -144,11 +148,11 @@
   "gates": {
     "rotulo": "Gates G1–G6",
     "titulo": "Six gates, one rule: nothing passes without human review.",
-    "intro": "Each stage only advances when the previous criterion is met. The tool runs deterministic, verifiable operations; an identified person records decisions, confirmations and justifications. The core blocks issuance while G1–G5 are pending.",
+    "intro": "Each stage only advances when the previous criterion is met. The tool runs deterministic, verifiable operations; an identified person records decisions, confirmations and justifications. The tool blocks issuance if any of gates G1–G5 is pending.",
     "descricoes": {
       "G1": "Repository snapshot with SHA-256 tree hash",
       "G2": "Complete inventory of languages, files, modules and dependencies",
-      "G3": "Records of requirements, ADRs and construction prompts",
+      "G3": "Records of requirements, ADRs and build prompts",
       "G4": "Human review of the traceability matrix",
       "G5": "Records of findings, decisions and accepted risks",
       "G6": "Canonical JSON certificate generated and signed with a local Ed25519 key"
@@ -191,7 +195,8 @@
     ],
     "negativo_titulo": "It is not the right tool for…",
     "negativos": [
-      "It is not a complete SAST and does not replace dependency analysis, fuzzing or pentesting.",
+      "Mandos does not replace SAST or DAST: SAST analyzes code without executing it; DAST tests the running application. Mandos records the human review and the decisions made.",
+      "It does not replace dependency analysis, fuzzing or pentesting.",
       "It does not prove absence of defects or that the reviewed software is secure.",
       "It does not verify civil identity, independent timestamps or distributed revocation.",
       "It never executes code, tests, builds or hooks from the analyzed repository.",
@@ -208,7 +213,7 @@
       "Static findings and human decisions, with reviewer, justification and date.",
       "That gates G1–G5 were met before signing.",
       "Integrity of the canonical JSON and Ed25519 signature with the key fingerprint.",
-      "Norm, schema and minimum tool version used for issuance."
+      "Standard, schema and minimum tool version used for issuance."
     ],
     "limites_titulo": "The certificate does not prove",
     "limites": [
@@ -218,7 +223,7 @@
       "A timestamp issued by an independent third party.",
       "Distributed revocation or that the key has not been compromised."
     ],
-    "link_limitacoes": "Read full limitations and scope"
+    "link_limitacoes": "Read full limitations and scope (in Portuguese)"
   },
   "uso": {
     "rotulo": "Real workflow",
@@ -256,12 +261,12 @@
         "comentario": "5. signed issuance and verification",
         "linhas": [
           "python3 -m mandos emitir --run-id review-2026 --emissor \"Team\" --pdf",
-          "python3 -m mandos verificar review-2026 --caminho <certificate.json>"
+          "python3 -m mandos verificar review-2026"
         ]
       }
     ],
     "lateral_titulo": "There is also a desktop GUI",
-    "lateral_texto": "Create runs, filter findings, confirm gates, issue JSON/PDF, verify certificates, manage keys and consult norms with native widgets and the system theme.",
+    "lateral_texto": "Create runs, filter findings, confirm gates, issue JSON/PDF, verify certificates, manage keys and consult standards with native widgets and the system theme.",
     "lateral_links": [
       {
         "rotulo": "GUI usage guide (in Portuguese)",
@@ -276,12 +281,13 @@
         "slug": "exemplo-validacao"
       }
     ],
-    "lateral_nota": "Requires GTK 3 + PyGObject installed by the operating system; the CLI works without them."
+    "lateral_nota": "Requires GTK 3 + PyGObject installed by the operating system; the CLI works without them.",
+    "nota_argumentos": "In this example, --repo takes a path/URL for snapshot and the run ID for analisar; revisar and verificar take the run ID as a positional argument, and emitir uses --run-id."
   },
   "norma": {
-    "rotulo": "Current norm",
-    "titulo": "Mandos Norm {versao}",
-    "intro": "The norm defines the minimum process for issuing a Mandos certificate and remains versioned: published versions are never edited; rule changes go into a new version.",
+    "rotulo": "Current standard",
+    "titulo": "Mandos Standard {versao}",
+    "intro": "The standard defines the minimum process for issuing a Mandos certificate and remains versioned: published versions are never edited; rule changes go into a new version.",
     "fichas": {
       "versao": "Current version",
       "publicacao": "Published",
@@ -294,13 +300,17 @@
       "Owner"
     ],
     "acoes": {
-      "ler": "Read the norm",
-      "checklist": "View checklist",
+      "ler": "Read the standard (in Portuguese)",
+      "checklist": "View checklist (in Portuguese)",
       "regras": "regras.json",
-      "todas": "All norms"
+      "todas": "All standards (in Portuguese)"
     },
     "changelog_titulo": "History",
-    "nota_idioma": "The official normative text is in Portuguese."
+    "nota_idioma": "The official standard text is in Portuguese.",
+    "notas": "Mandos does not run tests. The team may run tests on its own; doing so is optional and does not affect eligibility in the MVP. The focus is static analysis and human decisions.",
+    "changelog": {
+      "0.1.0": "Initial version of the standard with gates G1–G6."
+    }
   },
   "docs": {
     "rotulo": "Documentation",
@@ -358,13 +368,14 @@
         "descricao": "Roles, modules, security invariants and trust boundaries."
       },
       "norma": {
-        "titulo": "Norm and versioning",
-        "descricao": "Contents of each version, commands, static site and how to publish a new norm."
+        "titulo": "Standard and versioning",
+        "descricao": "Contents of each version, commands, static site and how to publish a new standard."
       }
     },
-    "nota_docs_pt": "The detailed technical documentation is available in Portuguese. Official normative documents are also published in Portuguese; this overview in English and Spanish summarizes the purpose, process and limitations.",
-    "nota_normas_pt": "The official normative text is in Portuguese. The norm, checklist and JSON rules below are the published, versioned source.",
-    "abrir_documento": "Open document"
+    "nota_docs_pt": "The detailed technical documentation is available in Portuguese. Official standard documents are also published in Portuguese; this overview in English and Spanish summarizes the purpose, process and limitations.",
+    "nota_normas_pt": "The official standard text is in Portuguese. The standard, checklist and JSON rules below are the published, versioned source.",
+    "abrir_documento": "Open document",
+    "idioma_destino": "in Portuguese"
   },
   "rodape": {
     "descricao": "Reproducible evidence, explicit human review and verifiable process certificates. A local, open project with no external service dependencies at runtime.",
@@ -373,40 +384,87 @@
     "links": {
       "visao": "Overview",
       "docs": "Documentation",
-      "normas": "Norms",
+      "normas": "Standards (in Portuguese)",
       "exemplo": "Validation example (in Portuguese)",
       "github": "GitHub repository",
       "licenca": "MIT License",
-      "norma_json": "Norms JSON index"
+      "norma_json": "Standards JSON index"
     },
-    "fim": "Mandos · Norm {versao} · MIT License · Static site generated by ferramentas/gerar-site.py"
+    "fim": "Mandos · Standard {versao} · MIT License · Static site generated by ferramentas/gerar-site.py"
   },
   "paginas": {
     "docs_titulo": "Documentation — Mandos",
     "docs_descricao": "Mandos technical documentation: review workflow, certificate, limitations, architecture, desktop GUI and usage guide.",
-    "normas_titulo": "Mandos Norms — published versions",
-    "normas_descricao": "Published versions of the Mandos Norm, with norm, checklist and JSON rules.",
-    "normas_intro": "Each norm version remains published with its normative text, checklist and rules. Historical versions remain available for consultation and old certificates remain verifiable.",
+    "normas_titulo": "Mandos Standards — published versions",
+    "normas_descricao": "Published versions of the Mandos Standard, with standard, checklist and JSON rules.",
+    "normas_intro": "Each standard version remains published with its standard text, checklist and rules. Historical versions remain available for consultation and old certificates remain verifiable.",
     "normas_vigente": "current",
     "normas_historica": "historical",
     "normas_publicada": "Published on {data}",
     "normas_links": {
-      "norma": "Norm",
+      "norma": "Standard",
       "checklist": "Checklist",
       "regras": "regras.json",
       "estaticas": "regras_estaticas.json"
     },
     "migalhas_inicio": "Home",
     "migalhas_documentacao": "Documentation",
-    "migalhas_normas": "Norms",
+    "migalhas_normas": "Standards",
     "docs_lateral_titulo": "Documentation",
     "docs_sumario_titulo": "On this page",
-    "norma_doc_rotulo": "Normative document",
+    "norma_doc_rotulo": "Standard document",
     "checklist_doc_rotulo": "Operational checklist",
-    "norma_h1": "Mandos Norm {versao}",
-    "checklist_h1": "Mandos Norm {versao} Checklist",
-    "normas_lateral_titulo": "Norms",
+    "norma_h1": "Mandos Standard {versao}",
+    "checklist_h1": "Mandos Standard {versao} Checklist",
+    "normas_lateral_titulo": "Standards",
     "normas_docs_titulo": "Documents in this version",
-    "abrir_norma": "Read norm {versao}"
+    "abrir_norma": "Read standard {versao}"
+  },
+  "comecar": {
+    "rotulo": "Get started",
+    "titulo": "From clone to app menu shortcut.",
+    "intro": "Mandos is not published on PyPI. These are the real steps from the repository; the Mandos script does not install system packages or use sudo.",
+    "passos": [
+      {
+        "titulo": "Clone the repository",
+        "texto": "Get the code and enter the folder.",
+        "comando": [
+          "git clone https://github.com/BrunoGiubilei/mandos.git",
+          "cd mandos"
+        ]
+      },
+      {
+        "titulo": "Prepare the environment",
+        "texto": "Create a venv with access to system packages (needed for GTK) and install Mandos in editable mode.",
+        "comando": [
+          "python3 -m venv --system-site-packages .venv",
+          ". .venv/bin/activate",
+          "pip install -e ."
+        ]
+      },
+      {
+        "titulo": "Use the CLI",
+        "texto": "With the venv active, the mandos command is available; from the repository root, python3 -m mandos also works.",
+        "comando": [
+          "mandos --help"
+        ]
+      },
+      {
+        "titulo": "Open the GUI and create the shortcut",
+        "texto": "Install GTK 3 + PyGObject from system packages (for example, python3-gi and gir1.2-gtk-3.0). The script prepares the venv, installs Mandos and creates the application menu entry; it does not use sudo or install system packages.",
+        "comando": [
+          "./scripts/instalar-gui.sh"
+        ]
+      }
+    ],
+    "depois_titulo": "After the script",
+    "depois": "Look for Mandos in the application menu or run mandos gui with the venv active. The shortcut is at ~/.local/share/applications/mandos.desktop and the launcher at ~/.local/bin/mandos-gui.",
+    "requisitos_titulo": "Requirements",
+    "requisitos": [
+      "Python 3.12 or newer",
+      "git on PATH for snapshots",
+      "cryptography>=43 (installed by pip in the venv)",
+      "GTK 3 + PyGObject only for the GUI"
+    ]
   }
 }

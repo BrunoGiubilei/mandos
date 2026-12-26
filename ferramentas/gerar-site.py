@@ -353,6 +353,7 @@ def _links_site(
         "problema": ancora("problema"),
         "como_funciona": ancora("como-funciona"),
         "aplicabilidade": ancora("aplicabilidade"),
+        "comecar": ancora("comecar"),
         "documentacao": documentacao or f"{prefixo}documentacao/index.html",
         "normas": normas_url or f"{prefixo}normas/index.html",
         "exemplo": exemplo or f"{prefixo}documentacao/exemplo-validacao.html",
@@ -381,6 +382,7 @@ def pagina(
         ("problema", "problema"),
         ("como_funciona", "como_funciona"),
         ("aplicabilidade", "aplicabilidade"),
+        ("comecar", "comecar"),
         ("documentacao", "documentacao"),
         ("normas", "normas"),
     ]
@@ -595,14 +597,37 @@ def _html_home(
     )
 
     acoes_norma = textos["norma"]["acoes"]
-    changelog_html = "".join(
-        f"<li><strong>{html.escape(str(item.get('versao', '')))}</strong> · "
-        f"{html.escape(str(item.get('data', '')))} — {html.escape(str(item.get('notas', '')))}</li>"
-        for item in (regras.get("changelog") or [])
-    )
+    changelog_traduzido = textos["norma"].get("changelog") or {}
+    changelog_itens: list[str] = []
+    for item in regras.get("changelog") or []:
+        versao_item = str(item.get("versao", ""))
+        notas_item = changelog_traduzido.get(versao_item) or item.get("notas", "")
+        changelog_itens.append(
+            f"<li><strong>{html.escape(versao_item)}</strong> · "
+            f"{html.escape(str(item.get('data', '')))} — {html.escape(str(notas_item))}</li>"
+        )
+    changelog_html = "".join(changelog_itens)
+    notas_norma = textos["norma"].get("notas") or str(regras.get("notas", ""))
     nota_idioma = ""
     if textos["idioma"] != "pt-BR":
         nota_idioma = f'<p class="nota" style="margin-top:1.2rem">{html.escape(textos["norma"]["nota_idioma"])}</p>'
+
+    comecar = textos["comecar"]
+    passos_html = "".join(
+        f"<li><h3>{html.escape(passo['titulo'])}</h3>"
+        f"<p>{html.escape(passo['texto'])}</p>"
+        f"<pre class=\"bloco-comando\"><code>{html.escape(chr(10).join(passo['comando']))}</code></pre>"
+        "</li>"
+        for passo in comecar["passos"]
+    )
+    requisitos_html = "".join(
+        f"<li>{html.escape(item)}</li>" for item in comecar["requisitos"]
+    )
+    nota_argumentos = ""
+    if textos["uso"].get("nota_argumentos"):
+        nota_argumentos = (
+            f'<p class="nota-argumentos">{html.escape(textos["uso"]["nota_argumentos"])}</p>'
+        )
 
     return f"""
 <section class="hero">
@@ -614,7 +639,10 @@ def _html_home(
 <div class="hero-acoes">
 <a class="botao botao-primario" href="{prefixo}normas/{html.escape(atual)}/norma.html">{html.escape(textos['hero']['acao_primaria'].format(versao=atual))}</a>
 <a class="botao" href="#como-funciona">{html.escape(textos['hero']['acao_secundaria'])}</a>
+<a class="botao" href="{html.escape(links_nav['github'])}" rel="noopener">{html.escape(textos['hero']['acao_github'])}</a>
 </div>
+<p class="hero-publico">{html.escape(textos['hero']['publico'])}</p>
+<p class="hero-aviso">{html.escape(textos['hero']['aviso'])}</p>
 <ul class="hero-meta">{meta_html}</ul>
 </div>
 <div>{fig_fluxo}</div>
@@ -685,7 +713,25 @@ def _html_home(
 </div>
 </section>
 
-<section class="secao secao-alt" id="uso">
+<section class="secao secao-alt" id="comecar">
+<div class="envoltura">
+<header class="secao-cabecalho">
+<div><p class="rotulo">{html.escape(comecar['rotulo'])}</p><h2>{html.escape(comecar['titulo'])}</h2></div>
+<p class="secao-intro">{html.escape(comecar['intro'])}</p>
+</header>
+<div class="comecar-grade">
+<ol class="comecar-passos">{passos_html}</ol>
+<aside class="cartao-lateral comecar-requisitos">
+<h3>{html.escape(comecar['requisitos_titulo'])}</h3>
+<ul class="lista-requisitos">{requisitos_html}</ul>
+<h3>{html.escape(comecar['depois_titulo'])}</h3>
+<p>{html.escape(comecar['depois'])}</p>
+</aside>
+</div>
+</div>
+</section>
+
+<section class="secao" id="uso">
 <div class="envoltura">
 <header class="secao-cabecalho">
 <div><p class="rotulo">{html.escape(textos['uso']['rotulo'])}</p><h2>{html.escape(textos['uso']['titulo'])}</h2></div>
@@ -700,10 +746,11 @@ def _html_home(
 <p style="margin-top:1rem;font-size:.82rem">{html.escape(textos['uso']['lateral_nota'])}</p>
 </aside>
 </div>
+{nota_argumentos}
 </div>
 </section>
 
-<section class="secao" id="norma">
+<section class="secao secao-alt" id="norma">
 <div class="envoltura">
 <header class="secao-cabecalho">
 <div><p class="rotulo">{html.escape(textos['norma']['rotulo'])}</p><h2>{html.escape(textos['norma']['titulo'].format(versao=atual))}</h2></div>
@@ -717,7 +764,7 @@ def _html_home(
 <dt>{html.escape(textos['norma']['fichas']['esquema'])}</dt><dd>{html.escape(str(regras.get('esquema_certificado', '—')))}</dd>
 <dt>{html.escape(textos['norma']['fichas']['ferramenta'])}</dt><dd>{html.escape(str(regras.get('ferramenta_minima', '—')))}</dd>
 </dl>
-<p>{html.escape(str(regras.get('notas', '')))}</p>
+<p>{html.escape(str(notas_norma))}</p>
 {nota_idioma}
 <div class="acoes-linha">
 <a class="botao botao-primario" href="{prefixo}normas/{html.escape(atual)}/norma.html">{html.escape(acoes_norma['ler'])}</a>
@@ -758,10 +805,16 @@ def _html_docs_hub(textos: dict, *, link_documento) -> str:
                 "exemplo-validacao",
                 "limitacoes",
             ) else textos["docs"]["meta_ferramenta"]
+            anotacao_idioma = textos["docs"].get("idioma_destino") or ""
+            sufixo_idioma = (
+                f' <span class="doc-idioma">({html.escape(anotacao_idioma)})</span>'
+                if anotacao_idioma
+                else ""
+            )
             cartoes.append(
                 f'<a class="doc-cartao" href="{link_documento(slug)}">'
                 f'<span class="doc-meta">{html.escape(meta_grupo)}</span>'
-                f"<h3>{html.escape(meta['titulo'])}</h3>"
+                f"<h3>{html.escape(meta['titulo'])}{sufixo_idioma}</h3>"
                 f"<p>{html.escape(meta['descricao'])}</p></a>"
             )
         grupos_html.append(

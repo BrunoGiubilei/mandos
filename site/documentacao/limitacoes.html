@@ -465,6 +465,24 @@ svg {
   margin-bottom: 2rem;
 }
 
+.hero-publico {
+  max-width: 38em;
+  margin: 0 0 0.85rem;
+  font-size: 1.02rem;
+  font-weight: 600;
+  color: var(--tinta);
+}
+
+.hero-aviso {
+  max-width: 40em;
+  margin: 0 0 1.5rem;
+  padding-left: 0.85rem;
+  border-left: 2px solid var(--alerta-linha);
+  font-size: 0.86rem;
+  line-height: 1.55;
+  color: var(--tinta-suave);
+}
+
 .hero-meta {
   display: flex;
   flex-wrap: wrap;
@@ -910,6 +928,98 @@ svg {
 
 .lista-links a:hover {
   border-bottom-color: var(--acento);
+}
+
+/* Começar */
+.comecar-grade {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.65fr);
+  gap: 1.5rem;
+  align-items: start;
+}
+
+.comecar-passos {
+  display: grid;
+  gap: 1px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border: 1px solid var(--linha);
+  border-radius: 4px;
+  background: var(--linha);
+  counter-reset: passo;
+  overflow: hidden;
+}
+
+.comecar-passos > li {
+  padding: 1.15rem 1.25rem 1.25rem;
+  background: var(--papel);
+  counter-increment: passo;
+}
+
+.comecar-passos > li::before {
+  content: counter(passo, decimal-leading-zero);
+  display: block;
+  margin-bottom: 0.3rem;
+  font-family: var(--mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.08em;
+  color: var(--acento);
+}
+
+.comecar-passos h3 {
+  margin: 0 0 0.4rem;
+  font-size: 1.18rem;
+}
+
+.comecar-passos p {
+  margin: 0 0 0.8rem;
+  font-size: 0.93rem;
+  color: var(--tinta-suave);
+}
+
+.bloco-comando {
+  margin: 0;
+  padding: 0.75rem 0.9rem;
+  border-radius: 3px;
+  background: var(--terminal-fundo);
+  color: var(--terminal-texto);
+  overflow-x: auto;
+  font-family: var(--mono);
+  font-size: 0.78rem;
+  line-height: 1.65;
+}
+
+.bloco-comando code {
+  font-family: inherit;
+  white-space: pre;
+}
+
+.comecar-requisitos h3:not(:first-child) {
+  margin-top: 1.3rem;
+}
+
+.lista-requisitos {
+  display: grid;
+  gap: 0.35rem;
+  margin: 0.5rem 0 0;
+  padding-left: 1.1rem;
+  font-size: 0.9rem;
+  color: var(--tinta-suave);
+}
+
+.nota-argumentos {
+  max-width: 78ch;
+  margin: 1rem 0 0;
+  font-size: 0.85rem;
+  color: var(--tinta-suave);
+}
+
+.doc-idioma {
+  font-family: var(--sans);
+  font-size: 0.68em;
+  font-weight: 400;
+  color: var(--tinta-suave);
 }
 
 /* Norma na homepage */
@@ -1685,6 +1795,7 @@ svg {
   .secao-cabecalho,
   .papeis-grade,
   .aplicabilidade-grade,
+  .comecar-grade,
   .uso-grade,
   .norma-destaque {
     grid-template-columns: 1fr;
@@ -1826,6 +1937,7 @@ svg {
 <a href="../index.html#problema">Problema</a>
 <a href="../index.html#como-funciona">Como funciona</a>
 <a href="../index.html#aplicabilidade">Aplicabilidade</a>
+<a href="../index.html#comecar">Começar</a>
 <a href="index.html" aria-current="page">Documentação</a>
 <a href="../normas/index.html">Normas</a>
 </nav>
@@ -1852,7 +1964,7 @@ svg {
 <aside class="lateral-doc">
 <h2>Documentação</h2>
 <ul><li><a href="fluxo-revisao.html">Fluxo de revisão humana</a></li><li><a href="certificado.html">Certificado Mandos</a></li><li><a href="exemplo-validacao.html">Exemplo de validação ponta a ponta</a></li><li><a href="limitacoes.html" aria-current="page">Limitações e autodeclaração</a></li><li><a href="guia-uso.html">Guia de uso da interface gráfica</a></li><li><a href="interface-grafica.html">Interface gráfica GTK 3</a></li><li><a href="arquitetura.html">Arquitetura do Mandos</a></li><li><a href="norma.html">Norma e versionamento</a></li></ul>
-<h2>Nesta página</h2><ul><li class="sumario-nivel-2"><a href="#autodeclaracao-nao-auditoria-independente">Autodeclaração, não auditoria independente</a></li><li class="sumario-nivel-2"><a href="#analise-estatica">Análise estática</a></li><li class="sumario-nivel-2"><a href="#limites-do-snapshot">Limites do snapshot</a></li><li class="sumario-nivel-2"><a href="#revisao-humana">Revisão humana</a></li><li class="sumario-nivel-2"><a href="#chaves-e-verificacao">Chaves e verificação</a></li><li class="sumario-nivel-2"><a href="#interface-grafica">Interface gráfica</a></li><li class="sumario-nivel-2"><a href="#escopo-do-mvp">Escopo do MVP</a></li></ul>
+<h2>Nesta página</h2><ul><li class="sumario-nivel-2"><a href="#autodeclaracao-nao-auditoria-independente">Autodeclaração, não auditoria independente</a></li><li class="sumario-nivel-2"><a href="#analise-estatica">Análise estática</a></li><li class="sumario-nivel-2"><a href="#testes-sast-e-dast">Testes, SAST e DAST</a></li><li class="sumario-nivel-2"><a href="#limites-do-snapshot">Limites do snapshot</a></li><li class="sumario-nivel-2"><a href="#revisao-humana">Revisão humana</a></li><li class="sumario-nivel-2"><a href="#chaves-e-verificacao">Chaves e verificação</a></li><li class="sumario-nivel-2"><a href="#interface-grafica">Interface gráfica</a></li><li class="sumario-nivel-2"><a href="#escopo-do-mvp">Escopo do MVP</a></li></ul>
 </aside>
 <article class="conteudo">
 <h1 id="limitacoes-e-autodeclaracao">Limitações e autodeclaração</h1>
@@ -1875,6 +1987,8 @@ svg {
 <li>Por padrão, arquivos de documentação (<code>.md</code>, <code>.markdown</code>, <code>.rst</code>, <code>.txt</code>, <code>.adoc</code>) não são alvo das regras estáticas, pois exemplos e comandos ilustrativos geram ruído; uma regra pode optar por incluí-los com <code>incluir_documentacao: true</code> ou restringir-se por <code>extensoes</code>.</li>
 <li>Arquivos binários, acima do limite de leitura (2 MiB por padrão), symlinks e diretórios ignorados (<code>node_modules</code>, <code>.venv</code>, <code>dist</code>, <code>build</code>, caches) não são analisados.</li>
 </ul>
+<h2 id="testes-sast-e-dast">Testes, SAST e DAST</h2>
+<p>O Mandos não executa testes, builds, hooks ou scripts do repositório. A equipe pode executar testes por conta própria; isso é opcional e não afeta a elegibilidade no MVP. O Mandos também não substitui SAST nem DAST: SAST analisa o código sem executá-lo; DAST testa a aplicação em execução. O que o Mandos registra é a revisão humana e as decisões tomadas.</p>
 <h2 id="limites-do-snapshot">Limites do snapshot</h2>
 <ul>
 <li>O <code>tree_hash</code> cobre o conteúdo extraído (diretórios, arquivos e symlinks), excluindo <code>.git</code>. Ele não inclui metadados Git como histórico, submodules ou atributos não materializados.</li>
@@ -1903,7 +2017,7 @@ svg {
 <li>A aparência depende do tema, fontes e ícones do ambiente gráfico; o Mandos não define paleta fixa nem tema próprio.</li>
 <li>A lista lateral varre apenas <code>${XDG_DATA_HOME:-~/.local/share}/mandos/runs/</code>. Runs criadas com <code>--output</code>/diretório de saída fora do XDG podem ser abertas por <code>mandos gui --run-id &lt;caminho&gt;</code> na sessão, mas não aparecem na lista lateral após reiniciar.</li>
 <li>Operações em andamento bloqueiam o fechamento da janela e não são retomadas após encerrar o processo; não há fila persistente de tarefas.</li>
-<li>Não há empacotamento <code>.desktop</code>/Flatpak, múltiplas janelas coordenadas, exclusão de runs, edição de regras estáticas nem revogação pela GUI nesta fase.</li>
+<li>Não há pacote Flatpak, múltiplas janelas coordenadas, exclusão de runs, edição de regras estáticas nem revogação pela GUI nesta fase. O atalho <code>.desktop</code> no menu de aplicativos pode ser criado localmente por <code>scripts/instalar-gui.sh</code>.</li>
 </ul>
 <h2 id="escopo-do-mvp">Escopo do MVP</h2>
 <ul>

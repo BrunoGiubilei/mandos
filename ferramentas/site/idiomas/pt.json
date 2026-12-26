@@ -15,7 +15,8 @@
     "aplicabilidade": "Aplicabilidade",
     "documentacao": "Documentação",
     "normas": "Normas",
-    "github": "GitHub"
+    "github": "GitHub",
+    "comecar": "Começar"
   },
   "tema": {
     "alternar_para_claro": "Alternar para tema claro",
@@ -28,9 +29,9 @@
     "es": "Español"
   },
   "hero": {
-    "rotulo": "Norma aberta · versão {versao}",
+    "rotulo": "Norma aberta · versão {versao} · MVP inicial",
     "titulo": "Revisão humana que <em>deixa prova</em>.",
-    "subtitulo": "O Mandos tira um snapshot determinístico de um repositório, aplica análise estática somente leitura, exige decisões humanas identificadas e emite um certificado JSON assinado com Ed25519. Se um gate obrigatório estiver pendente, a emissão é bloqueada.",
+    "subtitulo": "O Mandos tira um snapshot determinístico de um repositório, aplica análise estática somente leitura, exige decisões humanas identificadas e emite um certificado JSON assinado com Ed25519. Se qualquer gate obrigatório estiver pendente, a emissão é bloqueada.",
     "acao_primaria": "Ler a norma {versao}",
     "acao_secundaria": "Entender o processo",
     "meta": [
@@ -38,7 +39,10 @@
       "Local e offline por padrão",
       "Não executa código do repositório",
       "CLI + GUI GTK 3 opcional"
-    ]
+    ],
+    "publico": "Para qualquer projeto, escrito por pessoas, por IA ou pelos dois.",
+    "aviso": "O certificado é uma autodeclaração verificável da equipe revisora, não um selo de terceiro.",
+    "acao_github": "Ver no GitHub"
   },
   "figuras": {
     "fluxo_num": "Fig. 1",
@@ -53,7 +57,7 @@
   },
   "diagramas": {
     "fluxo.titulo": "Fluxo do Mandos: do snapshot ao selo",
-    "fluxo.desc": "Quatro etapas: G1 snapshot e tree_hash, G2 análise estática, G3 a G5 revisão humana identificada, e G6 certificado JSON canônico assinado com Ed25519. Se G1 a G5 estiverem pendentes, a emissão é bloqueada.",
+    "fluxo.desc": "Quatro etapas: G1 snapshot e tree_hash, G2 análise estática, G3 a G5 revisão humana identificada, e G6 certificado JSON canônico assinado com Ed25519. Se qualquer um dos gates G1–G5 estiver pendente, a emissão é bloqueada.",
     "fluxo.g1_rotulo": "G1 · SNAPSHOT",
     "fluxo.g1_titulo": "Árvore exata do repositório",
     "fluxo.g1_miudo": "tree_hash SHA-256 determinístico",
@@ -66,7 +70,7 @@
     "fluxo.g6_rotulo": "G6 · SELO",
     "fluxo.g6_titulo": "JSON canônico assinado com Ed25519",
     "fluxo.g6_miudo": "Verificável offline · chave pública e fingerprint",
-    "fluxo.alerta": "G1–G5 pendente: a emissão do selo é bloqueada.",
+    "fluxo.alerta": "G1–G5: qualquer gate pendente bloqueia a emissão.",
     "papeis.titulo": "Quem decide o quê no processo Mandos",
     "papeis.desc": "A ferramenta executa G1 snapshot e tree_hash, G2 inventário e análise estática, e G6 selo Ed25519 sob comando explícito. Uma pessoa identificada executa G3 registros, G4 rastreabilidade e G5 achados e riscos, com nome e justificativa obrigatórios.",
     "papeis.evidencias": "evidências",
@@ -144,7 +148,7 @@
   "gates": {
     "rotulo": "Gates G1–G6",
     "titulo": "Seis gates, uma regra: nada passa sem revisão humana.",
-    "intro": "Cada etapa só avança quando o critério anterior está atendido. A ferramenta faz operações determinísticas e verificáveis; a pessoa identificada registra decisões, confirmações e justificativas. O núcleo bloqueia a emissão enquanto G1–G5 estiverem pendentes.",
+    "intro": "Cada etapa só avança quando o critério anterior está atendido. A ferramenta faz operações determinísticas e verificáveis; a pessoa identificada registra decisões, confirmações e justificativas. A ferramenta bloqueia a emissão se qualquer um dos gates G1–G5 estiver pendente.",
     "descricoes": {
       "G1": "Snapshot do repositório com hash da árvore SHA-256",
       "G2": "Inventário completo de linguagens, arquivos, módulos e dependências",
@@ -191,7 +195,8 @@
     ],
     "negativo_titulo": "Não é a ferramenta certa para…",
     "negativos": [
-      "Não é um SAST completo nem substitui análise de dependências, fuzzing ou pentest.",
+      "Não substitui SAST nem DAST: SAST analisa o código sem executá-lo; DAST testa a aplicação em execução. O Mandos registra a revisão humana e as decisões tomadas.",
+      "Não substitui análise de dependências, fuzzing ou pentesting.",
       "Não prova ausência de defeitos nem segurança do software revisado.",
       "Não verifica identidade civil, carimbo de tempo independente ou revogação distribuída.",
       "Não executa código, testes, builds ou hooks do repositório analisado.",
@@ -256,7 +261,7 @@
         "comentario": "5. emissão assinada e verificação",
         "linhas": [
           "python3 -m mandos emitir --run-id revisao-2026 --emissor \"Equipe\" --pdf",
-          "python3 -m mandos verificar revisao-2026 --caminho <certificado.json>"
+          "python3 -m mandos verificar revisao-2026"
         ]
       }
     ],
@@ -276,7 +281,8 @@
         "slug": "exemplo-validacao"
       }
     ],
-    "lateral_nota": "Requer GTK 3 + PyGObject instalados pelo sistema; a CLI funciona sem eles."
+    "lateral_nota": "Requer GTK 3 + PyGObject instalados pelo sistema; a CLI funciona sem eles.",
+    "nota_argumentos": "No exemplo, --repo recebe um caminho/URL no snapshot e o ID da run no analisar; revisar e verificar recebem o ID como argumento posicional e emitir usa --run-id."
   },
   "norma": {
     "rotulo": "Norma vigente",
@@ -300,7 +306,11 @@
       "todas": "Todas as normas"
     },
     "changelog_titulo": "Histórico",
-    "nota_idioma": "O texto normativo oficial está em português."
+    "nota_idioma": "O texto normativo oficial está em português.",
+    "notas": "O Mandos não executa testes. A equipe pode executar testes por conta própria; isso é opcional e não afeta a elegibilidade no MVP. O foco é análise estática e decisões humanas.",
+    "changelog": {
+      "0.1.0": "Versão inicial da norma com gates G1–G6."
+    }
   },
   "docs": {
     "rotulo": "Documentação",
@@ -364,7 +374,8 @@
     },
     "nota_docs_pt": "A documentação técnica detalhada está disponível em português. Os documentos normativos oficiais também são publicados em português; esta visão geral em inglês e espanhol resume o propósito, o processo e as limitações.",
     "nota_normas_pt": "O texto normativo oficial está em português. A norma, o checklist e as regras JSON abaixo são a fonte publicada e versionada.",
-    "abrir_documento": "Abrir documento"
+    "abrir_documento": "Abrir documento",
+    "idioma_destino": ""
   },
   "rodape": {
     "descricao": "Evidências reproduzíveis, revisão humana explícita e certificados de processo verificáveis. Projeto local, aberto e sem dependência de serviços externos em tempo de execução.",
@@ -408,5 +419,52 @@
     "normas_lateral_titulo": "Normas",
     "normas_docs_titulo": "Documentos desta versão",
     "abrir_norma": "Ler norma {versao}"
+  },
+  "comecar": {
+    "rotulo": "Começar",
+    "titulo": "Do clone ao atalho no menu.",
+    "intro": "O Mandos não está publicado no PyPI. Estes são os passos reais a partir do repositório; o script do Mandos não instala pacotes do sistema nem usa sudo.",
+    "passos": [
+      {
+        "titulo": "Clonar o repositório",
+        "texto": "Obtenha o código e entre na pasta.",
+        "comando": [
+          "git clone https://github.com/BrunoGiubilei/mandos.git",
+          "cd mandos"
+        ]
+      },
+      {
+        "titulo": "Preparar o ambiente",
+        "texto": "Crie um venv com acesso aos pacotes do sistema (necessário para o GTK) e instale o Mandos em modo editável.",
+        "comando": [
+          "python3 -m venv --system-site-packages .venv",
+          ". .venv/bin/activate",
+          "pip install -e ."
+        ]
+      },
+      {
+        "titulo": "Usar a CLI",
+        "texto": "Com o venv ativo, o comando mandos fica disponível; na raiz do repositório, python3 -m mandos também funciona.",
+        "comando": [
+          "mandos --help"
+        ]
+      },
+      {
+        "titulo": "Abrir a GUI e criar o atalho",
+        "texto": "Instale GTK 3 + PyGObject pelos pacotes do sistema (por exemplo, python3-gi e gir1.2-gtk-3.0). O script prepara o venv, instala o Mandos e cria a entrada no menu de aplicativos; ele não usa sudo nem instala pacotes do sistema.",
+        "comando": [
+          "./scripts/instalar-gui.sh"
+        ]
+      }
+    ],
+    "depois_titulo": "Depois do script",
+    "depois": "Procure Mandos no menu de aplicativos ou execute mandos gui com o venv ativo. O atalho fica em ~/.local/share/applications/mandos.desktop e o lançador em ~/.local/bin/mandos-gui.",
+    "requisitos_titulo": "Requisitos",
+    "requisitos": [
+      "Python 3.12 ou superior",
+      "git no PATH para snapshots",
+      "cryptography>=43 (instalado pelo pip no venv)",
+      "GTK 3 + PyGObject apenas para a GUI"
+    ]
   }
 }

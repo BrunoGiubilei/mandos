@@ -468,6 +468,24 @@ svg {
   margin-bottom: 2rem;
 }
 
+.hero-publico {
+  max-width: 38em;
+  margin: 0 0 0.85rem;
+  font-size: 1.02rem;
+  font-weight: 600;
+  color: var(--tinta);
+}
+
+.hero-aviso {
+  max-width: 40em;
+  margin: 0 0 1.5rem;
+  padding-left: 0.85rem;
+  border-left: 2px solid var(--alerta-linha);
+  font-size: 0.86rem;
+  line-height: 1.55;
+  color: var(--tinta-suave);
+}
+
 .hero-meta {
   display: flex;
   flex-wrap: wrap;
@@ -913,6 +931,98 @@ svg {
 
 .lista-links a:hover {
   border-bottom-color: var(--acento);
+}
+
+/* Começar */
+.comecar-grade {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.65fr);
+  gap: 1.5rem;
+  align-items: start;
+}
+
+.comecar-passos {
+  display: grid;
+  gap: 1px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border: 1px solid var(--linha);
+  border-radius: 4px;
+  background: var(--linha);
+  counter-reset: passo;
+  overflow: hidden;
+}
+
+.comecar-passos > li {
+  padding: 1.15rem 1.25rem 1.25rem;
+  background: var(--papel);
+  counter-increment: passo;
+}
+
+.comecar-passos > li::before {
+  content: counter(passo, decimal-leading-zero);
+  display: block;
+  margin-bottom: 0.3rem;
+  font-family: var(--mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.08em;
+  color: var(--acento);
+}
+
+.comecar-passos h3 {
+  margin: 0 0 0.4rem;
+  font-size: 1.18rem;
+}
+
+.comecar-passos p {
+  margin: 0 0 0.8rem;
+  font-size: 0.93rem;
+  color: var(--tinta-suave);
+}
+
+.bloco-comando {
+  margin: 0;
+  padding: 0.75rem 0.9rem;
+  border-radius: 3px;
+  background: var(--terminal-fundo);
+  color: var(--terminal-texto);
+  overflow-x: auto;
+  font-family: var(--mono);
+  font-size: 0.78rem;
+  line-height: 1.65;
+}
+
+.bloco-comando code {
+  font-family: inherit;
+  white-space: pre;
+}
+
+.comecar-requisitos h3:not(:first-child) {
+  margin-top: 1.3rem;
+}
+
+.lista-requisitos {
+  display: grid;
+  gap: 0.35rem;
+  margin: 0.5rem 0 0;
+  padding-left: 1.1rem;
+  font-size: 0.9rem;
+  color: var(--tinta-suave);
+}
+
+.nota-argumentos {
+  max-width: 78ch;
+  margin: 1rem 0 0;
+  font-size: 0.85rem;
+  color: var(--tinta-suave);
+}
+
+.doc-idioma {
+  font-family: var(--sans);
+  font-size: 0.68em;
+  font-weight: 400;
+  color: var(--tinta-suave);
 }
 
 /* Norma na homepage */
@@ -1688,6 +1798,7 @@ svg {
   .secao-cabecalho,
   .papeis-grade,
   .aplicabilidade-grade,
+  .comecar-grade,
   .uso-grade,
   .norma-destaque {
     grid-template-columns: 1fr;
@@ -1829,6 +1940,7 @@ svg {
 <a href="#problema">Problema</a>
 <a href="#como-funciona">Como funciona</a>
 <a href="#aplicabilidade">Aplicabilidade</a>
+<a href="#comecar">Começar</a>
 <a href="documentacao/index.html">Documentação</a>
 <a href="normas/index.html">Normas</a>
 </nav>
@@ -1848,20 +1960,23 @@ svg {
 <section class="hero">
 <div class="envoltura hero-grade">
 <div>
-<p class="rotulo">Norma aberta · versão 0.1.0</p>
+<p class="rotulo">Norma aberta · versão 0.1.0 · MVP inicial</p>
 <h1>Revisão humana que <em>deixa prova</em>.</h1>
-<p class="hero-sub">O Mandos tira um snapshot determinístico de um repositório, aplica análise estática somente leitura, exige decisões humanas identificadas e emite um certificado JSON assinado com Ed25519. Se um gate obrigatório estiver pendente, a emissão é bloqueada.</p>
+<p class="hero-sub">O Mandos tira um snapshot determinístico de um repositório, aplica análise estática somente leitura, exige decisões humanas identificadas e emite um certificado JSON assinado com Ed25519. Se qualquer gate obrigatório estiver pendente, a emissão é bloqueada.</p>
 <div class="hero-acoes">
 <a class="botao botao-primario" href="normas/0.1.0/norma.html">Ler a norma 0.1.0</a>
 <a class="botao" href="#como-funciona">Entender o processo</a>
+<a class="botao" href="https://github.com/BrunoGiubilei/mandos" rel="noopener">Ver no GitHub</a>
 </div>
+<p class="hero-publico">Para qualquer projeto, escrito por pessoas, por IA ou pelos dois.</p>
+<p class="hero-aviso">O certificado é uma autodeclaração verificável da equipe revisora, não um selo de terceiro.</p>
 <ul class="hero-meta"><li>Python 3.12+</li><li>Local e offline por padrão</li><li>Não executa código do repositório</li><li>CLI + GUI GTK 3 opcional</li></ul>
 </div>
 <div><figure class="figura-tecnica">
 <figcaption><span class="fig-numero">Fig. 1</span><span>Do snapshot ao selo</span></figcaption>
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 510" class="diagrama" role="img" aria-labelledby="fluxo-titulo fluxo-desc">
   <title id="fluxo-titulo">Fluxo do Mandos: do snapshot ao selo</title>
-  <desc id="fluxo-desc">Quatro etapas: G1 snapshot e tree_hash, G2 análise estática, G3 a G5 revisão humana identificada, e G6 certificado JSON canônico assinado com Ed25519. Se G1 a G5 estiverem pendentes, a emissão é bloqueada.</desc>
+  <desc id="fluxo-desc">Quatro etapas: G1 snapshot e tree_hash, G2 análise estática, G3 a G5 revisão humana identificada, e G6 certificado JSON canônico assinado com Ed25519. Se qualquer um dos gates G1–G5 estiver pendente, a emissão é bloqueada.</desc>
 
   <path class="d-traco" d="M44 34 V 448"/>
   <path class="d-linha" d="M61 71 H78"/>
@@ -1899,7 +2014,7 @@ svg {
   <text class="d-miudo" x="98" y="431">Verificável offline · chave pública e fingerprint</text>
 
   <rect class="d-caixa-alerta" x="78" y="466" width="456" height="30" rx="3"/>
-  <text class="d-alerta-texto" x="94" y="485">G1–G5 pendente: a emissão do selo é bloqueada.</text>
+  <text class="d-alerta-texto" x="94" y="485">G1–G5: qualquer gate pendente bloqueia a emissão.</text>
 </svg>
 <p class="legenda">Cada etapa depende da anterior. Evidências mecânicas são produzidas pela ferramenta; decisões e confirmações são registradas por uma pessoa identificada.</p>
 </figure></div>
@@ -1920,7 +2035,7 @@ svg {
 <div class="envoltura">
 <header class="secao-cabecalho">
 <div><p class="rotulo">Gates G1–G6</p><h2>Seis gates, uma regra: nada passa sem revisão humana.</h2></div>
-<p class="secao-intro">Cada etapa só avança quando o critério anterior está atendido. A ferramenta faz operações determinísticas e verificáveis; a pessoa identificada registra decisões, confirmações e justificativas. O núcleo bloqueia a emissão enquanto G1–G5 estiverem pendentes.</p>
+<p class="secao-intro">Cada etapa só avança quando o critério anterior está atendido. A ferramenta faz operações determinísticas e verificáveis; a pessoa identificada registra decisões, confirmações e justificativas. A ferramenta bloqueia a emissão se qualquer um dos gates G1–G5 estiver pendente.</p>
 </header>
 <div class="gates-grade"><div class="gate"><div class="gate-topo"><span class="gate-id">G1</span><span class="gate-tipo tipo-ferramenta">Ferramenta</span></div><p>Snapshot do repositório com hash da árvore SHA-256</p></div><div class="gate"><div class="gate-topo"><span class="gate-id">G2</span><span class="gate-tipo tipo-ferramenta">Ferramenta</span></div><p>Inventário completo de linguagens, arquivos, módulos e dependências</p></div><div class="gate"><div class="gate-topo"><span class="gate-id">G3</span><span class="gate-tipo tipo-pessoa">Pessoa</span></div><p>Registro de requisitos, ADRs e prompts de construção</p></div><div class="gate"><div class="gate-topo"><span class="gate-id">G4</span><span class="gate-tipo tipo-pessoa">Pessoa</span></div><p>Revisão humana da matriz de rastreabilidade</p></div><div class="gate"><div class="gate-topo"><span class="gate-id">G5</span><span class="gate-tipo tipo-pessoa">Pessoa</span></div><p>Registro de achados, decisões e riscos aceitos</p></div><div class="gate"><div class="gate-topo"><span class="gate-id">G6</span><span class="gate-tipo tipo-ferramenta">Ferramenta</span></div><p>Certificado JSON canônico gerado e assinado com chave Ed25519 local</p></div></div>
 <div class="papeis-grade">
@@ -2000,7 +2115,7 @@ svg {
 </div>
 <div class="bloco-negativa">
 <h3 class="subtitulo">Não é a ferramenta certa para…</h3>
-<ul class="lista-negativa"><li>Não é um SAST completo nem substitui análise de dependências, fuzzing ou pentest.</li><li>Não prova ausência de defeitos nem segurança do software revisado.</li><li>Não verifica identidade civil, carimbo de tempo independente ou revogação distribuída.</li><li>Não executa código, testes, builds ou hooks do repositório analisado.</li><li>Não automatiza aprovação: se você procura um selo automático, o Mandos não faz isso.</li></ul>
+<ul class="lista-negativa"><li>Não substitui SAST nem DAST: SAST analisa o código sem executá-lo; DAST testa a aplicação em execução. O Mandos registra a revisão humana e as decisões tomadas.</li><li>Não substitui análise de dependências, fuzzing ou pentesting.</li><li>Não prova ausência de defeitos nem segurança do software revisado.</li><li>Não verifica identidade civil, carimbo de tempo independente ou revogação distribuída.</li><li>Não executa código, testes, builds ou hooks do repositório analisado.</li><li>Não automatiza aprovação: se você procura um selo automático, o Mandos não faz isso.</li></ul>
 </div>
 </div>
 </div>
@@ -2105,7 +2220,28 @@ svg {
 </div>
 </section>
 
-<section class="secao secao-alt" id="uso">
+<section class="secao secao-alt" id="comecar">
+<div class="envoltura">
+<header class="secao-cabecalho">
+<div><p class="rotulo">Começar</p><h2>Do clone ao atalho no menu.</h2></div>
+<p class="secao-intro">O Mandos não está publicado no PyPI. Estes são os passos reais a partir do repositório; o script do Mandos não instala pacotes do sistema nem usa sudo.</p>
+</header>
+<div class="comecar-grade">
+<ol class="comecar-passos"><li><h3>Clonar o repositório</h3><p>Obtenha o código e entre na pasta.</p><pre class="bloco-comando"><code>git clone https://github.com/BrunoGiubilei/mandos.git
+cd mandos</code></pre></li><li><h3>Preparar o ambiente</h3><p>Crie um venv com acesso aos pacotes do sistema (necessário para o GTK) e instale o Mandos em modo editável.</p><pre class="bloco-comando"><code>python3 -m venv --system-site-packages .venv
+. .venv/bin/activate
+pip install -e .</code></pre></li><li><h3>Usar a CLI</h3><p>Com o venv ativo, o comando mandos fica disponível; na raiz do repositório, python3 -m mandos também funciona.</p><pre class="bloco-comando"><code>mandos --help</code></pre></li><li><h3>Abrir a GUI e criar o atalho</h3><p>Instale GTK 3 + PyGObject pelos pacotes do sistema (por exemplo, python3-gi e gir1.2-gtk-3.0). O script prepara o venv, instala o Mandos e cria a entrada no menu de aplicativos; ele não usa sudo nem instala pacotes do sistema.</p><pre class="bloco-comando"><code>./scripts/instalar-gui.sh</code></pre></li></ol>
+<aside class="cartao-lateral comecar-requisitos">
+<h3>Requisitos</h3>
+<ul class="lista-requisitos"><li>Python 3.12 ou superior</li><li>git no PATH para snapshots</li><li>cryptography&gt;=43 (instalado pelo pip no venv)</li><li>GTK 3 + PyGObject apenas para a GUI</li></ul>
+<h3>Depois do script</h3>
+<p>Procure Mandos no menu de aplicativos ou execute mandos gui com o venv ativo. O atalho fica em ~/.local/share/applications/mandos.desktop e o lançador em ~/.local/bin/mandos-gui.</p>
+</aside>
+</div>
+</div>
+</section>
+
+<section class="secao" id="uso">
 <div class="envoltura">
 <header class="secao-cabecalho">
 <div><p class="rotulo">Fluxo real</p><h2>Do terminal ao selo.</h2></div>
@@ -2127,7 +2263,7 @@ svg {
 
 <span class="t-com"># 5. emissão assinada e verificação</span>
 <span class="t-prompt">$</span> python3 -m mandos emitir --run-id revisao-2026 --emissor &quot;Equipe&quot; --pdf
-<span class="t-prompt">$</span> python3 -m mandos verificar revisao-2026 --caminho &lt;certificado.json&gt;</pre></div>
+<span class="t-prompt">$</span> python3 -m mandos verificar revisao-2026</pre></div>
 <aside class="cartao-lateral">
 <h3>Também há interface gráfica</h3>
 <p>Criar runs, filtrar achados, confirmar gates, emitir JSON/PDF, verificar certificados, gerenciar chaves e consultar normas com widgets nativos e tema do sistema.</p>
@@ -2135,10 +2271,11 @@ svg {
 <p style="margin-top:1rem;font-size:.82rem">Requer GTK 3 + PyGObject instalados pelo sistema; a CLI funciona sem eles.</p>
 </aside>
 </div>
+<p class="nota-argumentos">No exemplo, --repo recebe um caminho/URL no snapshot e o ID da run no analisar; revisar e verificar recebem o ID como argumento posicional e emitir usa --run-id.</p>
 </div>
 </section>
 
-<section class="secao" id="norma">
+<section class="secao secao-alt" id="norma">
 <div class="envoltura">
 <header class="secao-cabecalho">
 <div><p class="rotulo">Norma vigente</p><h2>Norma Mandos 0.1.0</h2></div>
@@ -2152,7 +2289,7 @@ svg {
 <dt>Esquema do certificado</dt><dd>mandos-certificado-0.1.0</dd>
 <dt>Ferramenta mínima</dt><dd>0.1.0</dd>
 </dl>
-<p>MVP inicial. Execução de testes em produção é opcional e não afeta elegibilidade no MVP. O foco é análise estática e decisões humanas.</p>
+<p>O Mandos não executa testes. A equipe pode executar testes por conta própria; isso é opcional e não afeta a elegibilidade no MVP. O foco é análise estática e decisões humanas.</p>
 
 <div class="acoes-linha">
 <a class="botao botao-primario" href="normas/0.1.0/norma.html">Ler a norma</a>

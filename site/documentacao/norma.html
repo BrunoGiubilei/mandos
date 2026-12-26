@@ -465,6 +465,24 @@ svg {
   margin-bottom: 2rem;
 }
 
+.hero-publico {
+  max-width: 38em;
+  margin: 0 0 0.85rem;
+  font-size: 1.02rem;
+  font-weight: 600;
+  color: var(--tinta);
+}
+
+.hero-aviso {
+  max-width: 40em;
+  margin: 0 0 1.5rem;
+  padding-left: 0.85rem;
+  border-left: 2px solid var(--alerta-linha);
+  font-size: 0.86rem;
+  line-height: 1.55;
+  color: var(--tinta-suave);
+}
+
 .hero-meta {
   display: flex;
   flex-wrap: wrap;
@@ -910,6 +928,98 @@ svg {
 
 .lista-links a:hover {
   border-bottom-color: var(--acento);
+}
+
+/* Começar */
+.comecar-grade {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.65fr);
+  gap: 1.5rem;
+  align-items: start;
+}
+
+.comecar-passos {
+  display: grid;
+  gap: 1px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border: 1px solid var(--linha);
+  border-radius: 4px;
+  background: var(--linha);
+  counter-reset: passo;
+  overflow: hidden;
+}
+
+.comecar-passos > li {
+  padding: 1.15rem 1.25rem 1.25rem;
+  background: var(--papel);
+  counter-increment: passo;
+}
+
+.comecar-passos > li::before {
+  content: counter(passo, decimal-leading-zero);
+  display: block;
+  margin-bottom: 0.3rem;
+  font-family: var(--mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.08em;
+  color: var(--acento);
+}
+
+.comecar-passos h3 {
+  margin: 0 0 0.4rem;
+  font-size: 1.18rem;
+}
+
+.comecar-passos p {
+  margin: 0 0 0.8rem;
+  font-size: 0.93rem;
+  color: var(--tinta-suave);
+}
+
+.bloco-comando {
+  margin: 0;
+  padding: 0.75rem 0.9rem;
+  border-radius: 3px;
+  background: var(--terminal-fundo);
+  color: var(--terminal-texto);
+  overflow-x: auto;
+  font-family: var(--mono);
+  font-size: 0.78rem;
+  line-height: 1.65;
+}
+
+.bloco-comando code {
+  font-family: inherit;
+  white-space: pre;
+}
+
+.comecar-requisitos h3:not(:first-child) {
+  margin-top: 1.3rem;
+}
+
+.lista-requisitos {
+  display: grid;
+  gap: 0.35rem;
+  margin: 0.5rem 0 0;
+  padding-left: 1.1rem;
+  font-size: 0.9rem;
+  color: var(--tinta-suave);
+}
+
+.nota-argumentos {
+  max-width: 78ch;
+  margin: 1rem 0 0;
+  font-size: 0.85rem;
+  color: var(--tinta-suave);
+}
+
+.doc-idioma {
+  font-family: var(--sans);
+  font-size: 0.68em;
+  font-weight: 400;
+  color: var(--tinta-suave);
 }
 
 /* Norma na homepage */
@@ -1685,6 +1795,7 @@ svg {
   .secao-cabecalho,
   .papeis-grade,
   .aplicabilidade-grade,
+  .comecar-grade,
   .uso-grade,
   .norma-destaque {
     grid-template-columns: 1fr;
@@ -1826,6 +1937,7 @@ svg {
 <a href="../index.html#problema">Problema</a>
 <a href="../index.html#como-funciona">Como funciona</a>
 <a href="../index.html#aplicabilidade">Aplicabilidade</a>
+<a href="../index.html#comecar">Começar</a>
 <a href="index.html" aria-current="page">Documentação</a>
 <a href="../normas/index.html">Normas</a>
 </nav>
@@ -1890,20 +2002,21 @@ mandos norma --reemitir &lt;run-id&gt; --norma &lt;versao&gt;</code></pre>
 <ul>
 <li><code>estilo.css</code>: tema claro/escuro em papel e tinta, layout responsivo, estilos de documentação e diagramas;</li>
 <li><code>tema.js</code>: alternância explícita de tema persistida em <code>localStorage</code>, com fallback para <code>prefers-color-scheme</code> e respeito a <code>prefers-reduced-motion</code>;</li>
-<li><code>idiomas/pt.json</code>, <code>idiomas/en.json</code> e <code>idiomas/es.json</code>: textos da interface, homepage e rótulos dos diagramas;</li>
+<li><code>idiomas/pt.json</code>, <code>idiomas/en.json</code> e <code>idiomas/es.json</code>: textos da interface, homepage, seção &quot;Começar&quot;, rótulos dos diagramas, traduções de exibição das notas/changelog da norma e anotações de idioma dos links;</li>
 <li><code>fluxo.svg</code>, <code>papeis.svg</code> e <code>verificacao.svg</code>: infográficos SVG animados em linha.</li>
 </ul>
 <p>Arquivos gerados em <code>site/</code>:</p>
 <ul>
-<li><code>site/index.html</code>: homepage em português com propósito, problema, gates G1–G6, aplicabilidade, escopo do certificado, fluxo CLI/GUI e norma vigente;</li>
-<li><code>site/en/index.html</code> e <code>site/es/index.html</code>: homepages em inglês e espanhol, com seletor de idioma e <code>hreflang</code>;</li>
+<li><code>site/index.html</code>: homepage em português com propósito, problema, gates G1–G6, aplicabilidade, escopo do certificado, seção &quot;Começar&quot; com passos reais de instalação, fluxo CLI/GUI e norma vigente;</li>
+<li><code>site/en/index.html</code> e <code>site/es/index.html</code>: homepages em inglês e espanhol, com seletor de idioma, <code>hreflang</code>, botão para o GitHub, aviso de MVP/autodeclaração e a mesma seção &quot;Começar&quot;;</li>
 <li><code>site/documentacao/index.html</code> e <code>site/documentacao/&lt;slug&gt;.html</code>: hub e páginas publicadas de <code>docs/</code> (<code>fluxo-revisao</code>, <code>certificado</code>, <code>exemplo-validacao</code>, <code>limitacoes</code>, <code>guia-uso</code>, <code>interface-grafica</code>, <code>arquitetura</code>, <code>norma</code>);</li>
 <li><code>site/en/documentacao/index.html</code> e <code>site/es/documentacao/index.html</code>: hubs de documentação traduzidos, apontando para a documentação técnica detalhada em português;</li>
 <li><code>site/normas/index.html</code>: índice de normas, marcando a vigente e as históricas;</li>
 <li><code>site/normas/index.json</code>: índice de consulta para <code>--atualizar</code> (contrato preservado: <code>versao_atual</code>, <code>versoes</code>, <code>url_base</code>);</li>
 <li><code>site/normas/&lt;versao&gt;/norma.html</code>, <code>checklist.html</code>, <code>regras.json</code> e <code>regras_estaticas.json</code>.</li>
 </ul>
-<p>CSS, JavaScript e SVG são embutidos no HTML; não há fontes, scripts, imagens ou folhas de estilo externas. Os links internos são relativos para funcionar no base path <code>/mandos/</code> do GitHub Pages. O texto normativo oficial e a documentação técnica detalhada permanecem em português; as versões em inglês e espanhol traduzem a homepage e o hub de documentação e deixam essa delimitação explícita. O tema inicial segue o sistema operacional, pode ser alternado manualmente e continua utilizável sem JavaScript.</p>
+<p>CSS, JavaScript e SVG são embutidos no HTML; não há fontes, scripts, imagens ou folhas de estilo externas. Os links internos são relativos para funcionar no base path <code>/mandos/</code> do GitHub Pages. O texto normativo oficial e a documentação técnica detalhada permanecem em português; as versões em inglês e espanhol traduzem a homepage, a seção &quot;Começar&quot;, as notas/changelog exibidos da norma e o hub de documentação, e marcam com &quot;(in Portuguese)&quot;/&quot;(en portugués)&quot; os links que levam a páginas em português. Quando uma versão futura da norma ainda não tiver tradução de exibição, o gerador usa o texto original de <code>regras.json</code> como fallback. O tema inicial segue o sistema operacional, pode ser alternado manualmente e continua utilizável sem JavaScript.</p>
+<p>A homepage também aponta para <code>scripts/instalar-gui.sh</code>, que prepara o venv com acesso ao GTK do sistema e cria o atalho <code>.desktop</code> no menu de aplicativos sem usar <code>sudo</code> nem instalar pacotes do sistema.</p>
 <p>Publique o diretório <code>site/</code> em GitHub Pages (ou outro host estático) para que a URL padrão de atualização funcione; o workflow <code>.github/workflows/pages.yml</code> regenera e publica <code>site/</code> a cada push em <code>main</code>. Para testes locais use <code>MANDOS_NORMA_URL=file:///caminho/site/normas/index.json</code>.</p>
 <h2 id="versionamento-de-normas">Versionamento de normas</h2>
 <p>Versões publicadas (como <code>0.1.0</code>) não devem ser editadas em lugar. Para alterar regras de processo ou regras estáticas:</p>

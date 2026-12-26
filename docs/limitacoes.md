@@ -22,6 +22,10 @@ Ele **não** prova que o software está correto, seguro ou livre de defeitos, ne
 - Por padrão, arquivos de documentação (`.md`, `.markdown`, `.rst`, `.txt`, `.adoc`) não são alvo das regras estáticas, pois exemplos e comandos ilustrativos geram ruído; uma regra pode optar por incluí-los com `incluir_documentacao: true` ou restringir-se por `extensoes`.
 - Arquivos binários, acima do limite de leitura (2 MiB por padrão), symlinks e diretórios ignorados (`node_modules`, `.venv`, `dist`, `build`, caches) não são analisados.
 
+## Testes, SAST e DAST
+
+O Mandos não executa testes, builds, hooks ou scripts do repositório. A equipe pode executar testes por conta própria; isso é opcional e não afeta a elegibilidade no MVP. O Mandos também não substitui SAST nem DAST: SAST analisa o código sem executá-lo; DAST testa a aplicação em execução. O que o Mandos registra é a revisão humana e as decisões tomadas.
+
 ## Limites do snapshot
 
 - O `tree_hash` cobre o conteúdo extraído (diretórios, arquivos e symlinks), excluindo `.git`. Ele não inclui metadados Git como histórico, submodules ou atributos não materializados.
@@ -50,7 +54,7 @@ Ele **não** prova que o software está correto, seguro ou livre de defeitos, ne
 - A aparência depende do tema, fontes e ícones do ambiente gráfico; o Mandos não define paleta fixa nem tema próprio.
 - A lista lateral varre apenas `${XDG_DATA_HOME:-~/.local/share}/mandos/runs/`. Runs criadas com `--output`/diretório de saída fora do XDG podem ser abertas por `mandos gui --run-id <caminho>` na sessão, mas não aparecem na lista lateral após reiniciar.
 - Operações em andamento bloqueiam o fechamento da janela e não são retomadas após encerrar o processo; não há fila persistente de tarefas.
-- Não há empacotamento `.desktop`/Flatpak, múltiplas janelas coordenadas, exclusão de runs, edição de regras estáticas nem revogação pela GUI nesta fase.
+- Não há pacote Flatpak, múltiplas janelas coordenadas, exclusão de runs, edição de regras estáticas nem revogação pela GUI nesta fase. O atalho `.desktop` no menu de aplicativos pode ser criado localmente por `scripts/instalar-gui.sh`.
 
 ## Escopo do MVP
 

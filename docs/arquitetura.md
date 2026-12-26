@@ -62,7 +62,7 @@ Nenhum papel de IA aprova, assina ou substitui uma pessoa: decisões e confirma�
 4. **Assinatura cobre o conteúdo completo.** O JSON canônico inclui todos os campos do certificado, inclusive `gates` com G6 atendido, e exclui apenas a própria `assinatura`. Qualquer alteração posterior invalida a verificação.
 5. **Chave privada nunca sai do diretório de configuração.** Chaves ficam em `${XDG_CONFIG_HOME:-~/.config}/mandos/chaves/` (`privada.pem` com modo 0600, `publica.pem`, `fingerprint`); a chave privada não é gravada em runs, certificados ou logs.
 6. **Persistência atômica.** JSONs são escritos com `mkstemp` + `fsync` + `os.replace`, criando diretórios anteriores, com permissão 0600 por padrão.
-7. **Gates bloqueiam a emissão.** Se G1–G5 não estiverem atendidos, `mandos emitir` falha com a lista de pendências; a aba Emissão da GUI exibe as mesmas pendências e desabilita o botão, além de o núcleo bloquear. G6 só é marcado atendido no momento da emissão, antes de assinar.
+7. **Gates bloqueiam a emissão.** Se G1–G5 não estiverem atendidos, `mandos emitir` falha com a lista de pendências; a aba Emissão da GUI exibe as mesmas pendências e desabilita o botão, além de a ferramenta bloquear. G6 só é marcado atendido no momento da emissão, antes de assinar.
 8. **Revisão humana explícita também na GUI.** A GUI nunca preenche revisor, decisão ou justificativa automaticamente, nunca aprova/assina sem clique explícito e nunca gera chaves silenciosamente ou exibe a chave privada.
 
 ## Limites de confiança

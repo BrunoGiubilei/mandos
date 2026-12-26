@@ -465,6 +465,24 @@ svg {
   margin-bottom: 2rem;
 }
 
+.hero-publico {
+  max-width: 38em;
+  margin: 0 0 0.85rem;
+  font-size: 1.02rem;
+  font-weight: 600;
+  color: var(--tinta);
+}
+
+.hero-aviso {
+  max-width: 40em;
+  margin: 0 0 1.5rem;
+  padding-left: 0.85rem;
+  border-left: 2px solid var(--alerta-linha);
+  font-size: 0.86rem;
+  line-height: 1.55;
+  color: var(--tinta-suave);
+}
+
 .hero-meta {
   display: flex;
   flex-wrap: wrap;
@@ -910,6 +928,98 @@ svg {
 
 .lista-links a:hover {
   border-bottom-color: var(--acento);
+}
+
+/* Começar */
+.comecar-grade {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.65fr);
+  gap: 1.5rem;
+  align-items: start;
+}
+
+.comecar-passos {
+  display: grid;
+  gap: 1px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border: 1px solid var(--linha);
+  border-radius: 4px;
+  background: var(--linha);
+  counter-reset: passo;
+  overflow: hidden;
+}
+
+.comecar-passos > li {
+  padding: 1.15rem 1.25rem 1.25rem;
+  background: var(--papel);
+  counter-increment: passo;
+}
+
+.comecar-passos > li::before {
+  content: counter(passo, decimal-leading-zero);
+  display: block;
+  margin-bottom: 0.3rem;
+  font-family: var(--mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.08em;
+  color: var(--acento);
+}
+
+.comecar-passos h3 {
+  margin: 0 0 0.4rem;
+  font-size: 1.18rem;
+}
+
+.comecar-passos p {
+  margin: 0 0 0.8rem;
+  font-size: 0.93rem;
+  color: var(--tinta-suave);
+}
+
+.bloco-comando {
+  margin: 0;
+  padding: 0.75rem 0.9rem;
+  border-radius: 3px;
+  background: var(--terminal-fundo);
+  color: var(--terminal-texto);
+  overflow-x: auto;
+  font-family: var(--mono);
+  font-size: 0.78rem;
+  line-height: 1.65;
+}
+
+.bloco-comando code {
+  font-family: inherit;
+  white-space: pre;
+}
+
+.comecar-requisitos h3:not(:first-child) {
+  margin-top: 1.3rem;
+}
+
+.lista-requisitos {
+  display: grid;
+  gap: 0.35rem;
+  margin: 0.5rem 0 0;
+  padding-left: 1.1rem;
+  font-size: 0.9rem;
+  color: var(--tinta-suave);
+}
+
+.nota-argumentos {
+  max-width: 78ch;
+  margin: 1rem 0 0;
+  font-size: 0.85rem;
+  color: var(--tinta-suave);
+}
+
+.doc-idioma {
+  font-family: var(--sans);
+  font-size: 0.68em;
+  font-weight: 400;
+  color: var(--tinta-suave);
 }
 
 /* Norma na homepage */
@@ -1685,6 +1795,7 @@ svg {
   .secao-cabecalho,
   .papeis-grade,
   .aplicabilidade-grade,
+  .comecar-grade,
   .uso-grade,
   .norma-destaque {
     grid-template-columns: 1fr;
@@ -1826,6 +1937,7 @@ svg {
 <a href="../index.html#problema">Problema</a>
 <a href="../index.html#como-funciona">Como funciona</a>
 <a href="../index.html#aplicabilidade">Aplicabilidade</a>
+<a href="../index.html#comecar">Começar</a>
 <a href="index.html" aria-current="page">Documentação</a>
 <a href="../normas/index.html">Normas</a>
 </nav>
@@ -1852,7 +1964,7 @@ svg {
 <aside class="lateral-doc">
 <h2>Documentação</h2>
 <ul><li><a href="fluxo-revisao.html">Fluxo de revisão humana</a></li><li><a href="certificado.html">Certificado Mandos</a></li><li><a href="exemplo-validacao.html">Exemplo de validação ponta a ponta</a></li><li><a href="limitacoes.html">Limitações e autodeclaração</a></li><li><a href="guia-uso.html">Guia de uso da interface gráfica</a></li><li><a href="interface-grafica.html" aria-current="page">Interface gráfica GTK 3</a></li><li><a href="arquitetura.html">Arquitetura do Mandos</a></li><li><a href="norma.html">Norma e versionamento</a></li></ul>
-<h2>Nesta página</h2><ul><li class="sumario-nivel-2"><a href="#requisitos-e-instalacao">Requisitos e instalação</a></li><li class="sumario-nivel-2"><a href="#janela-principal">Janela principal</a></li><li class="sumario-nivel-3"><a href="#estados-da-execucao">Estados da execução</a></li><li class="sumario-nivel-3"><a href="#pessoa-revisora">Pessoa revisora</a></li><li class="sumario-nivel-2"><a href="#abas">Abas</a></li><li class="sumario-nivel-3"><a href="#resumo">Resumo</a></li><li class="sumario-nivel-3"><a href="#achados">Achados</a></li><li class="sumario-nivel-3"><a href="#revisao-e-gates">Revisão e gates</a></li><li class="sumario-nivel-3"><a href="#emissao">Emissão</a></li><li class="sumario-nivel-2"><a href="#dialogos">Diálogos</a></li><li class="sumario-nivel-3"><a href="#novo-snapshot">Novo snapshot</a></li><li class="sumario-nivel-3"><a href="#verificar-certificado">Verificar certificado</a></li><li class="sumario-nivel-3"><a href="#chaves">Chaves</a></li><li class="sumario-nivel-3"><a href="#norma">Norma</a></li><li class="sumario-nivel-2"><a href="#regras-de-revisao-humana">Regras de revisão humana</a></li><li class="sumario-nivel-2"><a href="#tarefas-em-segundo-plano-e-bloqueios">Tarefas em segundo plano e bloqueios</a></li><li class="sumario-nivel-2"><a href="#atalhos">Atalhos</a></li><li class="sumario-nivel-2"><a href="#estrutura-do-codigo">Estrutura do código</a></li><li class="sumario-nivel-2"><a href="#testes">Testes</a></li><li class="sumario-nivel-2"><a href="#limitacoes-conhecidas">Limitações conhecidas</a></li></ul>
+<h2>Nesta página</h2><ul><li class="sumario-nivel-2"><a href="#requisitos-e-instalacao">Requisitos e instalação</a></li><li class="sumario-nivel-3"><a href="#instalacao-facilitada-e-atalho-no-menu-de-aplicativos">Instalação facilitada e atalho no menu de aplicativos</a></li><li class="sumario-nivel-2"><a href="#janela-principal">Janela principal</a></li><li class="sumario-nivel-3"><a href="#estados-da-execucao">Estados da execução</a></li><li class="sumario-nivel-3"><a href="#pessoa-revisora">Pessoa revisora</a></li><li class="sumario-nivel-2"><a href="#abas">Abas</a></li><li class="sumario-nivel-3"><a href="#resumo">Resumo</a></li><li class="sumario-nivel-3"><a href="#achados">Achados</a></li><li class="sumario-nivel-3"><a href="#revisao-e-gates">Revisão e gates</a></li><li class="sumario-nivel-3"><a href="#emissao">Emissão</a></li><li class="sumario-nivel-2"><a href="#dialogos">Diálogos</a></li><li class="sumario-nivel-3"><a href="#novo-snapshot">Novo snapshot</a></li><li class="sumario-nivel-3"><a href="#verificar-certificado">Verificar certificado</a></li><li class="sumario-nivel-3"><a href="#chaves">Chaves</a></li><li class="sumario-nivel-3"><a href="#norma">Norma</a></li><li class="sumario-nivel-2"><a href="#regras-de-revisao-humana">Regras de revisão humana</a></li><li class="sumario-nivel-2"><a href="#tarefas-em-segundo-plano-e-bloqueios">Tarefas em segundo plano e bloqueios</a></li><li class="sumario-nivel-2"><a href="#atalhos">Atalhos</a></li><li class="sumario-nivel-2"><a href="#estrutura-do-codigo">Estrutura do código</a></li><li class="sumario-nivel-2"><a href="#testes">Testes</a></li><li class="sumario-nivel-2"><a href="#limitacoes-conhecidas">Limitações conhecidas</a></li></ul>
 </aside>
 <article class="conteudo">
 <h1 id="interface-grafica-gtk-3">Interface gráfica GTK 3</h1>
@@ -1870,6 +1982,19 @@ svg {
 <pre><code>python3 -m mandos gui
 python3 -m mandos gui --run-id run-demo</code></pre>
 <p>Se GTK/PyGObject não estiverem disponíveis, o comando falha com código de saída <code>1</code> e uma mensagem de orientação de instalação. Se não houver display gráfico (<code>DISPLAY</code>/<code>WAYLAND_DISPLAY</code>), a falha também é amigável e orienta a abrir em uma sessão gráfica.</p>
+<h3 id="instalacao-facilitada-e-atalho-no-menu-de-aplicativos">Instalação facilitada e atalho no menu de aplicativos</h3>
+<p>Na raiz do repositório, o script abaixo prepara o ambiente e cria o atalho integrado ao sistema:</p>
+<pre><code>./scripts/instalar-gui.sh</code></pre>
+<p>O script não usa <code>sudo</code> nem instala pacotes do sistema. Ele:</p>
+<ol>
+<li>verifica Python 3.12+, <code>git</code> (apenas avisa se ausente) e GTK 3 + PyGObject;</li>
+<li>cria ou atualiza <code>.venv</code> com <code>--system-site-packages</code>, para que o venv enxergue o <code>gi</code> do sistema;</li>
+<li>instala o Mandos em modo editável, compila o pacote e valida <code>mandos --version</code> e a importação da GUI;</li>
+<li>cria o lançador <code>~/.local/bin/mandos-gui</code>;</li>
+<li>instala o ícone em <code>${XDG_DATA_HOME:-~/.local/share}/icons/hicolor/scalable/apps/mandos.svg</code>;</li>
+<li>gera <code>${XDG_DATA_HOME:-~/.local/share}/applications/mandos.desktop</code> e atualiza o banco de aplicativos quando <code>update-desktop-database</code> está disponível.</li>
+</ol>
+<p>Depois do script, procure <strong>Mandos</strong> no menu de aplicativos ou execute <code>~/.local/bin/mandos-gui</code>. Opções úteis: <code>--sem-atalho</code> prepara só o venv e a instalação; <code>--recriar-venv</code> recria o <code>.venv</code>; <code>--remover</code> remove lançador, ícone e entrada do menu; <code>--ajuda</code> mostra a ajuda. A CLI pelo venv fica disponível em <code>.venv/bin/mandos</code>.</p>
 <h2 id="janela-principal">Janela principal</h2>
 <ul>
 <li><strong>Barra de título (HeaderBar)</strong>: ações “Novo snapshot” (<code>Ctrl+N</code>), “Verificar certificado”, “Chaves” e “Norma”, além de indicador de tarefa em andamento.</li>
@@ -1892,14 +2017,14 @@ python3 -m mandos gui --run-id run-demo</code></pre>
 <tr><td>Pronta para emitir</td><td>G1–G5 atendidos e G6 ainda pendente</td></tr>
 <tr><td>Emitida</td><td>Certificado vigente com G6 atendido</td></tr>
 </tbody></table></div>
-<p>Clicar em um gate na faixa superior mostra descrição, estado, evidências e pendência calculados pelo núcleo (<code>normas.avaliar_gates</code>).</p>
+<p>Clicar em um gate na faixa superior mostra descrição, estado, evidências e pendência calculados pela ferramenta (<code>normas.avaliar_gates</code>).</p>
 <h3 id="pessoa-revisora">Pessoa revisora</h3>
 <p>O campo “Pessoa revisora” fica acima das abas da run e é obrigatório para qualquer gravação de decisão, confirmação ou registro manual.</p>
 <ul>
 <li>Nunca é preenchido automaticamente com o usuário do sistema operacional.</li>
 <li>Ao trocar de execução, carrega apenas o valor já salvo em <code>run.revisao.revisor</code>, se existir.</li>
 <li>Se estiver vazio ou só com espaços, a interface mostra um erro explícito e não grava nada.</li>
-<li>O nome é validado novamente no núcleo (<code>revisao.aplicar_revisao</code>), que também exige justificativa nas decisões/confirmações.</li>
+<li>O nome é validado novamente pela ferramenta (<code>revisao.aplicar_revisao</code>), que também exige justificativa nas decisões/confirmações.</li>
 </ul>
 <h2 id="abas">Abas</h2>
 <h3 id="resumo">Resumo</h3>
@@ -1924,7 +2049,7 @@ python3 -m mandos gui --run-id run-demo</code></pre>
 <p>Cada bloco salva separadamente via <code>revisao.aplicar_revisao</code>; o estado exibido vem sempre de <code>avaliar_gates</code>. Desmarcar uma confirmação e salvar revoga o atendimento do gate correspondente.</p>
 <h3 id="emissao">Emissão</h3>
 <ul>
-<li>Mostra pendências de G1–G5 e mantém o botão “Emitir certificado” desabilitado enquanto houver pendência (o núcleo também bloqueia).</li>
+<li>Mostra pendências de G1–G5 e mantém o botão “Emitir certificado” desabilitado enquanto houver pendência (a ferramenta também bloqueia).</li>
 <li>Exibe o certificado vigente, se existir, com emissor, revisor, norma, ferramenta, fingerprint, data e caminhos JSON/PDF, além de atalho para verificar.</li>
 <li>Campos: emissor (padrão <code>&quot;equipe&quot;</code>), norma da run, chave privada alternativa opcional, saída JSON opcional, PDF opcional e caminho do PDF.</li>
 <li>Não cria chaves silenciosamente: se não houver chave local, orienta a abrir “Chaves” ou informar uma chave privada.</li>
@@ -1939,7 +2064,7 @@ python3 -m mandos gui --run-id run-demo</code></pre>
 <p>Aceita caminho do JSON, chave pública opcional e run esperada opcional; pode preencher o certificado da run selecionada. Chama <code>core.verificar_certificado_json</code> em segundo plano e mostra resultado semântico:</p>
 <ul>
 <li>válido: ícone/estado de sucesso e dados do certificado;</li>
-<li>inválido: ícone/estado de erro, <code>status</code> retornado pelo núcleo e motivo (por exemplo <code>assinatura_invalida</code>, <code>expirado</code>, <code>gates_pendentes</code>, <code>run_divergente</code>).</li>
+<li>inválido: ícone/estado de erro, <code>status</code> retornado pela ferramenta e motivo (por exemplo <code>assinatura_invalida</code>, <code>expirado</code>, <code>gates_pendentes</code>, <code>run_divergente</code>).</li>
 </ul>
 <h3 id="chaves">Chaves</h3>
 <p>Lista chaves locais com caminho privado/público e fingerprint, sem nunca exibir o conteúdo da chave privada. A geração de um novo par Ed25519 é sempre explícita; se já existir chave, exige confirmação de sobrescrita (ação destrutiva). As chaves ficam em <code>${XDG_CONFIG_HOME:-~/.config}/mandos/chaves/</code> com <code>privada.pem</code> em modo <code>0600</code>.</p>
@@ -1957,7 +2082,7 @@ python3 -m mandos gui --run-id run-demo</code></pre>
 <li>não usa o nome de usuário do sistema operacional como revisor;</li>
 <li>não cria chave temporária nem silenciosa;</li>
 <li>não executa código, testes, builds ou hooks do repositório analisado;</li>
-<li>não duplica regras de gate: sempre consulta <code>normas.avaliar_gates</code> e o núcleo;</li>
+<li>não duplica regras de gate: sempre consulta <code>normas.avaliar_gates</code> e as regras da ferramenta;</li>
 <li>não exibe conteúdo de chave privada.</li>
 </ul>
 <h2 id="tarefas-em-segundo-plano-e-bloqueios">Tarefas em segundo plano e bloqueios</h2>
@@ -2000,7 +2125,7 @@ python3 -m mandos gui --run-id run-demo</code></pre>
 <h2 id="limitacoes-conhecidas">Limitações conhecidas</h2>
 <ul>
 <li>A lista lateral mostra runs salvas no diretório XDG; uma run criada com diretório de saída personalizado fora do XDG é exibida e editável na sessão, mas não aparece na lista lateral ao reiniciar.</li>
-<li>A interface depende do tema/ícones do ambiente gráfico; não há tema próprio nem empacotamento <code>.desktop</code>/Flatpak nesta fase.</li>
+<li>A interface depende do tema/ícones do ambiente gráfico; não há tema próprio nem pacote Flatpak nesta fase. O atalho <code>.desktop</code> no menu de aplicativos é criado localmente por <code>scripts/instalar-gui.sh</code>.</li>
 <li>Não há edição de regras estáticas, exclusão de runs, revogação pela GUI nem múltiplas janelas coordenadas; essas operações continuam disponíveis apenas pelos arquivos/CLI quando aplicável.</li>
 </ul>
 </article>

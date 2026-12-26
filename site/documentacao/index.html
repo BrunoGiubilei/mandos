@@ -468,6 +468,24 @@ svg {
   margin-bottom: 2rem;
 }
 
+.hero-publico {
+  max-width: 38em;
+  margin: 0 0 0.85rem;
+  font-size: 1.02rem;
+  font-weight: 600;
+  color: var(--tinta);
+}
+
+.hero-aviso {
+  max-width: 40em;
+  margin: 0 0 1.5rem;
+  padding-left: 0.85rem;
+  border-left: 2px solid var(--alerta-linha);
+  font-size: 0.86rem;
+  line-height: 1.55;
+  color: var(--tinta-suave);
+}
+
 .hero-meta {
   display: flex;
   flex-wrap: wrap;
@@ -913,6 +931,98 @@ svg {
 
 .lista-links a:hover {
   border-bottom-color: var(--acento);
+}
+
+/* Começar */
+.comecar-grade {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.65fr);
+  gap: 1.5rem;
+  align-items: start;
+}
+
+.comecar-passos {
+  display: grid;
+  gap: 1px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border: 1px solid var(--linha);
+  border-radius: 4px;
+  background: var(--linha);
+  counter-reset: passo;
+  overflow: hidden;
+}
+
+.comecar-passos > li {
+  padding: 1.15rem 1.25rem 1.25rem;
+  background: var(--papel);
+  counter-increment: passo;
+}
+
+.comecar-passos > li::before {
+  content: counter(passo, decimal-leading-zero);
+  display: block;
+  margin-bottom: 0.3rem;
+  font-family: var(--mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.08em;
+  color: var(--acento);
+}
+
+.comecar-passos h3 {
+  margin: 0 0 0.4rem;
+  font-size: 1.18rem;
+}
+
+.comecar-passos p {
+  margin: 0 0 0.8rem;
+  font-size: 0.93rem;
+  color: var(--tinta-suave);
+}
+
+.bloco-comando {
+  margin: 0;
+  padding: 0.75rem 0.9rem;
+  border-radius: 3px;
+  background: var(--terminal-fundo);
+  color: var(--terminal-texto);
+  overflow-x: auto;
+  font-family: var(--mono);
+  font-size: 0.78rem;
+  line-height: 1.65;
+}
+
+.bloco-comando code {
+  font-family: inherit;
+  white-space: pre;
+}
+
+.comecar-requisitos h3:not(:first-child) {
+  margin-top: 1.3rem;
+}
+
+.lista-requisitos {
+  display: grid;
+  gap: 0.35rem;
+  margin: 0.5rem 0 0;
+  padding-left: 1.1rem;
+  font-size: 0.9rem;
+  color: var(--tinta-suave);
+}
+
+.nota-argumentos {
+  max-width: 78ch;
+  margin: 1rem 0 0;
+  font-size: 0.85rem;
+  color: var(--tinta-suave);
+}
+
+.doc-idioma {
+  font-family: var(--sans);
+  font-size: 0.68em;
+  font-weight: 400;
+  color: var(--tinta-suave);
 }
 
 /* Norma na homepage */
@@ -1688,6 +1798,7 @@ svg {
   .secao-cabecalho,
   .papeis-grade,
   .aplicabilidade-grade,
+  .comecar-grade,
   .uso-grade,
   .norma-destaque {
     grid-template-columns: 1fr;
@@ -1829,6 +1940,7 @@ svg {
 <a href="../index.html#problema">Problema</a>
 <a href="../index.html#como-funciona">Como funciona</a>
 <a href="../index.html#aplicabilidade">Aplicabilidade</a>
+<a href="../index.html#comecar">Começar</a>
 <a href="index.html" aria-current="page">Documentação</a>
 <a href="../normas/index.html">Normas</a>
 </nav>

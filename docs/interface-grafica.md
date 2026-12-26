@@ -23,6 +23,25 @@ python3 -m mandos gui --run-id run-demo
 
 Se GTK/PyGObject não estiverem disponíveis, o comando falha com código de saída `1` e uma mensagem de orientação de instalação. Se não houver display gráfico (`DISPLAY`/`WAYLAND_DISPLAY`), a falha também é amigável e orienta a abrir em uma sessão gráfica.
 
+### Instalação facilitada e atalho no menu de aplicativos
+
+Na raiz do repositório, o script abaixo prepara o ambiente e cria o atalho integrado ao sistema:
+
+```bash
+./scripts/instalar-gui.sh
+```
+
+O script não usa `sudo` nem instala pacotes do sistema. Ele:
+
+1. verifica Python 3.12+, `git` (apenas avisa se ausente) e GTK 3 + PyGObject;
+2. cria ou atualiza `.venv` com `--system-site-packages`, para que o venv enxergue o `gi` do sistema;
+3. instala o Mandos em modo editável, compila o pacote e valida `mandos --version` e a importação da GUI;
+4. cria o lançador `~/.local/bin/mandos-gui`;
+5. instala o ícone em `${XDG_DATA_HOME:-~/.local/share}/icons/hicolor/scalable/apps/mandos.svg`;
+6. gera `${XDG_DATA_HOME:-~/.local/share}/applications/mandos.desktop` e atualiza o banco de aplicativos quando `update-desktop-database` está disponível.
+
+Depois do script, procure **Mandos** no menu de aplicativos ou execute `~/.local/bin/mandos-gui`. Opções úteis: `--sem-atalho` prepara só o venv e a instalação; `--recriar-venv` recria o `.venv`; `--remover` remove lançador, ícone e entrada do menu; `--ajuda` mostra a ajuda. A CLI pelo venv fica disponível em `.venv/bin/mandos`.
+
 ## Janela principal
 
 - **Barra de título (HeaderBar)**: ações “Novo snapshot” (`Ctrl+N`), “Verificar certificado”, “Chaves” e “Norma”, além de indicador de tarefa em andamento.
@@ -45,7 +64,7 @@ O estado exibido na lista é derivado de `normas.avaliar_gates` e do histórico 
 | Pronta para emitir | G1–G5 atendidos e G6 ainda pendente |
 | Emitida | Certificado vigente com G6 atendido |
 
-Clicar em um gate na faixa superior mostra descrição, estado, evidências e pendência calculados pelo núcleo (`normas.avaliar_gates`).
+Clicar em um gate na faixa superior mostra descrição, estado, evidências e pendência calculados pela ferramenta (`normas.avaliar_gates`).
 
 ### Pessoa revisora
 
@@ -54,7 +73,7 @@ O campo “Pessoa revisora” fica acima das abas da run e é obrigatório para 
 - Nunca é preenchido automaticamente com o usuário do sistema operacional.
 - Ao trocar de execução, carrega apenas o valor já salvo em `run.revisao.revisor`, se existir.
 - Se estiver vazio ou só com espaços, a interface mostra um erro explícito e não grava nada.
-- O nome é validado novamente no núcleo (`revisao.aplicar_revisao`), que também exige justificativa nas decisões/confirmações.
+- O nome é validado novamente pela ferramenta (`revisao.aplicar_revisao`), que também exige justificativa nas decisões/confirmações.
 
 ## Abas
 
@@ -85,7 +104,7 @@ Cada bloco salva separadamente via `revisao.aplicar_revisao`; o estado exibido v
 
 ### Emissão
 
-- Mostra pendências de G1–G5 e mantém o botão “Emitir certificado” desabilitado enquanto houver pendência (o núcleo também bloqueia).
+- Mostra pendências de G1–G5 e mantém o botão “Emitir certificado” desabilitado enquanto houver pendência (a ferramenta também bloqueia).
 - Exibe o certificado vigente, se existir, com emissor, revisor, norma, ferramenta, fingerprint, data e caminhos JSON/PDF, além de atalho para verificar.
 - Campos: emissor (padrão `"equipe"`), norma da run, chave privada alternativa opcional, saída JSON opcional, PDF opcional e caminho do PDF.
 - Não cria chaves silenciosamente: se não houver chave local, orienta a abrir “Chaves” ou informar uma chave privada.
@@ -105,7 +124,7 @@ O snapshot e a análise opcional rodam fora da thread principal. Se o snapshot f
 Aceita caminho do JSON, chave pública opcional e run esperada opcional; pode preencher o certificado da run selecionada. Chama `core.verificar_certificado_json` em segundo plano e mostra resultado semântico:
 
 - válido: ícone/estado de sucesso e dados do certificado;
-- inválido: ícone/estado de erro, `status` retornado pelo núcleo e motivo (por exemplo `assinatura_invalida`, `expirado`, `gates_pendentes`, `run_divergente`).
+- inválido: ícone/estado de erro, `status` retornado pela ferramenta e motivo (por exemplo `assinatura_invalida`, `expirado`, `gates_pendentes`, `run_divergente`).
 
 ### Chaves
 
@@ -126,7 +145,7 @@ A GUI preserva as mesmas garantias da CLI:
 - não usa o nome de usuário do sistema operacional como revisor;
 - não cria chave temporária nem silenciosa;
 - não executa código, testes, builds ou hooks do repositório analisado;
-- não duplica regras de gate: sempre consulta `normas.avaliar_gates` e o núcleo;
+- não duplica regras de gate: sempre consulta `normas.avaliar_gates` e as regras da ferramenta;
 - não exibe conteúdo de chave privada.
 
 ## Tarefas em segundo plano e bloqueios
@@ -172,5 +191,5 @@ A lógica compartilhada de emissão, reemissão e localização de certificado v
 ## Limitações conhecidas
 
 - A lista lateral mostra runs salvas no diretório XDG; uma run criada com diretório de saída personalizado fora do XDG é exibida e editável na sessão, mas não aparece na lista lateral ao reiniciar.
-- A interface depende do tema/ícones do ambiente gráfico; não há tema próprio nem empacotamento `.desktop`/Flatpak nesta fase.
+- A interface depende do tema/ícones do ambiente gráfico; não há tema próprio nem pacote Flatpak nesta fase. O atalho `.desktop` no menu de aplicativos é criado localmente por `scripts/instalar-gui.sh`.
 - Não há edição de regras estáticas, exclusão de runs, revogação pela GUI nem múltiplas janelas coordenadas; essas operações continuam disponíveis apenas pelos arquivos/CLI quando aplicável.

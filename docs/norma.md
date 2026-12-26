@@ -44,20 +44,22 @@ O gerador usa apenas a biblioteca padrão e lê os recursos de `ferramentas/site
 
 - `estilo.css`: tema claro/escuro em papel e tinta, layout responsivo, estilos de documentação e diagramas;
 - `tema.js`: alternância explícita de tema persistida em `localStorage`, com fallback para `prefers-color-scheme` e respeito a `prefers-reduced-motion`;
-- `idiomas/pt.json`, `idiomas/en.json` e `idiomas/es.json`: textos da interface, homepage e rótulos dos diagramas;
+- `idiomas/pt.json`, `idiomas/en.json` e `idiomas/es.json`: textos da interface, homepage, seção "Começar", rótulos dos diagramas, traduções de exibição das notas/changelog da norma e anotações de idioma dos links;
 - `fluxo.svg`, `papeis.svg` e `verificacao.svg`: infográficos SVG animados em linha.
 
 Arquivos gerados em `site/`:
 
-- `site/index.html`: homepage em português com propósito, problema, gates G1–G6, aplicabilidade, escopo do certificado, fluxo CLI/GUI e norma vigente;
-- `site/en/index.html` e `site/es/index.html`: homepages em inglês e espanhol, com seletor de idioma e `hreflang`;
+- `site/index.html`: homepage em português com propósito, problema, gates G1–G6, aplicabilidade, escopo do certificado, seção "Começar" com passos reais de instalação, fluxo CLI/GUI e norma vigente;
+- `site/en/index.html` e `site/es/index.html`: homepages em inglês e espanhol, com seletor de idioma, `hreflang`, botão para o GitHub, aviso de MVP/autodeclaração e a mesma seção "Começar";
 - `site/documentacao/index.html` e `site/documentacao/<slug>.html`: hub e páginas publicadas de `docs/` (`fluxo-revisao`, `certificado`, `exemplo-validacao`, `limitacoes`, `guia-uso`, `interface-grafica`, `arquitetura`, `norma`);
 - `site/en/documentacao/index.html` e `site/es/documentacao/index.html`: hubs de documentação traduzidos, apontando para a documentação técnica detalhada em português;
 - `site/normas/index.html`: índice de normas, marcando a vigente e as históricas;
 - `site/normas/index.json`: índice de consulta para `--atualizar` (contrato preservado: `versao_atual`, `versoes`, `url_base`);
 - `site/normas/<versao>/norma.html`, `checklist.html`, `regras.json` e `regras_estaticas.json`.
 
-CSS, JavaScript e SVG são embutidos no HTML; não há fontes, scripts, imagens ou folhas de estilo externas. Os links internos são relativos para funcionar no base path `/mandos/` do GitHub Pages. O texto normativo oficial e a documentação técnica detalhada permanecem em português; as versões em inglês e espanhol traduzem a homepage e o hub de documentação e deixam essa delimitação explícita. O tema inicial segue o sistema operacional, pode ser alternado manualmente e continua utilizável sem JavaScript.
+CSS, JavaScript e SVG são embutidos no HTML; não há fontes, scripts, imagens ou folhas de estilo externas. Os links internos são relativos para funcionar no base path `/mandos/` do GitHub Pages. O texto normativo oficial e a documentação técnica detalhada permanecem em português; as versões em inglês e espanhol traduzem a homepage, a seção "Começar", as notas/changelog exibidos da norma e o hub de documentação, e marcam com "(in Portuguese)"/"(en portugués)" os links que levam a páginas em português. Quando uma versão futura da norma ainda não tiver tradução de exibição, o gerador usa o texto original de `regras.json` como fallback. O tema inicial segue o sistema operacional, pode ser alternado manualmente e continua utilizável sem JavaScript.
+
+A homepage também aponta para `scripts/instalar-gui.sh`, que prepara o venv com acesso ao GTK do sistema e cria o atalho `.desktop` no menu de aplicativos sem usar `sudo` nem instalar pacotes do sistema.
 
 Publique o diretório `site/` em GitHub Pages (ou outro host estático) para que a URL padrão de atualização funcione; o workflow `.github/workflows/pages.yml` regenera e publica `site/` a cada push em `main`. Para testes locais use `MANDOS_NORMA_URL=file:///caminho/site/normas/index.json`.
 

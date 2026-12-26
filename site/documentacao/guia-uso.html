@@ -465,6 +465,24 @@ svg {
   margin-bottom: 2rem;
 }
 
+.hero-publico {
+  max-width: 38em;
+  margin: 0 0 0.85rem;
+  font-size: 1.02rem;
+  font-weight: 600;
+  color: var(--tinta);
+}
+
+.hero-aviso {
+  max-width: 40em;
+  margin: 0 0 1.5rem;
+  padding-left: 0.85rem;
+  border-left: 2px solid var(--alerta-linha);
+  font-size: 0.86rem;
+  line-height: 1.55;
+  color: var(--tinta-suave);
+}
+
 .hero-meta {
   display: flex;
   flex-wrap: wrap;
@@ -910,6 +928,98 @@ svg {
 
 .lista-links a:hover {
   border-bottom-color: var(--acento);
+}
+
+/* Começar */
+.comecar-grade {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.65fr);
+  gap: 1.5rem;
+  align-items: start;
+}
+
+.comecar-passos {
+  display: grid;
+  gap: 1px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border: 1px solid var(--linha);
+  border-radius: 4px;
+  background: var(--linha);
+  counter-reset: passo;
+  overflow: hidden;
+}
+
+.comecar-passos > li {
+  padding: 1.15rem 1.25rem 1.25rem;
+  background: var(--papel);
+  counter-increment: passo;
+}
+
+.comecar-passos > li::before {
+  content: counter(passo, decimal-leading-zero);
+  display: block;
+  margin-bottom: 0.3rem;
+  font-family: var(--mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.08em;
+  color: var(--acento);
+}
+
+.comecar-passos h3 {
+  margin: 0 0 0.4rem;
+  font-size: 1.18rem;
+}
+
+.comecar-passos p {
+  margin: 0 0 0.8rem;
+  font-size: 0.93rem;
+  color: var(--tinta-suave);
+}
+
+.bloco-comando {
+  margin: 0;
+  padding: 0.75rem 0.9rem;
+  border-radius: 3px;
+  background: var(--terminal-fundo);
+  color: var(--terminal-texto);
+  overflow-x: auto;
+  font-family: var(--mono);
+  font-size: 0.78rem;
+  line-height: 1.65;
+}
+
+.bloco-comando code {
+  font-family: inherit;
+  white-space: pre;
+}
+
+.comecar-requisitos h3:not(:first-child) {
+  margin-top: 1.3rem;
+}
+
+.lista-requisitos {
+  display: grid;
+  gap: 0.35rem;
+  margin: 0.5rem 0 0;
+  padding-left: 1.1rem;
+  font-size: 0.9rem;
+  color: var(--tinta-suave);
+}
+
+.nota-argumentos {
+  max-width: 78ch;
+  margin: 1rem 0 0;
+  font-size: 0.85rem;
+  color: var(--tinta-suave);
+}
+
+.doc-idioma {
+  font-family: var(--sans);
+  font-size: 0.68em;
+  font-weight: 400;
+  color: var(--tinta-suave);
 }
 
 /* Norma na homepage */
@@ -1685,6 +1795,7 @@ svg {
   .secao-cabecalho,
   .papeis-grade,
   .aplicabilidade-grade,
+  .comecar-grade,
   .uso-grade,
   .norma-destaque {
     grid-template-columns: 1fr;
@@ -1826,6 +1937,7 @@ svg {
 <a href="../index.html#problema">Problema</a>
 <a href="../index.html#como-funciona">Como funciona</a>
 <a href="../index.html#aplicabilidade">Aplicabilidade</a>
+<a href="../index.html#comecar">Começar</a>
 <a href="index.html" aria-current="page">Documentação</a>
 <a href="../normas/index.html">Normas</a>
 </nav>
@@ -1864,7 +1976,10 @@ svg {
 <li>Um display gráfico (X11 ou Wayland) com tema claro ou escuro do sistema; o Mandos acompanha o tema.</li>
 <li>O Mandos não executa código, testes, builds ou hooks do repositório analisado, nem na GUI.</li>
 </ul>
-<p>Abra a interface com:</p>
+<p>Para preparar o ambiente, instalar o Mandos e criar o atalho no menu de aplicativos na raiz do repositório:</p>
+<pre><code>./scripts/instalar-gui.sh</code></pre>
+<p>O script não usa <code>sudo</code> nem instala pacotes do sistema; ele cria <code>.venv</code> com acesso ao GTK do sistema, instala o projeto em modo editável, cria o lançador <code>~/.local/bin/mandos-gui</code> e gera <code>~/.local/share/applications/mandos.desktop</code>. Depois procure <strong>Mandos</strong> no menu de aplicativos. Para usar só o venv, execute <code>--sem-atalho</code>; para remover o lançador e o atalho, execute <code>--remover</code>; para ver as opções, <code>--ajuda</code>. Detalhes em <code>docs/interface-grafica.md</code>.</p>
+<p>Também é possível abrir a interface diretamente com:</p>
 <pre><code>python3 -m mandos gui
 # ou já selecionando uma run:
 python3 -m mandos gui --run-id &lt;run-id&gt;</code></pre>
@@ -1937,7 +2052,7 @@ python3 -m mandos analisar --repo &lt;run-id&gt;</code></pre>
 </ol>
 <h3 id="observacoes-da-revisao">Observações da revisão</h3>
 <p>Digite observações gerais, se desejar, e clique em <strong>Salvar observações</strong>. Esse campo também exige revisor preenchido.</p>
-<p>Desmarcar uma confirmação e salvar revoga o atendimento do gate. Toda gravação exige justificativa quando aplicável e é validada novamente pelo núcleo.</p>
+<p>Desmarcar uma confirmação e salvar revoga o atendimento do gate. Toda gravação exige justificativa quando aplicável e é validada novamente pela ferramenta.</p>
 <h2 id="6-gerenciar-chaves-ed25519">6. Gerenciar chaves Ed25519</h2>
 <p>Clique em <strong>Chaves</strong> na barra de título (ou em <strong>Gerenciar chaves</strong> na aba Emissão).</p>
 <ul>
@@ -1952,7 +2067,7 @@ python3 -m mandos chave listar</code></pre>
 <h2 id="7-emitir-o-certificado-json-e-pdf-opcional">7. Emitir o certificado (JSON e PDF opcional)</h2>
 <p>Abra a aba <strong>Emissão</strong>.</p>
 <ol>
-<li>Se G1–G5 estiverem pendentes, o quadro <strong>Pendências para emissão</strong> lista o que falta e o botão <strong>Emitir certificado</strong> fica desabilitado (o núcleo também bloquearia).</li>
+<li>Se qualquer um dos gates G1–G5 estiver pendente, o quadro <strong>Pendências para emissão</strong> lista o que falta e o botão <strong>Emitir certificado</strong> fica desabilitado (a ferramenta também bloquearia).</li>
 <li>Confira a norma exibida e a chave local detectada.</li>
 <li>Ajuste o <strong>Emissor</strong> (padrão <code>&quot;equipe&quot;</code>), se necessário. O revisor vem da revisão salva.</li>
 <li>Opcionalmente informe uma <strong>Chave privada alternativa</strong>. Sem caminho, usa a chave local padrão.</li>
@@ -1975,7 +2090,7 @@ python3 -m mandos chave listar</code></pre>
 <p>O resultado aparece no próprio diálogo:</p>
 <ul>
 <li><strong>válido</strong>: estado de sucesso com esquema, emissor, revisor, repositório, commit, <code>tree_hash</code>, run, norma, ferramenta, datas, status, assinatura e fingerprint;</li>
-<li><strong>inválido</strong>: estado de erro com o <code>status</code> retornado pelo núcleo e o motivo (por exemplo <code>arquivo_nao_encontrado</code>, <code>json_invalido</code>, <code>campos_faltando</code>, <code>esquema_desconhecido</code>, <code>norma_desconhecida</code>, <code>tree_hash_invalido</code>, <code>run_divergente</code>, <code>certificado_revogado</code>, <code>expirado</code>, <code>gates_pendentes</code>, <code>chave_desconhecida</code> ou <code>assinatura_invalida</code>).</li>
+<li><strong>inválido</strong>: estado de erro com o <code>status</code> retornado pela ferramenta e o motivo (por exemplo <code>arquivo_nao_encontrado</code>, <code>json_invalido</code>, <code>campos_faltando</code>, <code>esquema_desconhecido</code>, <code>norma_desconhecida</code>, <code>tree_hash_invalido</code>, <code>run_divergente</code>, <code>certificado_revogado</code>, <code>expirado</code>, <code>gates_pendentes</code>, <code>chave_desconhecida</code> ou <code>assinatura_invalida</code>).</li>
 </ul>
 <p>A verificação roda em segundo plano e não bloqueia a janela.</p>
 <p>Equivalente na CLI:</p>
@@ -2006,6 +2121,7 @@ python3 -m mandos norma --reemitir &lt;run-id&gt; --norma &lt;versao&gt;</code><
 <th>Causa provável e solução</th>
 </tr></thead><tbody>
 <tr><td><code>mandos gui</code> mostra erro dizendo que requer GTK 3 e PyGObject</td><td>Instale <code>python3-gi</code>/<code>gir1.2-gtk-3.0</code> (Debian/Ubuntu) ou equivalentes; a CLI continua funcionando sem eles.</td></tr>
+<tr><td>Mandos não aparece no menu de aplicativos</td><td>Execute <code>./scripts/instalar-gui.sh</code> na raiz do repositório e confirme <code>~/.local/share/applications/mandos.desktop</code>; alguns ambientes atualizam o menu ao abrir e fechar a sessão.</td></tr>
 <tr><td>Erro de display indisponível</td><td>Execute em sessão gráfica com <code>DISPLAY</code> ou <code>WAYLAND_DISPLAY</code>; em SSH use encaminhamento X11 ou um display virtual.</td></tr>
 <tr><td>“Informe o nome da pessoa revisora antes de salvar”</td><td>Preencha o campo <strong>Pessoa revisora</strong> no topo da run; ele não é preenchido automaticamente.</td></tr>
 <tr><td>Decisão não salva</td><td>Escolha uma decisão no combo (não deixe em “Selecione uma decisão…”), preencha a justificativa e informe o revisor.</td></tr>
