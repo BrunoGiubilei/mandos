@@ -5,7 +5,9 @@ on:
     branches: [main]
     paths:
       - "site/**"
+      - "docs/**"
       - "ferramentas/gerar-site.py"
+      - "ferramentas/site/**"
       - "mandos/normas/**"
       - ".github/workflows/pages.yml"
   workflow_dispatch:

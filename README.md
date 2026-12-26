@@ -157,11 +157,14 @@ JSON state is written atomically with mode `0600` via `utilitarios.escrever_json
 ## Static site and documentation
 
 ```bash
-python3 ferramentas/gerar-site.py   # regenerates self-contained site/ (no required JS)
+python3 ferramentas/gerar-site.py   # regenerates self-contained multilingual site/
 bash ferramentas/rodar-testes.sh    # compileall + unittest suite
 ```
 
-- `site/index.html`, `site/normas/index.html`, `site/normas/index.json`, `site/normas/0.1.0/` — generated static norm pages
+- `site/index.html`, `site/en/index.html`, `site/es/index.html` — localized homepages with animated SVG infographics, light/dark theme and language switcher
+- `site/documentacao/` — published documentation pages rendered from `docs/`; `site/en/documentacao/` and `site/es/documentacao/` are localized documentation hubs
+- `site/normas/index.html`, `site/normas/index.json`, `site/normas/0.1.0/` — generated static norm pages and update index
+- `ferramentas/site/` — site source assets: CSS, theme script, SVG diagrams and pt/en/es text catalogs (stdlib-only generator)
 - `docs/arquitetura.md` — roles, flow, modules, security invariants
 - `docs/fluxo-revisao.md` — review workflow, decisions, gates G1–G6
 - `docs/certificado.md` — schema, canonicalization, signing, verification, historical validity
@@ -202,8 +205,8 @@ mandos/
     widgets.py      Native GTK widget helpers
   normas/0.1.0/     Norm rules, static rules, checklist, documentation
 testes/             unittest suite with isolated XDG and synthetic Git repos
-ferramentas/        Test runner and static site generator
-site/               Generated static norm site
+ferramentas/        Test runner, static site generator and site source assets
+site/               Generated static site (pt/en/es homepages, docs and norms)
 docs/               Portuguese architecture/certificate/norm/limitations docs
 ```
 
