@@ -143,7 +143,12 @@
         "titulo": "O que faltava para concluir?",
         "texto": "Sem gates explícitos, “revisado” vira um rótulo subjetivo. Ninguém sabe quais critérios foram atendidos antes da liberação."
       }
-    ]
+    ],
+    "origem": {
+      "rotulo": "Origem da pergunta",
+      "texto": "A pergunta sobre quem entende, quem verifica e quem aceita o risco foi inspirada em “Vibe Coding: From Function Points to Trust Metrics”, de Tetyana Komarova (IFPUG MetricViews), com tradução ao espanhol de Ivan Pinedo.",
+      "link": "Origem, inspiração e referências"
+    }
   },
   "gates": {
     "rotulo": "Gates G1–G6",
@@ -320,6 +325,12 @@
     "meta_ferramenta": "Ferramenta",
     "grupos": [
       {
+        "titulo": "Contexto e origem",
+        "slugs": [
+          "origem-e-referencias"
+        ]
+      },
+      {
         "titulo": "Entender o processo",
         "slugs": [
           "fluxo-revisao",
@@ -370,12 +381,17 @@
       "norma": {
         "titulo": "Norma e versionamento",
         "descricao": "Conteúdo de cada versão, comandos, site estático e como publicar uma nova norma."
+      },
+      "origem-e-referencias": {
+        "titulo": "Origem, inspiração e referências",
+        "descricao": "O artigo de Tetyana Komarova que inspirou o Mandos, créditos de tradução e os limites dessa inspiração."
       }
     },
     "nota_docs_pt": "A documentação técnica detalhada está disponível em português. Os documentos normativos oficiais também são publicados em português; esta visão geral em inglês e espanhol resume o propósito, o processo e as limitações.",
     "nota_normas_pt": "O texto normativo oficial está em português. A norma, o checklist e as regras JSON abaixo são a fonte publicada e versionada.",
     "abrir_documento": "Abrir documento",
-    "idioma_destino": ""
+    "idioma_destino": "",
+    "meta_contexto": "Contexto"
   },
   "rodape": {
     "descricao": "Evidências reproduzíveis, revisão humana explícita e certificados de processo verificáveis. Projeto local, aberto e sem dependência de serviços externos em tempo de execução.",
@@ -388,13 +404,14 @@
       "exemplo": "Exemplo de validação",
       "github": "Repositório no GitHub",
       "licenca": "Licença MIT",
-      "norma_json": "Índice JSON das normas"
+      "norma_json": "Índice JSON das normas",
+      "origem": "Inspiração e referências"
     },
     "fim": "Mandos · Norma {versao} · Licença MIT · Site estático gerado por ferramentas/gerar-site.py"
   },
   "paginas": {
     "docs_titulo": "Documentação — Mandos",
-    "docs_descricao": "Documentação técnica do Mandos: fluxo de revisão, certificado, limitações, arquitetura, interface gráfica e guia de uso.",
+    "docs_descricao": "Documentação técnica do Mandos: origem e referências, fluxo de revisão, certificado, limitações, arquitetura, interface gráfica e guia de uso.",
     "normas_titulo": "Normas Mandos — versões publicadas",
     "normas_descricao": "Versões publicadas da Norma Mandos, com norma, checklist e regras JSON.",
     "normas_intro": "Cada versão da norma permanece publicada com seu texto normativo, checklist e regras. Versões históricas continuam disponíveis para consulta e certificados antigos continuam verificáveis.",

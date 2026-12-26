@@ -132,6 +132,7 @@ class TestNorma(CasoMandos):
             "interface-grafica",
             "limitacoes",
             "norma",
+            "origem-e-referencias",
         )
         self.assertTrue((saida_dir / "documentacao" / "index.html").is_file())
         for slug in documentos:
@@ -141,6 +142,16 @@ class TestNorma(CasoMandos):
 
         hub = (saida_dir / "documentacao" / "index.html").read_text(encoding="utf-8")
         self.assertEqual(hub.count('class="doc-cartao"'), len(documentos))
+
+        origem = (saida_dir / "documentacao" / "origem-e-referencias.html").read_text(encoding="utf-8")
+        for termo in (
+            "Tetyana Komarova",
+            "Ivan Pinedo",
+            "ifpug.org/2026/12/16/",
+            "não recebeu endosso",
+            "não implementa os clústeres de métricas",
+        ):
+            self.assertIn(termo, origem)
 
         fluxo = (saida_dir / "documentacao" / "fluxo-revisao.html").read_text(encoding="utf-8")
         self.assertIn("<table>", fluxo)
@@ -239,7 +250,18 @@ class TestNorma(CasoMandos):
             "en": "Initial version of the standard with gates G1–G6.",
             "es": "Versión inicial de la norma con gates G1–G6.",
         }
+        origem_links = {
+            "pt": 'href="documentacao/origem-e-referencias.html"',
+            "en": 'href="../documentacao/origem-e-referencias.html"',
+            "es": 'href="../documentacao/origem-e-referencias.html"',
+        }
         for codigo, html_pagina in paginas.items():
+            self.assertIn("Tetyana Komarova", html_pagina, codigo)
+            self.assertIn("Ivan Pinedo", html_pagina, codigo)
+            self.assertIn(origem_links[codigo], html_pagina, codigo)
+            self.assertIn("Inspiração e referências" if codigo == "pt" else (
+                "Inspiration and references" if codigo == "en" else "Inspiración y referencias"
+            ), html_pagina, codigo)
             for ident in (
                 "problema",
                 "como-funciona",
@@ -305,7 +327,7 @@ class TestNorma(CasoMandos):
 
         for codigo in ("en", "es"):
             hub = (saida_dir / codigo / "documentacao" / "index.html").read_text(encoding="utf-8")
-            self.assertEqual(hub.count('class="doc-idioma"'), 8)
+            self.assertEqual(hub.count('class="doc-idioma"'), 9)
             self.assertIn("(in Portuguese)" if codigo == "en" else "(en portugués)", hub)
 
     def test_nova_versao_embarcada_preserva_anterior_e_reemissao(self):

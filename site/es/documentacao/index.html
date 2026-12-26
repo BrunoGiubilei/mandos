@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Documentación — Mandos</title>
-<meta name="description" content="Documentación técnica de Mandos: flujo de revisión, certificado, limitaciones, arquitectura, interfaz gráfica y guía de uso.">
+<meta name="description" content="Documentación técnica de Mandos: origen y referencias, flujo de revisión, certificado, limitaciones, arquitectura, interfaz gráfica y guía de uso.">
 <meta name="theme-color" content="#f5f2e9" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#141816" media="(prefers-color-scheme: dark)">
 <link rel="icon" type="image/svg+xml" href="../../favicon.svg">
@@ -707,6 +707,14 @@ svg {
 
 .nota p:last-child {
   margin-bottom: 0;
+}
+
+.inspiracao-origem {
+  margin-top: 1.6rem;
+}
+
+.inspiracao-origem a {
+  font-weight: 600;
 }
 
 .nota-alerta {
@@ -1963,7 +1971,7 @@ svg {
 <div><p class="rotulo">Documentación</p><h1 class="titulo-pagina">Documentación técnica</h1></div>
 <p class="secao-intro">Del flujo de revisión y el certificado a las limitaciones, la arquitectura y el uso de la interfaz gráfica. La documentación detallada describe exactamente qué hace Mandos — y qué no promete.</p>
 </header>
-<div class="docs-grupo"><h2 class="subtitulo">Entender el proceso</h2><div class="docs-grade"><a class="doc-cartao" href="../../documentacao/fluxo-revisao.html"><span class="doc-meta">Proceso</span><h3>Flujo de revisión humana <span class="doc-idioma">(en portugués)</span></h3><p>Paso a paso de snapshot, análisis, decisiones, confirmaciones y gates G1–G6.</p></a><a class="doc-cartao" href="../../documentacao/certificado.html"><span class="doc-meta">Proceso</span><h3>Certificado Mandos <span class="doc-idioma">(en portugués)</span></h3><p>Campos, JSON canónico, firma Ed25519, verificación, validez histórica y PDF.</p></a><a class="doc-cartao" href="../../documentacao/exemplo-validacao.html"><span class="doc-meta">Proceso</span><h3>Ejemplo de validación completo <span class="doc-idioma">(en portugués)</span></h3><p>Una ejecución real registrada, del snapshot al bloqueo de emisión por gates pendientes.</p></a><a class="doc-cartao" href="../../documentacao/limitacoes.html"><span class="doc-meta">Proceso</span><h3>Limitaciones y autodeclaración <span class="doc-idioma">(en portugués)</span></h3><p>Qué prueba y qué no prueba el certificado, límites del análisis estático y alcance del MVP.</p></a></div></div><div class="docs-grupo"><h2 class="subtitulo">Usar la herramienta</h2><div class="docs-grade"><a class="doc-cartao" href="../../documentacao/guia-uso.html"><span class="doc-meta">Herramienta</span><h3>Guía de uso de la interfaz gráfica <span class="doc-idioma">(en portugués)</span></h3><p>Flujo completo en la GUI GTK 3, atajos, solución de problemas y reglas de revisión humana.</p></a><a class="doc-cartao" href="../../documentacao/interface-grafica.html"><span class="doc-meta">Herramienta</span><h3>Interfaz gráfica GTK 3 <span class="doc-idioma">(en portugués)</span></h3><p>Requisitos, ventana principal, pestañas, diálogos, tareas en segundo plano y limitaciones.</p></a><a class="doc-cartao" href="../../documentacao/arquitetura.html"><span class="doc-meta">Herramienta</span><h3>Arquitectura de Mandos <span class="doc-idioma">(en portugués)</span></h3><p>Roles, módulos, invariantes de seguridad y límites de confianza.</p></a><a class="doc-cartao" href="../../documentacao/norma.html"><span class="doc-meta">Herramienta</span><h3>Norma y versionado <span class="doc-idioma">(en portugués)</span></h3><p>Contenido de cada versión, comandos, sitio estático y cómo publicar una nueva norma.</p></a></div></div>
+<div class="docs-grupo"><h2 class="subtitulo">Contexto y origen</h2><div class="docs-grade"><a class="doc-cartao" href="../../documentacao/origem-e-referencias.html"><span class="doc-meta">Contexto</span><h3>Origen, inspiración y referencias <span class="doc-idioma">(en portugués)</span></h3><p>El artículo de Tetyana Komarova que inspiró Mandos, créditos de traducción y los límites de esa inspiración.</p></a></div></div><div class="docs-grupo"><h2 class="subtitulo">Entender el proceso</h2><div class="docs-grade"><a class="doc-cartao" href="../../documentacao/fluxo-revisao.html"><span class="doc-meta">Proceso</span><h3>Flujo de revisión humana <span class="doc-idioma">(en portugués)</span></h3><p>Paso a paso de snapshot, análisis, decisiones, confirmaciones y gates G1–G6.</p></a><a class="doc-cartao" href="../../documentacao/certificado.html"><span class="doc-meta">Proceso</span><h3>Certificado Mandos <span class="doc-idioma">(en portugués)</span></h3><p>Campos, JSON canónico, firma Ed25519, verificación, validez histórica y PDF.</p></a><a class="doc-cartao" href="../../documentacao/exemplo-validacao.html"><span class="doc-meta">Proceso</span><h3>Ejemplo de validación completo <span class="doc-idioma">(en portugués)</span></h3><p>Una ejecución real registrada, del snapshot al bloqueo de emisión por gates pendientes.</p></a><a class="doc-cartao" href="../../documentacao/limitacoes.html"><span class="doc-meta">Proceso</span><h3>Limitaciones y autodeclaración <span class="doc-idioma">(en portugués)</span></h3><p>Qué prueba y qué no prueba el certificado, límites del análisis estático y alcance del MVP.</p></a></div></div><div class="docs-grupo"><h2 class="subtitulo">Usar la herramienta</h2><div class="docs-grade"><a class="doc-cartao" href="../../documentacao/guia-uso.html"><span class="doc-meta">Herramienta</span><h3>Guía de uso de la interfaz gráfica <span class="doc-idioma">(en portugués)</span></h3><p>Flujo completo en la GUI GTK 3, atajos, solución de problemas y reglas de revisión humana.</p></a><a class="doc-cartao" href="../../documentacao/interface-grafica.html"><span class="doc-meta">Herramienta</span><h3>Interfaz gráfica GTK 3 <span class="doc-idioma">(en portugués)</span></h3><p>Requisitos, ventana principal, pestañas, diálogos, tareas en segundo plano y limitaciones.</p></a><a class="doc-cartao" href="../../documentacao/arquitetura.html"><span class="doc-meta">Herramienta</span><h3>Arquitectura de Mandos <span class="doc-idioma">(en portugués)</span></h3><p>Roles, módulos, invariantes de seguridad y límites de confianza.</p></a><a class="doc-cartao" href="../../documentacao/norma.html"><span class="doc-meta">Herramienta</span><h3>Norma y versionado <span class="doc-idioma">(en portugués)</span></h3><p>Contenido de cada versión, comandos, sitio estático y cómo publicar una nueva norma.</p></a></div></div>
 </div>
 </section>
 
@@ -1982,6 +1990,7 @@ svg {
 <li><a href="index.html">Documentación</a></li>
 <li><a href="../../normas/index.html">Normas (en portugués)</a></li>
 <li><a href="../../documentacao/exemplo-validacao.html">Ejemplo de validación (en portugués)</a></li>
+<li><a href="../../documentacao/origem-e-referencias.html">Inspiración y referencias (en portugués)</a></li>
 </ul>
 </div>
 <div>

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Documentation — Mandos</title>
-<meta name="description" content="Mandos technical documentation: review workflow, certificate, limitations, architecture, desktop GUI and usage guide.">
+<meta name="description" content="Mandos technical documentation: origin and references, review workflow, certificate, limitations, architecture, desktop GUI and usage guide.">
 <meta name="theme-color" content="#f5f2e9" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#141816" media="(prefers-color-scheme: dark)">
 <link rel="icon" type="image/svg+xml" href="../../favicon.svg">
@@ -707,6 +707,14 @@ svg {
 
 .nota p:last-child {
   margin-bottom: 0;
+}
+
+.inspiracao-origem {
+  margin-top: 1.6rem;
+}
+
+.inspiracao-origem a {
+  font-weight: 600;
 }
 
 .nota-alerta {
@@ -1963,7 +1971,7 @@ svg {
 <div><p class="rotulo">Documentation</p><h1 class="titulo-pagina">Technical documentation</h1></div>
 <p class="secao-intro">From review flow and certificate details to limitations, architecture and GUI usage. The detailed documentation describes exactly what Mandos does — and what it does not promise.</p>
 </header>
-<div class="docs-grupo"><h2 class="subtitulo">Understand the process</h2><div class="docs-grade"><a class="doc-cartao" href="../../documentacao/fluxo-revisao.html"><span class="doc-meta">Process</span><h3>Human review workflow <span class="doc-idioma">(in Portuguese)</span></h3><p>Step by step through snapshot, analysis, decisions, confirmations and gates G1–G6.</p></a><a class="doc-cartao" href="../../documentacao/certificado.html"><span class="doc-meta">Process</span><h3>Mandos certificate <span class="doc-idioma">(in Portuguese)</span></h3><p>Fields, canonical JSON, Ed25519 signature, verification, historical validity and PDF.</p></a><a class="doc-cartao" href="../../documentacao/exemplo-validacao.html"><span class="doc-meta">Process</span><h3>End-to-end validation example <span class="doc-idioma">(in Portuguese)</span></h3><p>A recorded real run, from snapshot to issuance blocked by pending gates.</p></a><a class="doc-cartao" href="../../documentacao/limitacoes.html"><span class="doc-meta">Process</span><h3>Limitations and self-declaration <span class="doc-idioma">(in Portuguese)</span></h3><p>What the certificate does and does not prove, static analysis limits and MVP scope.</p></a></div></div><div class="docs-grupo"><h2 class="subtitulo">Use the tool</h2><div class="docs-grade"><a class="doc-cartao" href="../../documentacao/guia-uso.html"><span class="doc-meta">Tool</span><h3>GUI usage guide <span class="doc-idioma">(in Portuguese)</span></h3><p>Full workflow in the GTK 3 GUI, shortcuts, troubleshooting and human review rules.</p></a><a class="doc-cartao" href="../../documentacao/interface-grafica.html"><span class="doc-meta">Tool</span><h3>GTK 3 desktop GUI <span class="doc-idioma">(in Portuguese)</span></h3><p>Requirements, main window, tabs, dialogs, background tasks and limitations.</p></a><a class="doc-cartao" href="../../documentacao/arquitetura.html"><span class="doc-meta">Tool</span><h3>Mandos architecture <span class="doc-idioma">(in Portuguese)</span></h3><p>Roles, modules, security invariants and trust boundaries.</p></a><a class="doc-cartao" href="../../documentacao/norma.html"><span class="doc-meta">Tool</span><h3>Standard and versioning <span class="doc-idioma">(in Portuguese)</span></h3><p>Contents of each version, commands, static site and how to publish a new standard.</p></a></div></div>
+<div class="docs-grupo"><h2 class="subtitulo">Context and origin</h2><div class="docs-grade"><a class="doc-cartao" href="../../documentacao/origem-e-referencias.html"><span class="doc-meta">Context</span><h3>Origin, inspiration and references <span class="doc-idioma">(in Portuguese)</span></h3><p>The article by Tetyana Komarova that inspired Mandos, translation credits and the limits of that inspiration.</p></a></div></div><div class="docs-grupo"><h2 class="subtitulo">Understand the process</h2><div class="docs-grade"><a class="doc-cartao" href="../../documentacao/fluxo-revisao.html"><span class="doc-meta">Process</span><h3>Human review workflow <span class="doc-idioma">(in Portuguese)</span></h3><p>Step by step through snapshot, analysis, decisions, confirmations and gates G1–G6.</p></a><a class="doc-cartao" href="../../documentacao/certificado.html"><span class="doc-meta">Process</span><h3>Mandos certificate <span class="doc-idioma">(in Portuguese)</span></h3><p>Fields, canonical JSON, Ed25519 signature, verification, historical validity and PDF.</p></a><a class="doc-cartao" href="../../documentacao/exemplo-validacao.html"><span class="doc-meta">Process</span><h3>End-to-end validation example <span class="doc-idioma">(in Portuguese)</span></h3><p>A recorded real run, from snapshot to issuance blocked by pending gates.</p></a><a class="doc-cartao" href="../../documentacao/limitacoes.html"><span class="doc-meta">Process</span><h3>Limitations and self-declaration <span class="doc-idioma">(in Portuguese)</span></h3><p>What the certificate does and does not prove, static analysis limits and MVP scope.</p></a></div></div><div class="docs-grupo"><h2 class="subtitulo">Use the tool</h2><div class="docs-grade"><a class="doc-cartao" href="../../documentacao/guia-uso.html"><span class="doc-meta">Tool</span><h3>GUI usage guide <span class="doc-idioma">(in Portuguese)</span></h3><p>Full workflow in the GTK 3 GUI, shortcuts, troubleshooting and human review rules.</p></a><a class="doc-cartao" href="../../documentacao/interface-grafica.html"><span class="doc-meta">Tool</span><h3>GTK 3 desktop GUI <span class="doc-idioma">(in Portuguese)</span></h3><p>Requirements, main window, tabs, dialogs, background tasks and limitations.</p></a><a class="doc-cartao" href="../../documentacao/arquitetura.html"><span class="doc-meta">Tool</span><h3>Mandos architecture <span class="doc-idioma">(in Portuguese)</span></h3><p>Roles, modules, security invariants and trust boundaries.</p></a><a class="doc-cartao" href="../../documentacao/norma.html"><span class="doc-meta">Tool</span><h3>Standard and versioning <span class="doc-idioma">(in Portuguese)</span></h3><p>Contents of each version, commands, static site and how to publish a new standard.</p></a></div></div>
 </div>
 </section>
 
@@ -1982,6 +1990,7 @@ svg {
 <li><a href="index.html">Documentation</a></li>
 <li><a href="../../normas/index.html">Standards (in Portuguese)</a></li>
 <li><a href="../../documentacao/exemplo-validacao.html">Validation example (in Portuguese)</a></li>
+<li><a href="../../documentacao/origem-e-referencias.html">Inspiration and references (in Portuguese)</a></li>
 </ul>
 </div>
 <div>

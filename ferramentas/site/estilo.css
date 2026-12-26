@@ -694,6 +694,14 @@ svg {
   margin-bottom: 0;
 }
 
+.inspiracao-origem {
+  margin-top: 1.6rem;
+}
+
+.inspiracao-origem a {
+  font-weight: 600;
+}
+
 .nota-alerta {
   border-left-color: var(--alerta-linha);
   background: var(--alerta-fundo);

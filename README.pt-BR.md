@@ -184,6 +184,7 @@ bash ferramentas/rodar-testes.sh    # compileall + suíte unittest
 - `docs/certificado.md` — esquema, canonicalização, assinatura, verificação e validade histórica
 - `docs/norma.md` — estrutura da norma embarcada, consulta de atualização e novas versões
 - `docs/limitacoes.md` — escopo da autodeclaração e limitações do MVP
+- `docs/origem-e-referencias.md` — origem, inspiração, créditos de tradução e referências
 - `docs/exemplo-validacao.md` — exemplo de validação ponta a ponta em um repositório local
 - `docs/interface-grafica.md` — arquitetura da GUI GTK 3, telas, garantias de revisão e limitações
 - `docs/guia-uso.md` — guia passo a passo de uso da GUI e solução de problemas
@@ -227,6 +228,10 @@ ferramentas/        Executor de testes, gerador do site estático e recursos-fon
 site/               Site estático gerado (homepages pt/en/es, docs e normas)
 docs/               Documentação em português de arquitetura/certificado/norma/limitações
 ```
+
+## Inspiração e referências
+
+O Mandos foi inspirado no artigo **["Vibe Coding: From Function Points to Trust Metrics"](https://ifpug.org/2026/12/16/metricviews-article-vibe-coding-from-function-points-to-trust-metrics-now-translated-into-four-additional-languages)**, de **Tetyana Komarova** (IFPUG MetricViews), traduzido ao espanhol por **Ivan Pinedo**. O projeto não implementa os clústeres de métricas de confiança propostos no artigo, não calcula Pontos de Função nem SNAP e não tem vínculo nem endosso da IFPUG, da autora ou do tradutor. Uma versão de leitura em português foi produzida com apoio de IA apenas para estudo e não é publicada. Veja [`docs/origem-e-referencias.md`](docs/origem-e-referencias.md) para os créditos completos e os limites dessa inspiração.
 
 ## Limitações
 

@@ -43,6 +43,7 @@ DOCUMENTOS = (
     "interface-grafica",
     "arquitetura",
     "norma",
+    "origem-e-referencias",
 )
 
 CSS = (DIR_RECURSOS / "estilo.css").read_text(encoding="utf-8")
@@ -357,6 +358,7 @@ def _links_site(
         "documentacao": documentacao or f"{prefixo}documentacao/index.html",
         "normas": normas_url or f"{prefixo}normas/index.html",
         "exemplo": exemplo or f"{prefixo}documentacao/exemplo-validacao.html",
+        "origem": f"{prefixo}documentacao/origem-e-referencias.html",
         "github": REPO_URL,
         "licenca": f"{REPO_URL}/blob/main/LICENSE",
         "norma_json": f"{prefixo}normas/index.json",
@@ -467,6 +469,7 @@ def pagina(
 <li><a href="{html.escape(links_nav['documentacao'])}">{html.escape(rodape_links['docs'])}</a></li>
 <li><a href="{html.escape(links_nav['normas'])}">{html.escape(rodape_links['normas'])}</a></li>
 <li><a href="{html.escape(links_nav['exemplo'])}">{html.escape(rodape_links['exemplo'])}</a></li>
+<li><a href="{html.escape(links_nav['origem'])}">{html.escape(rodape_links['origem'])}</a></li>
 </ul>
 </div>
 <div>
@@ -607,6 +610,14 @@ def _html_home(
             f"{html.escape(str(item.get('data', '')))} — {html.escape(str(notas_item))}</li>"
         )
     changelog_html = "".join(changelog_itens)
+    origem = textos["problema"]["origem"]
+    origem_html = (
+        '<div class="nota inspiracao-origem">'
+        f'<p><strong>{html.escape(origem["rotulo"])}.</strong> '
+        f'{html.escape(origem["texto"])} '
+        f'<a href="{html.escape(links_nav["origem"])}">{html.escape(origem["link"])}</a>.</p>'
+        "</div>"
+    )
     notas_norma = textos["norma"].get("notas") or str(regras.get("notas", ""))
     nota_idioma = ""
     if textos["idioma"] != "pt-BR":
@@ -656,6 +667,7 @@ def _html_home(
 <p class="secao-intro">{html.escape(textos['problema']['intro'])}</p>
 </header>
 <div class="problema-grade">{pontos_html}</div>
+{origem_html}
 </div>
 </section>
 
@@ -799,12 +811,17 @@ def _html_docs_hub(textos: dict, *, link_documento) -> str:
         cartoes: list[str] = []
         for slug in grupo["slugs"]:
             meta = textos["docs"]["documentos"][slug]
-            meta_grupo = textos["docs"]["meta_processo"] if slug in (
+            if slug == "origem-e-referencias":
+                meta_grupo = textos["docs"]["meta_contexto"]
+            elif slug in (
                 "fluxo-revisao",
                 "certificado",
                 "exemplo-validacao",
                 "limitacoes",
-            ) else textos["docs"]["meta_ferramenta"]
+            ):
+                meta_grupo = textos["docs"]["meta_processo"]
+            else:
+                meta_grupo = textos["docs"]["meta_ferramenta"]
             anotacao_idioma = textos["docs"].get("idioma_destino") or ""
             sufixo_idioma = (
                 f' <span class="doc-idioma">({html.escape(anotacao_idioma)})</span>'
