@@ -9,6 +9,7 @@ Comandos disponíveis:
   mandos verificar [run-id] --caminho <f>  # Verificação criptográfica do certificado
   mandos chave gerar|listar                # Chaves Ed25519 locais
   mandos norma --ver|--listar|--atualizar  # Norma versionada e reemissão
+  mandos gui                               # Interface gráfica GTK 3
 """
 
 from __future__ import annotations
@@ -18,9 +19,8 @@ import json
 import sys
 from pathlib import Path
 
-from . import armazenamento, chaves, core, normas, revisao, snapshot as snapshot_mod
+from . import armazenamento, chaves, core, normas, revisao, servicos, snapshot as snapshot_mod
 from .analise import analisar_run
-from .core import Mandos
 from .modelo import CertificadoMandos
 from .versao import NOME, VERSAO
 
@@ -93,6 +93,9 @@ def criar_parser() -> argparse.ArgumentParser:
     p_norma.add_argument("--verificar", action="store_true", help="Alias de --atualizar")
     p_norma.add_argument("--reemitir", metavar="RUN_ID", help="Reemitir certificado de uma run")
     p_norma.add_argument("--norma", dest="norma_reemissao", metavar="VERSAO", help="Versão alvo da reemissão")
+
+    p_gui = sub.add_parser("gui", help="Abrir interface gráfica GTK 3")
+    p_gui.add_argument("--run-id", help="Run a selecionar ao abrir a interface")
 
     return parser
 
@@ -171,36 +174,11 @@ def _revisar_interativo_wrapper(identificador: str, revisor: str | None) -> int:
     return 0
 
 
-def _emitir_run(
-    identificador: str | None,
-    *,
-    emissor: str = "equipe",
-    output: str | None = None,
-    pdf: str | None = None,
-    chave: str | None = None,
-    norma: str | None = None,
+def _imprimir_emissao(
+    cert: CertificadoMandos,
+    destino: Path,
+    pdf_final: Path | None,
 ) -> int:
-    run = armazenamento.selecionar_run(identificador)
-    run_ident = identificador or str(run.get("run_id") or "")
-    if not run_ident:
-        raise ValueError("run_id não determinado.")
-    versao = norma or str(run.get("norma_versao") or normas.versao_atual())
-    mandos = Mandos(norma_versao=versao, run_id=run_ident)
-    pdf_path: str | None = None
-    if pdf is not None:
-        if pdf == "":
-            if output:
-                pdf_path = str(Path(output).with_suffix(".pdf"))
-            else:
-                pdf_path = str(armazenamento.caminho_run(run_ident).parent / "certificado-mandos.pdf")
-        else:
-            pdf_path = pdf
-    cert, destino, pdf_final = mandos.emitir(
-        emissor=emissor,
-        caminho_saida=output,
-        chave_privada=chave,
-        pdf_path=pdf_path,
-    )
     print("=== Certificado emitido ===")
     print(f"Run ID: {cert.run_id}")
     print(f"Emissor: {cert.emissor}")
@@ -217,6 +195,26 @@ def _emitir_run(
     print("Este certificado atesta a realização do processo de revisão descrito (autodeclaração verificável).")
     print("Não garante ausência de defeitos; a análise é estática e não executa o código analisado.")
     return 0
+
+
+def _emitir_run(
+    identificador: str | None,
+    *,
+    emissor: str = "equipe",
+    output: str | None = None,
+    pdf: str | None = None,
+    chave: str | None = None,
+    norma: str | None = None,
+) -> int:
+    cert, destino, pdf_final = servicos.emitir_run(
+        identificador,
+        emissor=emissor,
+        output=output,
+        pdf=pdf,
+        chave=chave,
+        norma=norma,
+    )
+    return _imprimir_emissao(cert, destino, pdf_final)
 
 
 def cmd_emitir(parsed: argparse.Namespace) -> int:
@@ -241,18 +239,7 @@ def cmd_verificar(parsed: argparse.Namespace) -> int:
             run = armazenamento.carregar_run(parsed.run_id)
             esperado = str(run.get("run_id") or parsed.run_id)
             if not caminho:
-                emissao = run.get("emissao") or {}
-                registrado = str(emissao.get("caminho_json") or "")
-                if registrado and Path(registrado).expanduser().is_file():
-                    caminho = registrado
-                else:
-                    base = armazenamento.caminho_run(parsed.run_id).parent / "certificado-mandos.json"
-                    if not base.is_file():
-                        snap_dir = (run.get("snapshot") or {}).get("snapshot_dir", "")
-                        alternativo = Path(snap_dir) / "certificado-mandos.json" if snap_dir else None
-                        if alternativo and alternativo.is_file():
-                            base = alternativo
-                    caminho = str(base)
+                caminho = str(servicos.caminho_certificado_da_run(parsed.run_id, run))
         except FileNotFoundError:
             if not caminho:
                 print(f"Erro: Execução '{parsed.run_id}' não encontrada.")
@@ -347,22 +334,21 @@ def cmd_norma(parsed: argparse.Namespace) -> int:
             print("Norma local está atualizada em relação à remota.")
         return 0
     if parsed.reemitir:
-        run = armazenamento.selecionar_run(parsed.reemitir)
-        versao = normas.resolver_versao(parsed.norma_reemissao)
-        emissor = str((run.get("emissao") or {}).get("emissor") or "equipe")
-        saida = str(
-            armazenamento.caminho_run(parsed.reemitir).parent / f"certificado-mandos-{versao}.json"
-        )
-        return _emitir_run(
+        cert, destino, pdf_final = servicos.reemitir_run(
             parsed.reemitir,
-            emissor=emissor,
-            output=saida,
-            norma=versao,
+            norma=parsed.norma_reemissao,
         )
+        return _imprimir_emissao(cert, destino, pdf_final)
     if parsed.ver is not None:
         return _imprimir_norma(parsed.ver or None)
     print("Uso: mandos norma [--ver [VERSAO]] [--listar] [--atualizar] [--reemitir RUN_ID [--norma VERSAO]]")
     return 1
+
+
+def cmd_gui(parsed: argparse.Namespace) -> int:
+    from .gui import main as gui_main
+
+    return int(gui_main(run_id=parsed.run_id) or 0)
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -387,6 +373,8 @@ def main(argv: list[str] | None = None) -> int:
             return cmd_chave(parsed)
         if parsed.comando == "norma":
             return cmd_norma(parsed)
+        if parsed.comando == "gui":
+            return cmd_gui(parsed)
         parser.print_help()
         return 1
     except (ValueError, FileNotFoundError, FileExistsError, RuntimeError, PermissionError, json.JSONDecodeError) as exc:
